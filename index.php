@@ -971,139 +971,690 @@ if ($active_sales_id > 0) {
     from { opacity: 0; transform: translate(-50%, 20px); }
     to { opacity: 1; transform: translate(-50%, 0); }
 }
-/* WhatsApp Realistic Phone Mockup */
-.wa-mockup-phone {
-    border: 1px solid #CBD5E1;
-    border-radius: 16px;
+/* =========================================================================
+   WHATSAPP BROADCAST MODAL — APPLE HIG × HUAWEI HARMONYOS NEXT DESIGN SYSTEM
+   ========================================================================= */
+#modalWaBroadcast .modal-dialog {
+    max-width: 1120px;
+}
+.wa-apple-shell {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Plus Jakarta Sans', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    border-radius: 26px !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 32px 80px -16px rgba(15, 23, 42, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.7) inset !important;
     overflow: hidden;
-    background: #FFFFFF;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    background: #F5F5F7;
+}
+.wa-apple-header {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+    padding: 18px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+.wa-apple-appicon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #34D399 0%, #10B981 48%, #059669 100%);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px -5px rgba(16, 185, 129, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+.wa-apple-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #1D1D1F;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    margin: 0;
+}
+.wa-apple-subtitle {
+    font-size: 12px;
+    font-weight: 500;
+    color: #6E6E73;
+    letter-spacing: -0.005em;
+    margin-top: 2px;
+    display: block;
+}
+.wa-apple-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: #F2F2F7;
+    color: #6E6E73;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.18s cubic-bezier(0.25, 1, 0.5, 1);
+    flex-shrink: 0;
+}
+.wa-apple-close:hover {
+    background: #E5E5EA;
+    color: #1D1D1F;
+    transform: scale(1.04);
+}
+.wa-apple-body {
+    background: #F5F5F7;
+    padding: 22px 26px;
+}
+.wa-apple-stack {
     display: flex;
     flex-direction: column;
+    gap: 14px;
+}
+.wa-harmony-card {
+    background: #FFFFFF;
+    border-radius: 20px;
+    border: 1px solid rgba(15, 23, 42, 0.055);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 6px 18px -6px rgba(15, 23, 42, 0.045);
+    padding: 18px 20px;
+}
+.wa-sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.wa-sec-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.wa-sec-step {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: -0.02em;
+}
+.wa-sec-step.blue { background: rgba(0, 113, 227, 0.1); color: #0071E3; }
+.wa-sec-step.green { background: rgba(52, 199, 89, 0.13); color: #16A34A; }
+.wa-sec-step.emerald { background: rgba(16, 185, 129, 0.12); color: #059669; }
+.wa-sec-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1D1D1F;
+    letter-spacing: -0.015em;
+}
+.wa-pill-blue {
+    background: rgba(0, 113, 227, 0.1);
+    color: #0071E3;
+    border: 1px solid rgba(0, 113, 227, 0.16);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+/* Segmented Selectable Option Tiles (Target & Send Method) */
+.wa-tile-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+.wa-tile-grid-3 {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 0.85fr;
+    gap: 10px;
+}
+@media (max-width: 767px) {
+    .wa-tile-grid-2, .wa-tile-grid-3 { grid-template-columns: 1fr; }
+}
+.target-option-card {
+    position: relative;
+    border: 1.5px solid rgba(15, 23, 42, 0.08);
+    border-radius: 15px;
+    padding: 12px 14px;
+    background: #FAFAFC;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+.target-option-card:hover {
+    border-color: rgba(15, 23, 42, 0.18);
+    background: #FFFFFF;
+}
+.target-option-card.active {
+    border-color: #10B981;
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.065) 0%, rgba(16, 185, 129, 0.025) 100%);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.11), 0 4px 14px -4px rgba(16, 185, 129, 0.18);
+}
+.wa-native-radio-hidden {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 1px;
+    height: 1px;
+}
+.wa-radio-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.75px solid #C7C7CC;
+    background: #FFFFFF;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.18s ease;
+}
+.target-option-card.active .wa-radio-dot {
+    border-color: #10B981;
+    background: #10B981;
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+}
+.target-option-card.active .wa-radio-dot::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transform: translate(-50%, -50%);
+}
+.wa-tile-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1D1D1F;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+.wa-tile-desc {
+    font-size: 11px;
+    color: #6E6E73;
+    line-height: 1.38;
+    margin-top: 2px;
+}
+.wa-method-tile {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding: 13px 14px;
+}
+.wa-method-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.wa-method-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+.wa-method-icon.openwa { background: rgba(16, 185, 129, 0.13); color: #059669; }
+.wa-method-icon.direct { background: rgba(0, 113, 227, 0.11); color: #0071E3; }
+.wa-method-icon.fonnte { background: rgba(100, 116, 139, 0.12); color: #475569; }
+.wa-pro-tag {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.14);
+    color: #047857;
+}
+
+/* Apple/HarmonyOS Select & Textarea */
+.wa-apple-select {
+    width: 100%;
+    height: 36px;
+    padding: 0 32px 0 12px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: #1D1D1F !important;
+    background-color: #F5F5F7 !important;
+    border: 1px solid rgba(15, 23, 42, 0.1) !important;
+    border-radius: 11px !important;
+    transition: all 0.18s ease !important;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    background-position: right 10px center !important;
+}
+.wa-apple-select:hover {
+    background-color: #EFEFF4 !important;
+}
+.wa-apple-select:focus {
+    background-color: #FFFFFF !important;
+    border-color: #10B981 !important;
+    box-shadow: 0 0 0 3.5px rgba(16, 185, 129, 0.15) !important;
+}
+.wa-apple-textarea {
+    width: 100%;
+    background: #FAFAFC !important;
+    border: 1px solid rgba(15, 23, 42, 0.1) !important;
+    border-radius: 14px !important;
+    padding: 13px 15px !important;
+    font-size: 13px !important;
+    line-height: 1.58 !important;
+    color: #1D1D1F !important;
+    min-height: 136px;
+    height: 136px;
+    resize: vertical;
+    transition: all 0.2s ease !important;
+}
+.wa-apple-textarea:focus {
+    background: #FFFFFF !important;
+    border-color: #10B981 !important;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.13) !important;
+}
+.wa-field-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #3A3A3C;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+}
+
+/* Variable & Spintax Pills */
+.wa-tags-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.tag-var-pill {
+    background: #F5F5F7;
+    color: #1D1D1F;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s cubic-bezier(0.25, 1, 0.5, 1);
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.tag-var-pill:hover {
+    background: #EBEBF0;
+    border-color: rgba(15, 23, 42, 0.16);
+    transform: translateY(-1px);
+}
+.tag-var-pill:active {
+    transform: scale(0.96);
+}
+.tag-var-pill.spintax {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.25);
+    color: #047857;
+    font-weight: 700;
+}
+.tag-var-pill.spintax:hover {
+    background: rgba(16, 185, 129, 0.17);
+}
+
+/* Authentic iOS / HarmonyOS Toggle Switches Grid */
+.wa-switch-panel {
+    background: #F9FAFB;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    border-radius: 15px;
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 18px;
+}
+@media (max-width: 575px) {
+    .wa-switch-panel { grid-template-columns: 1fr; }
+}
+.wa-ios-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0;
+    cursor: pointer;
+    user-select: none;
+    padding: 3px 0;
+}
+.wa-ios-switch-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #1D1D1F;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+.wa-ios-switch-label code {
+    font-size: 10.5px;
+    color: #059669;
+    background: rgba(16, 185, 129, 0.1);
+    padding: 1px 5px;
+    border-radius: 5px;
+}
+.wa-ios-toggle {
+    position: relative;
+    width: 36px;
+    height: 21px;
+    flex-shrink: 0;
+}
+.wa-ios-toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+}
+.wa-ios-slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: #D1D1D6;
+    transition: background 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.wa-ios-slider::before {
+    content: '';
+    position: absolute;
+    width: 17px;
+    height: 17px;
+    left: 2px;
+    top: 2px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18), 0 0 1px rgba(0, 0, 0, 0.08);
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.wa-ios-toggle input:checked + .wa-ios-slider {
+    background: #34C759;
+}
+.wa-ios-toggle input:checked + .wa-ios-slider::before {
+    transform: translateX(15px);
+}
+
+/* Flagship Smartphone Preview (Apple iPhone × Huawei Mate Frame) */
+.wa-preview-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+.wa-preview-topbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.wa-shuffle-btn {
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    background: rgba(16, 185, 129, 0.08);
+    color: #047857;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.18s ease;
+}
+.wa-shuffle-btn:hover {
+    background: #10B981;
+    border-color: #10B981;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+}
+.wa-device-bezel {
+    background: linear-gradient(155deg, #2C2C2E 0%, #1C1C1E 50%, #111113 100%);
+    border-radius: 34px;
+    padding: 9px;
+    box-shadow: 0 22px 44px -14px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.wa-mockup-phone {
+    border-radius: 26px;
+    overflow: hidden;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    border: none;
+    box-shadow: none;
+}
+.wa-device-statusbar {
+    background: #075E54;
+    color: #FFFFFF;
+    padding: 7px 18px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 700;
+    position: relative;
+}
+.wa-dynamic-island {
+    width: 68px;
+    height: 17px;
+    background: #0A0A0C;
+    border-radius: 999px;
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    transform: translateX(-50%);
 }
 .wa-mockup-header {
-    background: #008069;
+    background: linear-gradient(180deg, #075E54 0%, #0A6B5E 100%);
     color: #FFFFFF;
-    padding: 9px 12px;
+    padding: 8px 14px 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
 }
 .wa-mockup-avatar {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
-    background: #FFFFFF;
-    color: #008069;
+    background: rgba(255, 255, 255, 0.96);
+    color: #075E54;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
+    font-size: 15px;
     flex-shrink: 0;
 }
+.wa-typing-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4ADE80;
+    display: inline-block;
+    margin-right: 4px;
+    animation: waPulseDot 1.6s infinite;
+}
+@keyframes waPulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+}
 .wa-mockup-body {
-    background: #EFEAE2;
-    background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
-    background-size: 16px 16px;
-    padding: 14px;
-    min-height: 280px;
-    max-height: 370px;
+    background-color: #EFEAE2;
+    background-image: radial-gradient(rgba(120, 113, 108, 0.14) 1px, transparent 1px);
+    background-size: 18px 18px;
+    padding: 14px 14px 16px;
+    min-height: 290px;
+    max-height: 380px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: space-between;
+    gap: 12px;
 }
-.wa-mockup-footer {
-    background: #F0F2F5;
-    padding: 8px 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    border-top: 1px solid #E2E8F0;
-}
-.wa-mockup-input-dummy {
-    background: #FFFFFF;
-    border-radius: 20px;
-    padding: 6px 14px;
-    font-size: 11.5px;
-    color: #94A3B8;
-    flex-grow: 1;
-    border: 1px solid #E2E8F0;
-}
-.target-option-card {
-    border: 1.5px solid #E2E8F0;
-    border-radius: 12px;
-    padding: 9px 11px;
-    background: #FFFFFF;
-    cursor: pointer;
-    transition: all 0.18s ease;
-    height: 100%;
-}
-.target-option-card:hover {
-    border-color: #93C5FD;
-    background: #F8FAFC;
-}
-.target-option-card.active {
-    border-color: #10B981;
-    background: #ECFDF5;
-    box-shadow: 0 2px 10px rgba(16, 185, 129, 0.12);
+.wa-date-chip {
+    align-self: center;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    color: #54656F;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 11px;
+    border-radius: 999px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 .wa-bubble-sent {
     background: #D9FDD3;
     color: #111B21;
-    border-radius: 10px 10px 2px 10px;
-    padding: 10px 14px;
+    border-radius: 14px 4px 14px 14px;
+    padding: 10px 13px 8px;
     max-width: 92%;
     margin-left: auto;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    box-shadow: 0 1.5px 3px rgba(15, 23, 42, 0.1);
     font-size: 12.5px;
-    line-height: 1.45;
+    line-height: 1.48;
     position: relative;
     white-space: pre-wrap;
     word-break: break-word;
 }
 .wa-bubble-time {
     text-align: right;
-    font-size: 10.5px;
+    font-size: 10px;
     color: #667781;
-    margin-top: 4px;
+    margin-top: 5px;
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 3px;
 }
-.tag-var-pill {
-    background: #F1F5F9;
-    color: #0F172A;
-    border: 1px solid #CBD5E1;
-    border-radius: 6px;
-    padding: 3px 8px;
+.wa-mockup-footer {
+    background: #F0F2F5;
+    padding: 8px 10px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+}
+.wa-composer-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.wa-mockup-input-dummy {
+    background: #FFFFFF;
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 11.5px;
+    color: #8696A0;
+    flex-grow: 1;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+}
+.wa-home-indicator {
+    width: 96px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.22);
+    margin: 0 auto 2px;
+}
+.wa-shield-note {
+    margin-top: 12px;
+    padding: 10px 13px;
+    border-radius: 14px;
+    background: rgba(16, 185, 129, 0.07);
+    border: 1px solid rgba(16, 185, 129, 0.16);
+    color: #3A3A3C;
     font-size: 11px;
+    line-height: 1.45;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+}
+
+/* Modal Footer & Primary CTA */
+.wa-apple-footer {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(15, 23, 42, 0.07);
+    padding: 14px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.wa-btn-secondary-apple {
+    background: #F2F2F7;
+    color: #3A3A3C;
+    border: none;
+    border-radius: 999px;
+    padding: 9px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.18s ease;
+}
+.wa-btn-secondary-apple:hover {
+    background: #E5E5EA;
+    color: #1D1D1F;
+}
+.wa-btn-primary-apple {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    color: #FFFFFF !important;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 24px;
+    font-size: 13.5px;
     font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    user-select: none;
+    letter-spacing: -0.01em;
+    box-shadow: 0 8px 22px -6px rgba(16, 185, 129, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
 }
-.tag-var-pill:hover {
-    background: #E2E8F0;
-    border-color: #94A3B8;
+.wa-btn-primary-apple:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
     transform: translateY(-1px);
+    box-shadow: 0 12px 26px -6px rgba(5, 150, 105, 0.58);
 }
-.tag-var-pill:active {
-    transform: scale(0.96);
+.wa-btn-primary-apple:active {
+    transform: scale(0.98);
 }
 .broadcast-log-console {
-    background: #0F172A;
-    color: #E2E8F0;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    line-height: 1.55;
-    border-radius: 12px;
-    padding: 12px;
-    max-height: 210px;
+    background: #141416;
+    color: #E5E5EA;
+    font-family: 'SF Mono', 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11.5px;
+    line-height: 1.6;
+    border-radius: 16px;
+    padding: 14px 16px;
+    max-height: 220px;
     overflow-y: auto;
     white-space: pre-wrap;
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 </style>
 
@@ -1722,346 +2273,389 @@ if ($active_sales_id > 0) {
     </div>
 </div>
 
-<!-- Modal WhatsApp Broadcast & Mass Follow-Up (OpenWA 8-Layer Anti-Ban Pro) -->
+<!-- Modal WhatsApp Broadcast & Mass Follow-Up (Apple HIG × HarmonyOS Next UI) -->
 <div class="modal fade" id="modalWaBroadcast" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-    <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
-      
+    <div class="modal-content wa-apple-shell">
+
       <!-- Modal Header -->
-      <div class="modal-header text-white px-4 py-3" style="background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);">
-        <div class="d-flex align-items-center gap-2.5">
-          <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background: rgba(16, 185, 129, 0.2); color: #10B981; font-size: 18px;">
+      <div class="wa-apple-header">
+        <div class="d-flex align-items-center" style="gap: 14px;">
+          <div class="wa-apple-appicon">
             <i class="bi bi-whatsapp"></i>
           </div>
           <div>
-            <h5 class="modal-title fw-bold mb-0" style="font-size: 16px;">WhatsApp Broadcast &amp; Smart Anti-Ban Engine</h5>
-            <small class="text-white-50" style="font-size: 11.5px;">OpenWA Self-Hosted (8 Lapis Anti-Ban &amp; Rotasi 4 Nomor Sales) + Asisten 1-Klik</small>
+            <h5 class="wa-apple-title">WhatsApp Broadcast &amp; Smart Anti-Ban Engine</h5>
+            <span class="wa-apple-subtitle">OpenWA Self-Hosted (8 Lapis Anti-Ban &amp; Rotasi Multi-Sales) &bull; Asisten 1-Klik</span>
           </div>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" id="btnCloseBroadcastModal"></button>
+        <button type="button" class="wa-apple-close" data-bs-dismiss="modal" id="btnCloseBroadcastModal" aria-label="Tutup">
+          <i class="bi bi-x-lg"></i>
+        </button>
       </div>
 
       <!-- Modal Body -->
-      <div class="modal-body p-4" style="background: #F8FAFC;">
-        
+      <div class="modal-body wa-apple-body">
+
         <!-- Screen 1: Konfigurasi & Draft Pesan -->
         <div id="broadcastSetupScreen">
-          <div class="row g-3">
-            
+          <div class="row g-4">
+
             <!-- Kolom Kiri: Form Target, Pesan & Metode -->
-            <div class="col-lg-7 col-12 d-flex flex-column gap-2.5">
-              
-              <!-- 1. Pilihan Sasaran Target -->
-              <div class="card border border-light-subtle shadow-sm rounded-4 p-3 bg-white">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="fw-bold text-dark d-flex align-items-center gap-1.5" style="font-size: 13px;">
-                    <i class="bi bi-people-fill text-primary"></i> 1. Sasaran Target Penerima
-                  </span>
-                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2.5 py-1 fw-bold" id="badgeTargetSummary" style="font-size: 11px;">
-                    0 Target Siap
-                  </span>
-                </div>
-                
-                <div class="row g-2 mb-1">
-                  <div class="col-sm-6 col-12">
-                    <div class="target-option-card active d-flex align-items-center gap-2" id="cardTargetSelected" onclick="setBroadcastTargetMode('selected')">
-                      <input class="form-check-input mt-0" type="radio" name="target_mode" id="targetModeSelected" value="selected" checked onchange="handleTargetModeChange()" style="cursor: pointer; width: 16px; height: 16px;">
+            <div class="col-lg-7 col-12">
+              <div class="wa-apple-stack">
+
+                <!-- 1. Pilihan Sasaran Target -->
+                <div class="wa-harmony-card">
+                  <div class="wa-sec-head">
+                    <div class="wa-sec-title-wrap">
+                      <span class="wa-sec-step blue">01</span>
+                      <span class="wa-sec-title">Sasaran Target Penerima</span>
+                    </div>
+                    <span class="wa-pill-blue" id="badgeTargetSummary">0 Target Siap</span>
+                  </div>
+
+                  <div class="wa-tile-grid-2">
+                    <div class="target-option-card active" id="cardTargetSelected" onclick="setBroadcastTargetMode('selected')">
+                      <input class="wa-native-radio-hidden" type="radio" name="target_mode" id="targetModeSelected" value="selected" checked onchange="handleTargetModeChange()">
+                      <span class="wa-radio-dot"></span>
                       <div class="overflow-hidden">
-                        <div class="fw-bold text-dark text-truncate" style="font-size: 12px;">Toko Terpilih</div>
-                        <div class="text-muted" style="font-size: 11px;"><span id="txtCountSelected" class="fw-bold text-primary">0</span> toko dicentang di tabel</div>
+                        <div class="wa-tile-title text-truncate">Toko Terpilih</div>
+                        <div class="wa-tile-desc"><span id="txtCountSelected" class="fw-bold" style="color:#0071E3;">0</span> toko dicentang di tabel</div>
                       </div>
                     </div>
-                  </div>
-                  <div class="col-sm-6 col-12">
-                    <div class="target-option-card d-flex align-items-center gap-2" id="cardTargetFilter" onclick="setBroadcastTargetMode('filter')">
-                      <input class="form-check-input mt-0" type="radio" name="target_mode" id="targetModeFilter" value="filter" onchange="handleTargetModeChange()" style="cursor: pointer; width: 16px; height: 16px;">
+                    <div class="target-option-card" id="cardTargetFilter" onclick="setBroadcastTargetMode('filter')">
+                      <input class="wa-native-radio-hidden" type="radio" name="target_mode" id="targetModeFilter" value="filter" onchange="handleTargetModeChange()">
+                      <span class="wa-radio-dot"></span>
                       <div class="overflow-hidden">
-                        <div class="fw-bold text-dark text-truncate" style="font-size: 12px;">Sesuai Filter Halaman</div>
-                        <div class="text-muted" style="font-size: 11px;">Maks. 100 toko per antrean</div>
+                        <div class="wa-tile-title text-truncate">Sesuai Filter Halaman</div>
+                        <div class="wa-tile-desc">Maks. 100 toko per antrean</div>
                       </div>
                     </div>
                   </div>
-                </div>
 
-                <div id="targetWarningNoPhone" class="alert alert-warning py-1 px-2 rounded-3 mb-0 mt-1 small d-none" style="font-size: 11px;">
-                  <i class="bi bi-exclamation-triangle-fill me-1"></i> Beberapa toko yang belum memiliki nomor WA akan dilewati secara otomatis.
-                </div>
-              </div>
-
-              <!-- 2. Template Cepat, Tag Variabel & Spintax Anti-Ban -->
-              <div class="card border border-light-subtle shadow-sm rounded-4 p-3 bg-white">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                  <span class="fw-bold text-dark d-flex align-items-center gap-1.5" style="font-size: 13px;">
-                    <i class="bi bi-chat-quote-fill text-success"></i> 2. Template &amp; Spintax Anti-Duplikat
-                  </span>
-                  <select class="form-select form-select-sm fw-semibold w-auto" id="selectQuickTemplate" onchange="applyQuickTemplate()" style="font-size: 11.5px; border-radius: 8px; max-width: 250px; background-color: #F8FAFC;">
-                    <option value="">-- Pilih Template Cepat --</option>
-                    <option value="1">Template 1: Sapaan Singkat &amp; Katalog (Anti-Ban)</option>
-                    <option value="2">Template 2: Follow Up Promo &amp; Stok</option>
-                    <option value="3">Template 3: Program Mitra Installer</option>
-                  </select>
-                </div>
-
-                <div class="mb-2">
-                  <small class="text-muted d-block mb-1 fw-semibold" style="font-size: 11px;">
-                    <i class="bi bi-cursor-fill text-primary me-0.5"></i> Sisipkan variabel &amp; variasi acak Spintax <code>{A|B|C}</code> agar tiap pesan unik:
-                  </small>
-                  <div class="d-flex flex-wrap gap-1.5">
-                    <button type="button" class="tag-var-pill d-inline-flex align-items-center gap-1" onclick="insertVariableTag('{nama_toko}')">
-                      <i class="bi bi-shop text-primary" style="font-size: 11px;"></i> {nama_toko}
-                    </button>
-                    <button type="button" class="tag-var-pill d-inline-flex align-items-center gap-1" onclick="insertVariableTag('{nama_pic}')">
-                      <i class="bi bi-person-fill text-success" style="font-size: 11px;"></i> {nama_pic}
-                    </button>
-                    <button type="button" class="tag-var-pill d-inline-flex align-items-center gap-1" onclick="insertVariableTag('{kota}')">
-                      <i class="bi bi-geo-alt-fill text-danger" style="font-size: 11px;"></i> {kota}
-                    </button>
-                    <button type="button" class="tag-var-pill d-inline-flex align-items-center gap-1" onclick="insertVariableTag('{nama_sales}')">
-                      <i class="bi bi-briefcase-fill text-warning" style="font-size: 11px;"></i> {nama_sales}
-                    </button>
-                    <button type="button" class="tag-var-pill d-inline-flex align-items-center gap-1" onclick="insertVariableTag('{salam_waktu}')">
-                      <i class="bi bi-clock-fill text-info" style="font-size: 11px;"></i> {salam_waktu}
-                    </button>
-                    <button type="button" class="tag-var-pill d-inline-flex align-items-center gap-1" style="background:#ECFDF5; border-color:#A7F3D0; color:#065F46;" onclick="insertVariableTag('{Halo|Selamat {salam_waktu}|Permisi|Salam kenal}')" title="Sisipkan variasi sapaan acak otomatis">
-                      <i class="bi bi-shuffle" style="font-size: 11px;"></i> + Spintax Sapaan
-                    </button>
+                  <div id="targetWarningNoPhone" class="d-none mt-2 px-3 py-2 rounded-3" style="background:#FFFBEB; border:1px solid #FDE68A; color:#92400E; font-size:11.5px;">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Beberapa toko yang belum memiliki nomor WA akan dilewati otomatis.
                   </div>
                 </div>
 
-                <div>
-                  <textarea id="broadcastMessageText" class="form-control" rows="6" placeholder="Tulis pesan broadcast Anda... Gunakan {Halo|Selamat siang|Permisi} dan {nama_toko} agar setiap pesan unik & aman dari filter spam WhatsApp." style="border-radius: 10px; font-size: 12.5px; line-height: 1.5; min-height: 145px; height: 145px; resize: vertical;"></textarea>
-                  <div class="d-flex justify-content-between align-items-center mt-1 px-1">
-                    <small class="text-muted" style="font-size: 10.5px;">
-                      Format: <code>*tebal*</code> &bull; <code>_miring_</code> &bull; Spintax: <code>{opsi1|opsi2}</code>
-                    </small>
-                    <small class="text-muted fw-semibold" id="txtCharCount" style="font-size: 10.5px;">0 karakter</small>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 3. Metode Pengiriman: OpenWA Anti-Ban Pro vs Asisten 1-Klik vs Fonnte -->
-              <div class="card border border-light-subtle shadow-sm rounded-4 p-3 bg-white">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                  <div class="fw-bold text-dark d-flex align-items-center gap-1.5" style="font-size: 13px;">
-                    <i class="bi bi-shield-fill-check text-success"></i> 3. Mesin Pengirim &amp; Proteksi Anti-Ban
-                  </div>
-                  <span class="badge rounded-pill bg-light text-secondary border px-2.5 py-1" id="openwaModalHealthPill" style="font-size: 10.5px;">
-                    <span class="spinner-border spinner-border-sm me-1" style="width:9px;height:9px;"></span> Cek OpenWA...
-                  </span>
-                </div>
-
-                <div class="row g-2 mb-2">
-                  <div class="col-md-5 col-12">
-                    <div class="target-option-card active d-flex align-items-start gap-2" id="cardMethodOpenwa" onclick="setBroadcastSendMethod('openwa')">
-                      <input class="form-check-input mt-1" type="radio" name="send_method" id="sendMethodOpenwa" value="openwa" checked onchange="handleSendMethodChange()" style="cursor: pointer; width: 16px; height: 16px;">
-                      <div>
-                        <div class="fw-bold text-success" style="font-size: 12px;">
-                          <i class="bi bi-shield-lock-fill"></i> OpenWA Anti-Ban Pro
-                        </div>
-                        <div class="text-muted" style="font-size: 10px; line-height: 1.35;">
-                          Otomatis, rotasi 4 nomor sales, pre-check WA, typing &amp; jeda acak.
-                        </div>
-                      </div>
+                <!-- 2. Template Cepat, Tag Variabel & Spintax Anti-Ban -->
+                <div class="wa-harmony-card">
+                  <div class="wa-sec-head">
+                    <div class="wa-sec-title-wrap">
+                      <span class="wa-sec-step green">02</span>
+                      <span class="wa-sec-title">Template &amp; Spintax Anti-Duplikat</span>
                     </div>
-                  </div>
-                  <div class="col-md-4 col-12">
-                    <div class="target-option-card d-flex align-items-start gap-2" id="cardMethodDirect" onclick="setBroadcastSendMethod('direct')">
-                      <input class="form-check-input mt-1" type="radio" name="send_method" id="sendMethodDirect" value="direct" onchange="handleSendMethodChange()" style="cursor: pointer; width: 16px; height: 16px;">
-                      <div>
-                        <div class="fw-bold text-primary" style="font-size: 12px;">
-                          <i class="bi bi-whatsapp"></i> Asisten 1-Klik
-                        </div>
-                        <div class="text-muted" style="font-size: 10px; line-height: 1.35;">
-                          Manual via WA resmi laptop/HP. 0% risiko.
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="col-md-3 col-12">
-                    <div class="target-option-card d-flex align-items-start gap-2" id="cardMethodGateway" onclick="setBroadcastSendMethod('gateway')">
-                      <input class="form-check-input mt-1" type="radio" name="send_method" id="sendMethodGateway" value="gateway" onchange="handleSendMethodChange()" style="cursor: pointer; width: 16px; height: 16px;">
-                      <div>
-                        <div class="fw-bold text-secondary" style="font-size: 12px;">
-                          <i class="bi bi-robot"></i> Fonnte
-                        </div>
-                        <div class="text-muted" style="font-size: 10px; line-height: 1.35;">
-                          Gateway lama.
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Panel 8 Lapis Anti-Ban OpenWA -->
-                <div id="boxOpenwaSettings" class="pt-2.5 border-top mt-1">
-                  <div id="openwaSetupAlertModal" class="alert alert-warning py-2 px-2.5 rounded-3 small mb-2.5 d-none" style="font-size: 11px;">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
-                    <span id="openwaSetupAlertText">OpenWA belum siap.</span>
-                    <?php if (strtolower(trim($_SESSION['role'] ?? '')) === 'superadmin'): ?>
-                      <a href="wa_support_settings.php" class="fw-bold text-dark ms-1">Buka Pengaturan OpenWA &rarr;</a>
-                    <?php endif; ?>
-                  </div>
-
-                  <div class="row g-2 mb-2">
-                    <div class="col-sm-6 col-12">
-                      <label class="fw-bold text-dark mb-1 d-block" style="font-size: 11px;">
-                        <i class="bi bi-arrow-repeat text-success"></i> Nomor Pengirim (Multi-Session):
-                      </label>
-                      <select id="openwaSessionSelect" class="form-select form-select-sm fw-semibold" style="border-radius: 8px; font-size: 11.5px;">
-                        <option value="auto_rotate" selected>🔄 Rotasi Otomatis Semua Nomor Ready (Paling Aman)</option>
-                        <option value="my_sales">👤 Khusus Nomor Sales Saya Saja</option>
-                      </select>
-                    </div>
-                    <div class="col-sm-6 col-12">
-                      <label class="fw-bold text-dark mb-1 d-block" style="font-size: 11px;">
-                        <i class="bi bi-stopwatch-fill text-primary"></i> Profil Jeda Acak &amp; Istirahat Batch:
-                      </label>
-                      <select id="openwaPacingProfile" class="form-select form-select-sm fw-semibold" style="border-radius: 8px; font-size: 11.5px;">
-                        <option value="ultra" selected>🛡️ Ultra Aman (Acak 25–50 dtk • Istirahat 3 mnt / 10 pesan)</option>
-                        <option value="normal">⚖️ Normal Aman (Acak 15–30 dtk • Istirahat 2 mnt / 15 pesan)</option>
-                        <option value="fast">⚡ Cepat (Acak 8–18 dtk • Istirahat 1 mnt / 20 pesan)</option>
+                    <div style="min-width: 210px; max-width: 255px;">
+                      <select class="form-select wa-apple-select" id="selectQuickTemplate" onchange="applyQuickTemplate()">
+                        <option value="">Pilih Template Cepat…</option>
+                        <option value="1">Template 1: Sapaan &amp; Katalog</option>
+                        <option value="2">Template 2: Follow Up Promo</option>
+                        <option value="3">Template 3: Mitra Installer</option>
                       </select>
                     </div>
                   </div>
 
-                  <div class="p-2.5 rounded-3 bg-light border" style="font-size: 11px;">
-                    <div class="row g-1.5">
-                      <div class="col-sm-6 col-12">
-                        <div class="form-check mb-0">
-                          <input class="form-check-input" type="checkbox" id="chkOpenwaPrecheck" checked>
-                          <label class="form-check-label fw-semibold text-dark" for="chkOpenwaPrecheck">Pre-Check Nomor WA (Skip nomor mati)</label>
-                        </div>
-                      </div>
-                      <div class="col-sm-6 col-12">
-                        <div class="form-check mb-0">
-                          <input class="form-check-input" type="checkbox" id="chkOpenwaDedup" checked>
-                          <label class="form-check-label fw-semibold text-dark" for="chkOpenwaDedup">Anti-Spam Ganda (<span id="txtDedupDaysLabel">7</span> hari)</label>
-                        </div>
-                      </div>
-                      <div class="col-sm-6 col-12">
-                        <div class="form-check mb-0">
-                          <input class="form-check-input" type="checkbox" id="chkOpenwaTyping" checked>
-                          <label class="form-check-label fw-semibold text-dark" for="chkOpenwaTyping">Simulasi Mengetik (<code>typing...</code>)</label>
-                        </div>
-                      </div>
-                      <div class="col-sm-6 col-12">
-                        <div class="form-check mb-0">
-                          <input class="form-check-input" type="checkbox" id="chkOpenwaSpintax" checked>
-                          <label class="form-check-label fw-semibold text-dark" for="chkOpenwaSpintax">Spintax + Hash Unik Tiap Pesan</label>
-                        </div>
-                      </div>
-                      <div class="col-sm-6 col-12">
-                        <div class="form-check mb-0">
-                          <input class="form-check-input" type="checkbox" id="chkOpenwaLogFu" checked>
-                          <label class="form-check-label fw-semibold text-dark" for="chkOpenwaLogFu">Catat Otomatis ke Follow-Up CRM</label>
-                        </div>
-                      </div>
-                      <div class="col-sm-6 col-12">
-                        <div class="form-check mb-0">
-                          <input class="form-check-input" type="checkbox" id="chkOpenwaWorkHours">
-                          <label class="form-check-label fw-semibold text-dark" for="chkOpenwaWorkHours">Kunci Jam Kerja (08:00–20:00 WIB)</label>
-                        </div>
-                      </div>
+                  <div class="mb-3">
+                    <div class="mb-2" style="font-size: 11.5px; color: #6E6E73; font-weight: 500;">
+                      Sisipkan variabel &amp; variasi acak Spintax <code style="color:#059669; background:rgba(16,185,129,0.1); padding:1px 6px; border-radius:5px;">{A|B|C}</code> agar tiap pesan unik:
+                    </div>
+                    <div class="wa-tags-wrap">
+                      <button type="button" class="tag-var-pill" onclick="insertVariableTag('{nama_toko}')">
+                        <i class="bi bi-shop" style="color:#0071E3;"></i> {nama_toko}
+                      </button>
+                      <button type="button" class="tag-var-pill" onclick="insertVariableTag('{nama_pic}')">
+                        <i class="bi bi-person-fill" style="color:#16A34A;"></i> {nama_pic}
+                      </button>
+                      <button type="button" class="tag-var-pill" onclick="insertVariableTag('{kota}')">
+                        <i class="bi bi-geo-alt-fill" style="color:#E11D48;"></i> {kota}
+                      </button>
+                      <button type="button" class="tag-var-pill" onclick="insertVariableTag('{nama_sales}')">
+                        <i class="bi bi-briefcase-fill" style="color:#D97706;"></i> {nama_sales}
+                      </button>
+                      <button type="button" class="tag-var-pill" onclick="insertVariableTag('{salam_waktu}')">
+                        <i class="bi bi-clock-fill" style="color:#0284C7;"></i> {salam_waktu}
+                      </button>
+                      <button type="button" class="tag-var-pill spintax" onclick="insertVariableTag('{Halo|Selamat {salam_waktu}|Permisi|Salam kenal}')" title="Sisipkan variasi sapaan acak otomatis">
+                        <i class="bi bi-shuffle"></i> + Spintax Sapaan
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <textarea id="broadcastMessageText" class="form-control wa-apple-textarea" rows="5" placeholder="Tulis pesan broadcast Anda… Gunakan {Halo|Selamat siang|Permisi} dan {nama_toko} agar setiap pesan unik &amp; aman dari filter spam WhatsApp."></textarea>
+                    <div class="d-flex justify-content-between align-items-center mt-2 px-1">
+                      <span style="font-size: 11px; color: #86868B;">
+                        Format: <code style="color:#475569;">*tebal*</code> &bull; <code style="color:#475569;">_miring_</code> &bull; Spintax: <code style="color:#059669;">{opsi1|opsi2}</code>
+                      </span>
+                      <span id="txtCharCount" style="font-size: 11px; font-weight: 700; color: #6E6E73; background:#F5F5F7; padding:2px 9px; border-radius:999px;">0 karakter</span>
                     </div>
                   </div>
                 </div>
 
-                <!-- Opsi Tambahan untuk Bot Gateway Fonnte (Legacy) -->
-                <div id="boxGatewaySettings" class="d-none pt-2 border-top mt-2">
-                  <div class="row g-2 align-items-center">
-                    <div class="col-sm-6 col-12">
-                      <label class="fw-semibold small text-dark mb-1 d-block" style="font-size: 11.5px;">Jeda Aman Antar Pesan (Fonnte):</label>
-                      <select id="broadcastDelaySelect" class="form-select form-select-sm fw-semibold" style="border-radius: 8px;">
-                        <option value="10">10 Detik</option>
-                        <option value="20" selected>20 Detik (Disarankan)</option>
-                        <option value="35">35 Detik (Extra Aman)</option>
-                      </select>
+                <!-- 3. Metode Pengiriman: OpenWA Anti-Ban Pro vs Asisten 1-Klik vs Fonnte -->
+                <div class="wa-harmony-card">
+                  <div class="wa-sec-head">
+                    <div class="wa-sec-title-wrap">
+                      <span class="wa-sec-step emerald">03</span>
+                      <span class="wa-sec-title">Mesin Pengirim &amp; Proteksi Anti-Ban</span>
                     </div>
-                    <div class="col-sm-6 col-12">
-                      <div class="form-check mt-sm-3 pt-sm-1">
-                        <input class="form-check-input" type="checkbox" id="checkAutoLogFu" checked style="cursor: pointer; width: 15px; height: 15px;">
-                        <label class="form-check-label small fw-semibold text-dark ms-1" for="checkAutoLogFu" style="font-size: 11.5px; cursor: pointer;">
-                          Catat ke Follow-Up CRM
+                    <span class="badge rounded-pill bg-light text-secondary border px-3 py-1" id="openwaModalHealthPill" style="font-size: 11px; font-weight: 600;">
+                      <span class="spinner-border spinner-border-sm me-1" style="width:9px;height:9px;"></span> Cek OpenWA…
+                    </span>
+                  </div>
+
+                  <div class="wa-tile-grid-3 mb-3">
+                    <div class="target-option-card wa-method-tile active" id="cardMethodOpenwa" onclick="setBroadcastSendMethod('openwa')">
+                      <input class="wa-native-radio-hidden" type="radio" name="send_method" id="sendMethodOpenwa" value="openwa" checked onchange="handleSendMethodChange()">
+                      <div class="wa-method-head">
+                        <div class="d-flex align-items-center" style="gap:8px;">
+                          <span class="wa-method-icon openwa"><i class="bi bi-shield-lock-fill"></i></span>
+                          <span class="wa-pro-tag">Pro</span>
+                        </div>
+                        <span class="wa-radio-dot"></span>
+                      </div>
+                      <div>
+                        <div class="wa-tile-title" style="color:#047857;">OpenWA Anti-Ban</div>
+                        <div class="wa-tile-desc">Rotasi nomor sales, pre-check WA, typing &amp; jeda acak.</div>
+                      </div>
+                    </div>
+
+                    <div class="target-option-card wa-method-tile" id="cardMethodDirect" onclick="setBroadcastSendMethod('direct')">
+                      <input class="wa-native-radio-hidden" type="radio" name="send_method" id="sendMethodDirect" value="direct" onchange="handleSendMethodChange()">
+                      <div class="wa-method-head">
+                        <span class="wa-method-icon direct"><i class="bi bi-whatsapp"></i></span>
+                        <span class="wa-radio-dot"></span>
+                      </div>
+                      <div>
+                        <div class="wa-tile-title" style="color:#0071E3;">Asisten 1-Klik</div>
+                        <div class="wa-tile-desc">Manual via WA resmi. 0% risiko ban.</div>
+                      </div>
+                    </div>
+
+                    <div class="target-option-card wa-method-tile" id="cardMethodGateway" onclick="setBroadcastSendMethod('gateway')">
+                      <input class="wa-native-radio-hidden" type="radio" name="send_method" id="sendMethodGateway" value="gateway" onchange="handleSendMethodChange()">
+                      <div class="wa-method-head">
+                        <span class="wa-method-icon fonnte"><i class="bi bi-robot"></i></span>
+                        <span class="wa-radio-dot"></span>
+                      </div>
+                      <div>
+                        <div class="wa-tile-title">Fonnte</div>
+                        <div class="wa-tile-desc">Gateway lama.</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Panel 8 Lapis Anti-Ban OpenWA -->
+                  <div id="boxOpenwaSettings" class="pt-3" style="border-top: 1px solid rgba(15, 23, 42, 0.06);">
+                    <div id="openwaSetupAlertModal" class="d-none mb-3 px-3 py-2 rounded-3" style="background:#FFFBEB; border:1px solid #FDE68A; color:#92400E; font-size:11.5px;">
+                      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                      <span id="openwaSetupAlertText">OpenWA belum siap.</span>
+                      <?php if (strtolower(trim($_SESSION['role'] ?? '')) === 'superadmin'): ?>
+                        <a href="wa_support_settings.php" class="fw-bold text-dark ms-1">Buka Pengaturan OpenWA &rarr;</a>
+                      <?php endif; ?>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                      <div class="col-sm-6 col-12">
+                        <label class="wa-field-label" for="openwaSessionSelect">
+                          <i class="bi bi-arrow-repeat" style="color:#059669;"></i>
+                          <span>Nomor Pengirim (Multi-Session)</span>
                         </label>
+                        <select id="openwaSessionSelect" class="form-select wa-apple-select">
+                          <option value="auto_rotate" selected>Rotasi Otomatis Semua Nomor Ready (Paling Aman)</option>
+                          <option value="my_sales">Khusus Nomor Sales Saya Saja</option>
+                        </select>
+                      </div>
+                      <div class="col-sm-6 col-12">
+                        <label class="wa-field-label" for="openwaPacingProfile">
+                          <i class="bi bi-stopwatch-fill" style="color:#0071E3;"></i>
+                          <span>Profil Jeda Acak &amp; Istirahat</span>
+                        </label>
+                        <select id="openwaPacingProfile" class="form-select wa-apple-select">
+                          <option value="ultra" selected>Ultra Aman (25–50 dtk • Istirahat 3 mnt / 10 pesan)</option>
+                          <option value="normal">Normal Aman (15–30 dtk • Istirahat 2 mnt / 15 pesan)</option>
+                          <option value="fast">Cepat (8–18 dtk • Istirahat 1 mnt / 20 pesan)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <!-- 6 Lapis Switch Ala iOS / HarmonyOS -->
+                    <div class="wa-switch-panel">
+                      <label class="wa-ios-switch-row" for="chkOpenwaPrecheck">
+                        <span class="wa-ios-switch-label">Pre-Check Nomor WA (Skip mati)</span>
+                        <span class="wa-ios-toggle">
+                          <input type="checkbox" id="chkOpenwaPrecheck" checked>
+                          <span class="wa-ios-slider"></span>
+                        </span>
+                      </label>
+
+                      <label class="wa-ios-switch-row" for="chkOpenwaDedup">
+                        <span class="wa-ios-switch-label">Anti-Spam Ganda (<span id="txtDedupDaysLabel">7</span> hari)</span>
+                        <span class="wa-ios-toggle">
+                          <input type="checkbox" id="chkOpenwaDedup" checked>
+                          <span class="wa-ios-slider"></span>
+                        </span>
+                      </label>
+
+                      <label class="wa-ios-switch-row" for="chkOpenwaTyping">
+                        <span class="wa-ios-switch-label">Simulasi Mengetik (<code>typing…</code>)</span>
+                        <span class="wa-ios-toggle">
+                          <input type="checkbox" id="chkOpenwaTyping" checked>
+                          <span class="wa-ios-slider"></span>
+                        </span>
+                      </label>
+
+                      <label class="wa-ios-switch-row" for="chkOpenwaSpintax">
+                        <span class="wa-ios-switch-label">Spintax + Hash Unik Tiap Pesan</span>
+                        <span class="wa-ios-toggle">
+                          <input type="checkbox" id="chkOpenwaSpintax" checked>
+                          <span class="wa-ios-slider"></span>
+                        </span>
+                      </label>
+
+                      <label class="wa-ios-switch-row" for="chkOpenwaLogFu">
+                        <span class="wa-ios-switch-label">Catat Otomatis ke Follow-Up CRM</span>
+                        <span class="wa-ios-toggle">
+                          <input type="checkbox" id="chkOpenwaLogFu" checked>
+                          <span class="wa-ios-slider"></span>
+                        </span>
+                      </label>
+
+                      <label class="wa-ios-switch-row" for="chkOpenwaWorkHours">
+                        <span class="wa-ios-switch-label">Kunci Jam Kerja (08:00–20:00)</span>
+                        <span class="wa-ios-toggle">
+                          <input type="checkbox" id="chkOpenwaWorkHours">
+                          <span class="wa-ios-slider"></span>
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Opsi Tambahan untuk Bot Gateway Fonnte (Legacy) -->
+                  <div id="boxGatewaySettings" class="d-none pt-3 mt-1" style="border-top: 1px solid rgba(15, 23, 42, 0.06);">
+                    <div class="row g-3 align-items-center">
+                      <div class="col-sm-6 col-12">
+                        <label class="wa-field-label" for="broadcastDelaySelect">
+                          <i class="bi bi-hourglass-split text-secondary"></i>
+                          <span>Jeda Aman Antar Pesan (Fonnte)</span>
+                        </label>
+                        <select id="broadcastDelaySelect" class="form-select wa-apple-select">
+                          <option value="10">10 Detik</option>
+                          <option value="20" selected>20 Detik (Disarankan)</option>
+                          <option value="35">35 Detik (Extra Aman)</option>
+                        </select>
+                      </div>
+                      <div class="col-sm-6 col-12 pt-sm-3">
+                        <div class="wa-switch-panel" style="grid-template-columns: 1fr;">
+                          <label class="wa-ios-switch-row" for="checkAutoLogFu">
+                            <span class="wa-ios-switch-label">Catat ke Follow-Up CRM</span>
+                            <span class="wa-ios-toggle">
+                              <input type="checkbox" id="checkAutoLogFu" checked>
+                              <span class="wa-ios-slider"></span>
+                            </span>
+                          </label>
+                        </div>
                       </div>
                     </div>
                   </div>
+
                 </div>
-
               </div>
-
             </div>
 
-            <!-- Kolom Kanan: Live Preview Smartphone WhatsApp -->
+            <!-- Kolom Kanan: Flagship Live Preview Smartphone WhatsApp -->
             <div class="col-lg-5 col-12">
-              <div class="card border border-light-subtle shadow-sm rounded-4 p-3 bg-white h-100 d-flex flex-column">
-                
+              <div class="wa-harmony-card wa-preview-card">
+
                 <!-- Header Preview -->
-                <div class="d-flex justify-content-between align-items-center mb-2 pb-1.5 border-bottom gap-1">
-                  <div class="fw-bold text-dark d-flex align-items-center gap-1.5" style="font-size: 12.5px; white-space: nowrap;">
-                    <i class="bi bi-phone-fill text-success"></i> Pratinjau Balon Chat
-                  </div>
-                  <div class="d-flex align-items-center gap-1">
-                    <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 rounded-pill fw-bold" style="font-size: 10px;" onclick="updateLivePreview()" title="Acak ulang contoh hasil Spintax">
-                      <i class="bi bi-shuffle"></i> Acak Spintax
-                    </button>
-                    <div class="badge bg-light text-secondary border fw-normal text-truncate" style="max-width: 130px; font-size: 10px;" id="lblPreviewCustomerName" title="Contoh Toko">
+                <div class="wa-preview-topbar">
+                  <div class="overflow-hidden">
+                    <div class="wa-sec-title d-flex align-items-center" style="gap: 7px;">
+                      <i class="bi bi-phone-fill" style="color:#059669;"></i>
+                      <span>Pratinjau Balon Chat</span>
+                    </div>
+                    <div id="lblPreviewCustomerName" class="text-truncate mt-1" style="font-size: 11px; color: #6E6E73; font-weight: 500;" title="Contoh Toko">
                       Contoh: Toko CCTV
                     </div>
                   </div>
+                  <button type="button" class="wa-shuffle-btn" onclick="updateLivePreview()" title="Acak ulang contoh hasil Spintax">
+                    <i class="bi bi-shuffle"></i>
+                    <span>Acak Spintax</span>
+                  </button>
                 </div>
 
-                <!-- Realistic WhatsApp Phone Mockup -->
-                <div class="wa-mockup-phone flex-grow-1">
-                  
-                  <!-- WhatsApp Top Header -->
-                  <div class="wa-mockup-header">
-                    <div class="d-flex align-items-center gap-2 overflow-hidden">
-                      <i class="bi bi-arrow-left text-white" style="font-size: 13px;"></i>
-                      <div class="wa-mockup-avatar shadow-sm">
-                        <i class="bi bi-shop"></i>
+                <!-- Realistic Flagship Titanium Bezel Smartphone Mockup -->
+                <div class="wa-device-bezel">
+                  <div class="wa-mockup-phone">
+
+                    <!-- Status Bar + Dynamic Island -->
+                    <div class="wa-device-statusbar">
+                      <span id="waStatusBarClock">09:41</span>
+                      <div class="wa-dynamic-island"></div>
+                      <div class="d-flex align-items-center" style="gap: 5px; font-size: 10px;">
+                        <i class="bi bi-reception-4"></i>
+                        <i class="bi bi-wifi"></i>
+                        <i class="bi bi-battery-full" style="font-size: 12px;"></i>
                       </div>
-                      <div class="overflow-hidden">
-                        <div class="fw-bold text-white text-truncate" style="font-size: 12px; line-height: 1.2;" id="waPhoneHeaderName">
-                          Pamungkas CCTV
+                    </div>
+
+                    <!-- WhatsApp Top Header -->
+                    <div class="wa-mockup-header">
+                      <div class="d-flex align-items-center overflow-hidden" style="gap: 9px;">
+                        <i class="bi bi-chevron-left text-white" style="font-size: 14px;"></i>
+                        <div class="wa-mockup-avatar shadow-sm">
+                          <i class="bi bi-shop"></i>
                         </div>
-                        <div class="text-white-50" style="font-size: 9.5px; line-height: 1;">mengetik... (simulasi anti-ban)</div>
+                        <div class="overflow-hidden">
+                          <div class="fw-bold text-white text-truncate" style="font-size: 12.5px; line-height: 1.2; letter-spacing: -0.01em;" id="waPhoneHeaderName">
+                            Pamungkas CCTV
+                          </div>
+                          <div style="font-size: 10px; line-height: 1.2; color: rgba(255,255,255,0.82); margin-top: 1px;">
+                            <span class="wa-typing-dot"></span>mengetik… (simulasi anti-ban)
+                          </div>
+                        </div>
+                      </div>
+                      <div class="d-flex align-items-center flex-shrink-0" style="gap: 11px; font-size: 13px; color: rgba(255,255,255,0.85);">
+                        <i class="bi bi-telephone-fill"></i>
+                        <i class="bi bi-three-dots-vertical"></i>
                       </div>
                     </div>
-                    <div class="d-flex align-items-center gap-2 text-white-50" style="font-size: 13px;">
-                      <i class="bi bi-telephone-fill"></i>
-                      <i class="bi bi-three-dots-vertical"></i>
-                    </div>
-                  </div>
 
-                  <!-- WhatsApp Chat Scroll Body -->
-                  <div class="wa-mockup-body flex-grow-1">
-                    <div class="wa-bubble-sent shadow-sm">
-                      <div id="waBubbleContent">
-                        Halo! Ini adalah contoh pesan broadcast.
-                      </div>
-                      <div class="wa-bubble-time">
-                        <span id="waBubbleClock">12:00</span>
-                        <i class="bi bi-check2-all text-primary" style="font-size: 13px;"></i>
+                    <!-- WhatsApp Chat Scroll Body -->
+                    <div class="wa-mockup-body flex-grow-1">
+                      <div class="wa-date-chip">Hari ini</div>
+                      <div class="wa-bubble-sent">
+                        <div id="waBubbleContent">
+                          Halo! Ini adalah contoh pesan broadcast.
+                        </div>
+                        <div class="wa-bubble-time">
+                          <span id="waBubbleClock">12:00</span>
+                          <i class="bi bi-check2-all" style="font-size: 13.5px; color: #53BDEB;"></i>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <!-- WhatsApp Input Bottom Bar -->
-                  <div class="wa-mockup-footer">
-                    <i class="bi bi-emoji-smile text-muted" style="font-size: 15px;"></i>
-                    <div class="wa-mockup-input-dummy">Ketik pesan...</div>
-                    <i class="bi bi-paperclip text-muted" style="font-size: 15px;"></i>
-                    <div class="rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0" style="width: 26px; height: 26px; background: #008069; font-size: 11px;">
-                      <i class="bi bi-mic-fill"></i>
+                    <!-- WhatsApp Input Bottom Bar + Home Indicator -->
+                    <div class="wa-mockup-footer">
+                      <div class="wa-composer-row">
+                        <i class="bi bi-emoji-smile text-muted" style="font-size: 16px;"></i>
+                        <div class="wa-mockup-input-dummy">Ketik pesan…</div>
+                        <i class="bi bi-paperclip text-muted" style="font-size: 15px;"></i>
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0" style="width: 28px; height: 28px; background: #00A884; font-size: 12px; box-shadow: 0 2px 6px rgba(0, 168, 132, 0.35);">
+                          <i class="bi bi-mic-fill"></i>
+                        </div>
+                      </div>
+                      <div class="wa-home-indicator"></div>
                     </div>
-                  </div>
 
+                  </div>
                 </div>
 
-                <div class="p-2 rounded-3 bg-light mt-2 border small text-muted d-flex align-items-center gap-1.5" style="font-size: 10.5px;">
-                  <i class="bi bi-shield-check text-success fs-6 flex-shrink-0"></i>
-                  <span>Setiap penerima mendapat <strong>variasi Spintax &amp; fingerprint pesan berbeda</strong> agar aman dari deteksi spam WhatsApp.</span>
+                <!-- Anti-Ban Fingerprint Note -->
+                <div class="wa-shield-note">
+                  <i class="bi bi-shield-fill-check flex-shrink-0" style="color:#10B981; font-size: 15px; margin-top: 1px;"></i>
+                  <span>Setiap penerima otomatis mendapat <strong>variasi Spintax &amp; fingerprint pesan berbeda</strong> agar aman dari deteksi spam WhatsApp.</span>
                 </div>
 
               </div>
@@ -2072,63 +2666,59 @@ if ($active_sales_id > 0) {
 
         <!-- Screen 2A: Mode Asisten 1-Klik WhatsApp Dispatcher -->
         <div id="broadcastDirectAssistantScreen" class="d-none">
-          <div class="card border border-light-subtle shadow-sm rounded-4 p-4 bg-white text-center mb-3">
-            
-            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
-              <div>
-                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 fw-bold" style="font-size: 12px;">
-                  <i class="bi bi-shield-check-fill me-1"></i> Asisten 1-Klik Aktif
+          <div class="wa-harmony-card text-center p-4 mb-3">
+
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-3" style="border-bottom: 1px solid rgba(15,23,42,0.07);">
+              <span class="badge rounded-pill px-3 py-2 fw-bold" style="background:rgba(16,185,129,0.12); color:#047857; font-size:12px;">
+                <i class="bi bi-shield-check-fill me-1"></i> Asisten 1-Klik Aktif
+              </span>
+              <div style="font-size: 13px; color: #6E6E73; font-weight: 600;">
+                Target <span id="directCurrentIndexText" class="fw-bold" style="color:#1D1D1F; font-size:15px;">1</span> dari <span id="directTotalCountText" class="fw-bold" style="color:#1D1D1F; font-size:15px;">0</span> Toko
+              </div>
+            </div>
+
+            <div class="progress mb-4" style="height: 8px; border-radius: 999px; background: #E5E5EA;">
+              <div class="progress-bar" id="directProgressBar" role="progressbar" style="width: 0%; background: linear-gradient(90deg, #34C759, #10B981); border-radius: 999px;"></div>
+            </div>
+
+            <div class="p-4 mb-4 text-start" style="border-radius: 18px; background: #F5F5F7; border: 1px solid rgba(15,23,42,0.07);">
+              <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                  <span class="badge rounded-pill px-3 py-1 mb-2 fw-bold" style="background:#10B981; color:#FFFFFF; font-size:10.5px; letter-spacing:0.03em;">
+                    TOKO YANG SEDANG DIPROSES
+                  </span>
+                  <h5 class="fw-bold mb-0" style="color:#1D1D1F; letter-spacing:-0.02em;" id="directTargetStoreName">Nama Toko Customer</h5>
+                </div>
+                <span class="taste-wa-pill px-3 py-2" style="font-size: 13px;">
+                  <i class="bi bi-whatsapp"></i> <span id="directTargetPhone">0812xxxx</span>
                 </span>
               </div>
-              <div class="text-muted small fw-bold">
-                Target: <span id="directCurrentIndexText" class="text-dark fs-6">1</span> dari <span id="directTotalCountText" class="text-dark fs-6">0</span> Toko
+
+              <div class="d-flex flex-wrap gap-3 mb-3" style="font-size: 12.5px; color: #6E6E73;">
+                <span><i class="bi bi-person-fill me-1" style="color:#0071E3;"></i> PIC: <strong style="color:#1D1D1F;" id="directTargetPic">Bpk/Ibu</strong></span>
+                <span><i class="bi bi-geo-alt-fill me-1" style="color:#E11D48;"></i> Kota: <strong style="color:#1D1D1F;" id="directTargetCity">-</strong></span>
+              </div>
+
+              <div class="p-3 bg-white" style="border-radius: 14px; border: 1px solid rgba(15,23,42,0.07); font-size: 12.5px; color:#1D1D1F; max-height: 140px; overflow-y: auto; white-space: pre-wrap; line-height:1.55;" id="directTargetMessagePreview">
+                Pratinjau pesan yang siap dikirim…
               </div>
             </div>
 
-            <div class="progress mb-3" style="height: 10px; border-radius: 50px; background: #E2E8F0;">
-              <div class="progress-bar bg-success" id="directProgressBar" role="progressbar" style="width: 0%;"></div>
-            </div>
-
-            <div class="card border border-2 border-success-subtle rounded-4 p-3.5 mb-3 bg-success-subtle bg-opacity-10 text-start shadow-sm">
-              <div class="d-flex justify-content-between align-items-start mb-2">
-                <div>
-                  <div class="badge bg-success text-white rounded-pill px-2.5 py-1 mb-1 fw-bold" style="font-size: 10.5px;">
-                    🎯 TOKO YANG SEDANG DIPROSES
-                  </div>
-                  <h5 class="fw-bold text-dark mb-0" id="directTargetStoreName">Nama Toko Customer</h5>
-                </div>
-                <div class="text-end">
-                  <span class="taste-wa-pill fs-6 px-3 py-1">
-                    <i class="bi bi-whatsapp"></i> <span id="directTargetPhone">0812xxxx</span>
-                  </span>
-                </div>
-              </div>
-              
-              <div class="d-flex flex-wrap gap-3 small text-muted mb-2.5 pt-1">
-                <span><i class="bi bi-person-fill text-primary me-1"></i> PIC: <strong class="text-dark" id="directTargetPic">Bpk/Ibu</strong></span>
-                <span><i class="bi bi-geo-alt-fill text-danger me-1"></i> Kota: <strong class="text-dark" id="directTargetCity">-</strong></span>
-              </div>
-
-              <div class="p-2.5 rounded-3 bg-white border text-dark small" style="font-size: 12px; max-height: 120px; overflow-y: auto; white-space: pre-wrap;" id="directTargetMessagePreview">
-                Pratinjau pesan yang siap dikirim...
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <button type="button" class="btn btn-success btn-lg rounded-pill px-5 py-3 fw-bold shadow d-inline-flex align-items-center gap-2.5" id="btnDirectSendCurrent" onclick="dispatchDirectCurrentTarget()" style="font-size: 16px;">
-                <i class="bi bi-whatsapp fs-4"></i>
-                <span>BUKA WHATSAPP &amp; KIRIM KE TOKO INI</span>
+            <div class="mb-4">
+              <button type="button" class="wa-btn-primary-apple px-5 py-3" id="btnDirectSendCurrent" onclick="dispatchDirectCurrentTarget()" style="font-size: 15px;">
+                <i class="bi bi-whatsapp fs-5"></i>
+                <span>Buka WhatsApp &amp; Kirim ke Toko Ini</span>
               </button>
-              <div class="small text-muted mt-2">
-                <i class="bi bi-info-circle me-1"></i> WhatsApp akan terbuka otomatis dengan chat toko &amp; pesan terketik rapi. Tekan <strong>Enter/Kirim</strong> di WA Anda!
+              <div class="mt-2" style="font-size: 12px; color: #6E6E73;">
+                <i class="bi bi-info-circle me-1"></i> WhatsApp terbuka otomatis dengan teks siap kirim — cukup tekan <strong>Kirim</strong> di WA Anda.
               </div>
             </div>
 
-            <div class="d-flex justify-content-center gap-2 pt-2 border-top">
-              <button type="button" class="btn btn-light rounded-pill px-3.5 fw-semibold text-secondary btn-sm" onclick="skipDirectCurrentTarget()">
+            <div class="d-flex justify-content-center gap-2 pt-3" style="border-top: 1px solid rgba(15,23,42,0.07);">
+              <button type="button" class="wa-btn-secondary-apple" onclick="skipDirectCurrentTarget()">
                 <i class="bi bi-skip-forward-fill me-1"></i> Lewati Toko Ini
               </button>
-              <button type="button" class="btn btn-outline-secondary rounded-pill px-3.5 fw-semibold btn-sm" onclick="finishBroadcastReload()">
+              <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-semibold" style="font-size:13px;" onclick="finishBroadcastReload()">
                 <i class="bi bi-stop-circle me-1"></i> Selesai / Tutup
               </button>
             </div>
@@ -2138,48 +2728,48 @@ if ($active_sales_id > 0) {
 
         <!-- Screen 2B: Real-Time Anti-Ban Sending Progress (OpenWA & Fonnte) -->
         <div id="broadcastProgressScreen" class="d-none">
-          <div class="card border-0 shadow-sm rounded-4 p-4 bg-white text-center mb-2">
-            <div class="mb-2">
+          <div class="wa-harmony-card p-4 text-center mb-2">
+            <div class="mb-3">
               <div class="spinner-border text-success" role="status" id="spinnerBroadcasting" style="width: 2.8rem; height: 2.8rem;">
                 <span class="visually-hidden">Loading...</span>
               </div>
-              <div class="rounded-circle bg-success text-white d-none align-items-center justify-content-center mx-auto" id="iconBroadcastDone" style="width: 56px; height: 56px; font-size: 26px;">
+              <div class="rounded-circle text-white d-none align-items-center justify-content-center mx-auto" id="iconBroadcastDone" style="width: 56px; height: 56px; font-size: 26px; background: linear-gradient(135deg, #34C759, #10B981); box-shadow: 0 10px 24px -6px rgba(16,185,129,0.5);">
                 <i class="bi bi-check-lg"></i>
               </div>
             </div>
 
-            <h5 class="fw-bold text-dark mb-1" id="txtProgressHeading">Menjalankan OpenWA Anti-Ban Engine...</h5>
-            <p class="text-muted small mb-2" id="txtProgressSub">Mohon jangan menutup tab ini sampai seluruh antrean selesai dikirim dengan aman.</p>
+            <h5 class="fw-bold mb-1" style="color:#1D1D1F; letter-spacing:-0.02em;" id="txtProgressHeading">Menjalankan OpenWA Anti-Ban Engine…</h5>
+            <p class="mb-3" style="color:#6E6E73; font-size:13px;" id="txtProgressSub">Mohon jangan menutup tab ini sampai seluruh antrean selesai dikirim dengan aman.</p>
 
             <!-- Active Sender & Anti-Ban Live Pill -->
             <div class="mb-3">
-              <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-1.5 fw-bold" id="txtActiveSenderBadge" style="font-size: 11.5px;">
-                <i class="bi bi-shield-check me-1"></i> Menyiapkan sesi pengirim...
+              <span class="badge rounded-pill px-3 py-2 fw-bold" id="txtActiveSenderBadge" style="background:rgba(16,185,129,0.12); color:#047857; font-size: 11.5px;">
+                <i class="bi bi-shield-check me-1"></i> Menyiapkan sesi pengirim…
               </span>
             </div>
 
             <!-- Progress Bar -->
-            <div class="progress mb-2" style="height: 16px; border-radius: 50px; background: #E2E8F0;">
-              <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" id="progressBarBroadcast" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+            <div class="progress mb-2" style="height: 14px; border-radius: 999px; background: #E5E5EA;">
+              <div class="progress-bar progress-bar-striped progress-bar-animated" id="progressBarBroadcast" role="progressbar" style="width: 0%; background: linear-gradient(90deg, #34C759, #10B981); border-radius: 999px; font-size:10px; font-weight:700;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
             </div>
 
-            <div class="d-flex flex-wrap justify-content-between align-items-center text-muted small fw-semibold px-1 mb-3 gap-2">
-              <span>Progress: <strong class="text-dark" id="txtProgressCount">0 / 0</strong></span>
+            <div class="d-flex flex-wrap justify-content-between align-items-center px-1 mb-3 gap-2" style="font-size: 12.5px; color: #6E6E73; font-weight: 600;">
+              <span>Progress: <strong style="color:#1D1D1F;" id="txtProgressCount">0 / 0</strong></span>
               <span>
                 Terkirim: <strong class="text-success" id="txtSuccessCount">0</strong>
-                &bull; Di-skip Aman: <strong class="text-primary" id="txtSkipCount">0</strong>
+                &bull; Di-skip Aman: <strong style="color:#0071E3;" id="txtSkipCount">0</strong>
                 &bull; Gagal: <strong class="text-danger" id="txtFailCount">0</strong>
               </span>
             </div>
 
             <!-- Terminal / Console Log -->
-            <div class="text-start mb-3">
-              <div class="d-flex justify-content-between align-items-center mb-1">
-                <small class="fw-bold text-dark" style="font-size: 11.5px;">Log Aktivitas Anti-Ban Real-Time:</small>
-                <small class="fw-bold text-primary" style="font-size: 11.5px;" id="txtLiveStatus">Menyiapkan antrean...</small>
+            <div class="text-start mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span style="font-size: 12px; font-weight: 700; color: #1D1D1F;">Log Aktivitas Anti-Ban Real-Time</span>
+                <span style="font-size: 11.5px; font-weight: 700; color: #0071E3;" id="txtLiveStatus">Menyiapkan antrean…</span>
               </div>
               <div class="broadcast-log-console" id="broadcastConsoleLog">
-                [Sistem] Menyiapkan OpenWA 8-Layer Anti-Ban Engine...
+                [Sistem] Menyiapkan OpenWA 8-Layer Anti-Ban Engine…
               </div>
             </div>
 
@@ -2191,8 +2781,8 @@ if ($active_sales_id > 0) {
               <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-bold btn-sm" id="btnCancelBroadcast" onclick="cancelBroadcastQueue()">
                 <i class="bi bi-stop-circle-fill me-1"></i> Hentikan Broadcast
               </button>
-              <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold btn-sm d-none" id="btnFinishBroadcast" data-bs-dismiss="modal" onclick="finishBroadcastReload()">
-                <i class="bi bi-check2-circle me-1"></i> Selesai &amp; Muat Ulang
+              <button type="button" class="wa-btn-primary-apple d-none" id="btnFinishBroadcast" data-bs-dismiss="modal" onclick="finishBroadcastReload()">
+                <i class="bi bi-check2-circle"></i> Selesai &amp; Muat Ulang
               </button>
             </div>
           </div>
@@ -2201,11 +2791,11 @@ if ($active_sales_id > 0) {
       </div>
 
       <!-- Modal Footer -->
-      <div class="modal-footer px-4 py-3 bg-white border-top d-flex justify-content-between align-items-center" id="broadcastModalFooter">
-        <button type="button" class="btn btn-light rounded-pill px-3.5 fw-semibold text-secondary" data-bs-dismiss="modal">
+      <div class="wa-apple-footer" id="broadcastModalFooter">
+        <button type="button" class="wa-btn-secondary-apple" data-bs-dismiss="modal">
           Tutup
         </button>
-        <button type="button" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm d-inline-flex align-items-center gap-2" id="btnStartBroadcast" onclick="startBroadcastQueue()">
+        <button type="button" class="wa-btn-primary-apple" id="btnStartBroadcast" onclick="startBroadcastQueue()">
           <i class="bi bi-shield-fill-check"></i> Mulai OpenWA Anti-Ban (<span id="txtBtnTargetCount">0</span>)
         </button>
       </div>
@@ -2532,8 +3122,8 @@ async function loadOpenwaHealthForModal() {
     const sessSelect = document.getElementById('openwaSessionSelect');
 
     if (pill) {
-        pill.className = 'badge rounded-pill bg-light text-secondary border px-2.5 py-1';
-        pill.innerHTML = '<span class="spinner-border spinner-border-sm me-1" style="width:9px;height:9px;"></span> Cek OpenWA...';
+        pill.className = 'badge rounded-pill bg-light text-secondary border px-3 py-1';
+        pill.innerHTML = '<span class="spinner-border spinner-border-sm me-1" style="width:9px;height:9px;"></span> Cek OpenWA…';
     }
 
     try {
@@ -2550,8 +3140,8 @@ async function loadOpenwaHealthForModal() {
         if (sessSelect) {
             const prevVal = sessSelect.value || 'auto_rotate';
             let opts = `
-                <option value="auto_rotate">🔄 Rotasi Otomatis Semua Nomor Ready (${data.healthy_senders || 0} nomor • sisa ${data.total_remaining || 0} kuota)</option>
-                <option value="my_sales">👤 Khusus Nomor Sales Saya Saja</option>
+                <option value="auto_rotate">Rotasi Otomatis (${data.healthy_senders || 0} nomor • sisa ${data.total_remaining || 0} kuota)</option>
+                <option value="my_sales">Khusus Nomor Sales Saya Saja</option>
             `;
             (data.sessions || []).forEach(s => {
                 const icon = s.can_send ? '🟢' : (s.status === 'ready' ? '🟠' : '⚪');
@@ -2566,13 +3156,13 @@ async function loadOpenwaHealthForModal() {
 
         if (data.online && data.healthy_senders > 0) {
             if (pill) {
-                pill.className = 'badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2.5 py-1 fw-bold';
-                pill.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i> OpenWA Ready (${data.healthy_senders} nomor • sisa ${data.total_remaining} kuota hari ini)`;
+                pill.className = 'badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-1 fw-bold';
+                pill.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i> OpenWA Ready (${data.healthy_senders} nomor • sisa ${data.total_remaining} kuota)`;
             }
             alertBox?.classList.add('d-none');
         } else if (data.online) {
             if (pill) {
-                pill.className = 'badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2.5 py-1 fw-bold';
+                pill.className = 'badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-1 fw-bold';
                 pill.innerHTML = `<i class="bi bi-qr-code me-1"></i> OpenWA Online — ${data.ready_sessions}/${data.total_sessions} Ready`;
             }
             if (alertBox && alertTxt) {
@@ -2583,7 +3173,7 @@ async function loadOpenwaHealthForModal() {
             }
         } else {
             if (pill) {
-                pill.className = 'badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1 fw-bold';
+                pill.className = 'badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-3 py-1 fw-bold';
                 pill.innerHTML = `<i class="bi bi-wifi-off me-1"></i> OpenWA Belum Aktif`;
             }
             if (alertBox && alertTxt) {
@@ -2593,7 +3183,7 @@ async function loadOpenwaHealthForModal() {
         }
     } catch (err) {
         if (pill) {
-            pill.className = 'badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1';
+            pill.className = 'badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-3 py-1';
             pill.textContent = 'Gagal cek OpenWA';
         }
     }
@@ -3169,11 +3759,12 @@ function updateLivePreview() {
     const bubble = document.getElementById('waBubbleContent');
     if (bubble) bubble.innerHTML = htmlParsed;
 
+    const now = new Date();
+    const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
     const clock = document.getElementById('waBubbleClock');
-    if (clock) {
-        const now = new Date();
-        clock.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-    }
+    if (clock) clock.textContent = timeStr;
+    const statusClock = document.getElementById('waStatusBarClock');
+    if (statusClock) statusClock.textContent = timeStr;
 }
 
 function escapeBroadcastHtml(text) {
