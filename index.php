@@ -972,48 +972,59 @@ if ($active_sales_id > 0) {
     to { opacity: 1; transform: translate(-50%, 0); }
 }
 /* =========================================================================
-   WHATSAPP BROADCAST MODAL — APPLE HIG × HUAWEI HARMONYOS NEXT DESIGN SYSTEM
+   WHATSAPP BROADCAST MODAL — APPLE PRO × HUAWEI HARMONYOS VIVID EDITION
    ========================================================================= */
 #modalWaBroadcast .modal-dialog {
-    max-width: 1120px;
+    max-width: 1140px;
 }
 .wa-apple-shell {
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Plus Jakarta Sans', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     border-radius: 26px !important;
-    border: 1px solid rgba(15, 23, 42, 0.08) !important;
-    box-shadow: 0 32px 80px -16px rgba(15, 23, 42, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.7) inset !important;
+    border: 1px solid rgba(15, 23, 42, 0.14) !important;
+    box-shadow: 0 36px 90px -16px rgba(9, 15, 30, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.15) inset !important;
     overflow: hidden;
-    background: #F5F5F7;
+    background: #E8EEF5;
 }
 .wa-apple-header {
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+    background: linear-gradient(120deg, #090F1E 0%, #0F2544 48%, #065F46 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     padding: 18px 26px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    position: relative;
+    overflow: hidden;
+}
+.wa-apple-header::after {
+    content: '';
+    position: absolute;
+    right: -40px;
+    top: -60px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.32) 0%, transparent 68%);
+    pointer-events: none;
 }
 .wa-apple-appicon {
     width: 44px;
     height: 44px;
-    border-radius: 13px;
-    background: linear-gradient(145deg, #34D399 0%, #10B981 48%, #059669 100%);
+    border-radius: 14px;
+    background: linear-gradient(145deg, #25D366 0%, #10B981 55%, #059669 100%);
     color: #FFFFFF;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 21px;
+    font-size: 22px;
     flex-shrink: 0;
-    box-shadow: 0 8px 20px -5px rgba(16, 185, 129, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    box-shadow: 0 0 24px rgba(37, 211, 102, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5);
 }
 .wa-apple-title {
-    font-size: 16.5px;
-    font-weight: 700;
-    color: #1D1D1F;
+    font-size: 17px;
+    font-weight: 800;
+    color: #FFFFFF;
     letter-spacing: -0.025em;
     line-height: 1.25;
     margin: 0;
@@ -1021,18 +1032,18 @@ if ($active_sales_id > 0) {
 .wa-apple-subtitle {
     font-size: 12px;
     font-weight: 500;
-    color: #6E6E73;
+    color: rgba(209, 250, 229, 0.85);
     letter-spacing: -0.005em;
     margin-top: 2px;
     display: block;
 }
 .wa-apple-close {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
-    border: none;
-    background: #F2F2F7;
-    color: #6E6E73;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1040,15 +1051,16 @@ if ($active_sales_id > 0) {
     cursor: pointer;
     transition: all 0.18s cubic-bezier(0.25, 1, 0.5, 1);
     flex-shrink: 0;
+    position: relative;
+    z-index: 2;
 }
 .wa-apple-close:hover {
-    background: #E5E5EA;
-    color: #1D1D1F;
-    transform: scale(1.04);
+    background: rgba(255, 255, 255, 0.24);
+    transform: scale(1.06);
 }
 .wa-apple-body {
-    background: #F5F5F7;
-    padding: 22px 26px;
+    background: linear-gradient(180deg, #E8EEF5 0%, #EEF2F7 100%);
+    padding: 20px 24px;
 }
 .wa-apple-stack {
     display: flex;
@@ -1058,8 +1070,8 @@ if ($active_sales_id > 0) {
 .wa-harmony-card {
     background: #FFFFFF;
     border-radius: 20px;
-    border: 1px solid rgba(15, 23, 42, 0.055);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 6px 18px -6px rgba(15, 23, 42, 0.045);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04), 0 10px 24px -8px rgba(15, 23, 42, 0.08);
     padding: 18px 20px;
 }
 .wa-sec-head {
@@ -1076,35 +1088,46 @@ if ($active_sales_id > 0) {
     gap: 10px;
 }
 .wa-sec-step {
-    width: 24px;
-    height: 24px;
-    border-radius: 8px;
+    width: 26px;
+    height: 26px;
+    border-radius: 9px;
     font-size: 11px;
     font-weight: 800;
+    color: #FFFFFF;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     letter-spacing: -0.02em;
 }
-.wa-sec-step.blue { background: rgba(0, 113, 227, 0.1); color: #0071E3; }
-.wa-sec-step.green { background: rgba(52, 199, 89, 0.13); color: #16A34A; }
-.wa-sec-step.emerald { background: rgba(16, 185, 129, 0.12); color: #059669; }
+.wa-sec-step.blue {
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    box-shadow: 0 4px 10px -2px rgba(37, 99, 235, 0.45);
+}
+.wa-sec-step.green {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    box-shadow: 0 4px 10px -2px rgba(16, 185, 129, 0.45);
+}
+.wa-sec-step.emerald {
+    background: linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%);
+    box-shadow: 0 4px 10px -2px rgba(124, 58, 237, 0.45);
+}
 .wa-sec-title {
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #1D1D1F;
-    letter-spacing: -0.015em;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.02em;
 }
 .wa-pill-blue {
-    background: rgba(0, 113, 227, 0.1);
-    color: #0071E3;
-    border: 1px solid rgba(0, 113, 227, 0.16);
+    background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
+    color: #FFFFFF;
+    border: none;
     border-radius: 999px;
-    padding: 4px 12px;
+    padding: 5px 13px;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: -0.01em;
+    box-shadow: 0 4px 12px -3px rgba(37, 99, 235, 0.45);
 }
 
 /* Segmented Selectable Option Tiles (Target & Send Method) */
@@ -1123,10 +1146,10 @@ if ($active_sales_id > 0) {
 }
 .target-option-card {
     position: relative;
-    border: 1.5px solid rgba(15, 23, 42, 0.08);
+    border: 1.5px solid #E2E8F0;
     border-radius: 15px;
     padding: 12px 14px;
-    background: #FAFAFC;
+    background: #F8FAFC;
     cursor: pointer;
     transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
     height: 100%;
@@ -1135,13 +1158,32 @@ if ($active_sales_id > 0) {
     gap: 11px;
 }
 .target-option-card:hover {
-    border-color: rgba(15, 23, 42, 0.18);
+    border-color: #94A3B8;
     background: #FFFFFF;
+    transform: translateY(-1px);
 }
 .target-option-card.active {
-    border-color: #10B981;
-    background: linear-gradient(180deg, rgba(16, 185, 129, 0.065) 0%, rgba(16, 185, 129, 0.025) 100%);
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.11), 0 4px 14px -4px rgba(16, 185, 129, 0.18);
+    border-color: #059669;
+    background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16), 0 6px 16px -4px rgba(5, 150, 105, 0.22);
+}
+#cardMethodDirect.active {
+    border-color: #2563EB;
+    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15), 0 6px 16px -4px rgba(37, 99, 235, 0.22);
+}
+#cardMethodDirect.active .wa-radio-dot {
+    border-color: #2563EB;
+    background: #2563EB;
+}
+#cardMethodGateway.active {
+    border-color: #4F46E5;
+    background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15), 0 6px 16px -4px rgba(79, 70, 229, 0.22);
+}
+#cardMethodGateway.active .wa-radio-dot {
+    border-color: #4F46E5;
+    background: #4F46E5;
 }
 .wa-native-radio-hidden {
     position: absolute;
@@ -1151,41 +1193,41 @@ if ($active_sales_id > 0) {
     height: 1px;
 }
 .wa-radio-dot {
-    width: 18px;
-    height: 18px;
+    width: 19px;
+    height: 19px;
     border-radius: 50%;
-    border: 1.75px solid #C7C7CC;
+    border: 2px solid #CBD5E1;
     background: #FFFFFF;
     flex-shrink: 0;
     position: relative;
     transition: all 0.18s ease;
 }
 .target-option-card.active .wa-radio-dot {
-    border-color: #10B981;
-    background: #10B981;
-    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+    border-color: #059669;
+    background: #059669;
+    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.4);
 }
 .target-option-card.active .wa-radio-dot::after {
     content: '';
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: #FFFFFF;
     transform: translate(-50%, -50%);
 }
 .wa-tile-title {
     font-size: 12.5px;
-    font-weight: 700;
-    color: #1D1D1F;
+    font-weight: 800;
+    color: #0F172A;
     letter-spacing: -0.015em;
     line-height: 1.25;
 }
 .wa-tile-desc {
     font-size: 11px;
-    color: #6E6E73;
+    color: #475569;
     line-height: 1.38;
     margin-top: 2px;
 }
@@ -1203,39 +1245,49 @@ if ($active_sales_id > 0) {
     gap: 8px;
 }
 .wa-method-icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
+    font-size: 15px;
     flex-shrink: 0;
+    color: #FFFFFF;
 }
-.wa-method-icon.openwa { background: rgba(16, 185, 129, 0.13); color: #059669; }
-.wa-method-icon.direct { background: rgba(0, 113, 227, 0.11); color: #0071E3; }
-.wa-method-icon.fonnte { background: rgba(100, 116, 139, 0.12); color: #475569; }
+.wa-method-icon.openwa {
+    background: linear-gradient(135deg, #10B981, #059669);
+    box-shadow: 0 4px 10px -2px rgba(16, 185, 129, 0.45);
+}
+.wa-method-icon.direct {
+    background: linear-gradient(135deg, #3B82F6, #2563EB);
+    box-shadow: 0 4px 10px -2px rgba(37, 99, 235, 0.4);
+}
+.wa-method-icon.fonnte {
+    background: linear-gradient(135deg, #6366F1, #4F46E5);
+    box-shadow: 0 4px 10px -2px rgba(79, 70, 229, 0.4);
+}
 .wa-pro-tag {
     font-size: 9.5px;
     font-weight: 800;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    padding: 2px 7px;
+    padding: 2px 8px;
     border-radius: 999px;
-    background: rgba(16, 185, 129, 0.14);
-    color: #047857;
+    background: linear-gradient(135deg, #059669, #0D9488);
+    color: #FFFFFF;
 }
 
 /* Apple/HarmonyOS Select & Textarea */
 .wa-apple-select {
     width: 100%;
-    height: 36px;
+    height: 38px;
     padding: 0 32px 0 12px !important;
     font-size: 12px !important;
-    font-weight: 600 !important;
-    color: #1D1D1F !important;
-    background-color: #F5F5F7 !important;
-    border: 1px solid rgba(15, 23, 42, 0.1) !important;
+    font-weight: 700 !important;
+    color: #0F172A !important;
+    background-color: #F1F5F9 !important;
+    border: 1.5px solid #CBD5E1 !important;
     border-radius: 11px !important;
     transition: all 0.18s ease !important;
     text-overflow: ellipsis;
@@ -1244,91 +1296,97 @@ if ($active_sales_id > 0) {
     background-position: right 10px center !important;
 }
 .wa-apple-select:hover {
-    background-color: #EFEFF4 !important;
+    background-color: #FFFFFF !important;
+    border-color: #94A3B8 !important;
 }
 .wa-apple-select:focus {
     background-color: #FFFFFF !important;
-    border-color: #10B981 !important;
-    box-shadow: 0 0 0 3.5px rgba(16, 185, 129, 0.15) !important;
+    border-color: #059669 !important;
+    box-shadow: 0 0 0 3.5px rgba(16, 185, 129, 0.18) !important;
 }
 .wa-apple-textarea {
     width: 100%;
-    background: #FAFAFC !important;
-    border: 1px solid rgba(15, 23, 42, 0.1) !important;
+    background: #FFFFFF !important;
+    border: 1.5px solid #CBD5E1 !important;
     border-radius: 14px !important;
     padding: 13px 15px !important;
     font-size: 13px !important;
     line-height: 1.58 !important;
-    color: #1D1D1F !important;
-    min-height: 136px;
-    height: 136px;
+    color: #0F172A !important;
+    min-height: 132px;
+    height: 132px;
     resize: vertical;
     transition: all 0.2s ease !important;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 .wa-apple-textarea:focus {
     background: #FFFFFF !important;
-    border-color: #10B981 !important;
-    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.13) !important;
+    border-color: #059669 !important;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15) !important;
 }
 .wa-field-label {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     font-size: 11.5px;
-    font-weight: 700;
-    color: #3A3A3C;
+    font-weight: 800;
+    color: #1E293B;
     margin-bottom: 6px;
     letter-spacing: -0.01em;
 }
 
-/* Variable & Spintax Pills */
+/* Vivid Semantic Variable & Spintax Pills */
 .wa-tags-wrap {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 7px;
 }
 .tag-var-pill {
-    background: #F5F5F7;
-    color: #1D1D1F;
-    border: 1px solid rgba(15, 23, 42, 0.08);
     border-radius: 999px;
     padding: 5px 11px;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     transition: all 0.16s cubic-bezier(0.25, 1, 0.5, 1);
     user-select: none;
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    color: #1D4ED8;
 }
 .tag-var-pill:hover {
-    background: #EBEBF0;
-    border-color: rgba(15, 23, 42, 0.16);
     transform: translateY(-1px);
+    box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.14);
 }
 .tag-var-pill:active {
     transform: scale(0.96);
 }
+.tag-var-pill.pill-pic { background: #ECFDF5; border-color: #A7F3D0; color: #047857; }
+.tag-var-pill.pill-kota { background: #FFF1F2; border-color: #FECDD3; color: #BE123C; }
+.tag-var-pill.pill-sales { background: #FFFBEB; border-color: #FDE68A; color: #B45309; }
+.tag-var-pill.pill-waktu { background: #F0F9FF; border-color: #BAE6FD; color: #0369A1; }
 .tag-var-pill.spintax {
-    background: rgba(16, 185, 129, 0.1);
-    border-color: rgba(16, 185, 129, 0.25);
-    color: #047857;
+    background: linear-gradient(135deg, #059669 0%, #0D9488 100%);
+    border: none;
+    color: #FFFFFF;
     font-weight: 700;
+    box-shadow: 0 4px 12px -3px rgba(5, 150, 105, 0.45);
 }
 .tag-var-pill.spintax:hover {
-    background: rgba(16, 185, 129, 0.17);
+    background: linear-gradient(135deg, #047857 0%, #0F766E 100%);
 }
 
-/* Authentic iOS / HarmonyOS Toggle Switches Grid */
+/* Crisp High-Contrast iOS / HarmonyOS Toggle Switches Grid */
 .wa-switch-panel {
-    background: #F9FAFB;
-    border: 1px solid rgba(15, 23, 42, 0.06);
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
     border-radius: 15px;
-    padding: 10px 14px;
+    padding: 10px 12px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 18px;
+    gap: 8px;
 }
 @media (max-width: 575px) {
     .wa-switch-panel { grid-template-columns: 1fr; }
@@ -1341,26 +1399,34 @@ if ($active_sales_id > 0) {
     margin: 0;
     cursor: pointer;
     user-select: none;
-    padding: 3px 0;
+    padding: 7px 10px;
+    background: #FFFFFF;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    border-radius: 11px;
+    transition: border-color 0.15s ease;
+}
+.wa-ios-switch-row:hover {
+    border-color: #94A3B8;
 }
 .wa-ios-switch-label {
     font-size: 11.5px;
-    font-weight: 600;
-    color: #1D1D1F;
+    font-weight: 700;
+    color: #1E293B;
     line-height: 1.3;
     letter-spacing: -0.01em;
 }
 .wa-ios-switch-label code {
     font-size: 10.5px;
-    color: #059669;
-    background: rgba(16, 185, 129, 0.1);
-    padding: 1px 5px;
+    color: #047857;
+    background: #D1FAE5;
+    padding: 1px 6px;
     border-radius: 5px;
+    font-weight: 700;
 }
 .wa-ios-toggle {
     position: relative;
-    width: 36px;
-    height: 21px;
+    width: 38px;
+    height: 22px;
     flex-shrink: 0;
 }
 .wa-ios-toggle input {
@@ -1373,47 +1439,49 @@ if ($active_sales_id > 0) {
     position: absolute;
     inset: 0;
     border-radius: 999px;
-    background: #D1D1D6;
+    background: #CBD5E1;
     transition: background 0.22s cubic-bezier(0.25, 1, 0.5, 1);
 }
 .wa-ios-slider::before {
     content: '';
     position: absolute;
-    width: 17px;
-    height: 17px;
+    width: 18px;
+    height: 18px;
     left: 2px;
     top: 2px;
     border-radius: 50%;
     background: #FFFFFF;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18), 0 0 1px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.24);
     transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .wa-ios-toggle input:checked + .wa-ios-slider {
-    background: #34C759;
+    background: linear-gradient(135deg, #10B981, #059669);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
 }
 .wa-ios-toggle input:checked + .wa-ios-slider::before {
-    transform: translateX(15px);
+    transform: translateX(16px);
 }
 
-/* Flagship Smartphone Preview (Apple iPhone × Huawei Mate Frame) */
+/* Flagship Smartphone Preview (Zero Empty Void + Full Height Canvas) */
 .wa-preview-card {
     display: flex;
     flex-direction: column;
     height: 100%;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
 }
 .wa-preview-topbar {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
 }
 .wa-shuffle-btn {
-    border: 1px solid rgba(16, 185, 129, 0.25);
-    background: rgba(16, 185, 129, 0.08);
-    color: #047857;
+    border: none;
+    background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+    color: #FFFFFF;
     border-radius: 999px;
-    padding: 5px 12px;
+    padding: 6px 13px;
     font-size: 11px;
     font-weight: 700;
     display: inline-flex;
@@ -1421,28 +1489,57 @@ if ($active_sales_id > 0) {
     gap: 5px;
     cursor: pointer;
     white-space: nowrap;
+    box-shadow: 0 4px 12px -3px rgba(16, 185, 129, 0.45);
     transition: all 0.18s ease;
 }
 .wa-shuffle-btn:hover {
-    background: #10B981;
-    border-color: #10B981;
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #047857 0%, #059669 100%);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+    box-shadow: 0 6px 16px -3px rgba(5, 150, 105, 0.55);
+}
+.wa-preview-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    scrollbar-width: thin;
+}
+.wa-preview-chip {
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #475569;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.wa-preview-chip:hover {
+    border-color: #10B981;
+    color: #047857;
+}
+.wa-preview-chip.active {
+    background: #0F172A;
+    border-color: #0F172A;
+    color: #FFFFFF;
 }
 .wa-device-bezel {
-    background: linear-gradient(155deg, #2C2C2E 0%, #1C1C1E 50%, #111113 100%);
+    background: linear-gradient(155deg, #1E293B 0%, #0F172A 55%, #020617 100%);
     border-radius: 34px;
-    padding: 9px;
-    box-shadow: 0 22px 44px -14px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+    padding: 10px;
+    box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.16) inset;
     display: flex;
     flex-direction: column;
     flex: 1;
+    min-height: 460px;
 }
 .wa-mockup-phone {
-    border-radius: 26px;
+    border-radius: 25px;
     overflow: hidden;
-    background: #FFFFFF;
+    background: #EFEAE2;
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -1450,7 +1547,7 @@ if ($active_sales_id > 0) {
     box-shadow: none;
 }
 .wa-device-statusbar {
-    background: #075E54;
+    background: #064E3B;
     color: #FFFFFF;
     padding: 7px 18px 4px;
     display: flex;
@@ -1459,11 +1556,12 @@ if ($active_sales_id > 0) {
     font-size: 10.5px;
     font-weight: 700;
     position: relative;
+    flex-shrink: 0;
 }
 .wa-dynamic-island {
     width: 68px;
     height: 17px;
-    background: #0A0A0C;
+    background: #020617;
     border-radius: 999px;
     position: absolute;
     left: 50%;
@@ -1471,20 +1569,22 @@ if ($active_sales_id > 0) {
     transform: translateX(-50%);
 }
 .wa-mockup-header {
-    background: linear-gradient(180deg, #075E54 0%, #0A6B5E 100%);
+    background: linear-gradient(180deg, #064E3B 0%, #047857 100%);
     color: #FFFFFF;
-    padding: 8px 14px 10px;
+    padding: 8px 14px 11px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 .wa-mockup-avatar {
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.96);
-    color: #075E54;
+    background: linear-gradient(135deg, #ECFDF5, #FFFFFF);
+    color: #047857;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1498,6 +1598,7 @@ if ($active_sales_id > 0) {
     background: #4ADE80;
     display: inline-block;
     margin-right: 4px;
+    box-shadow: 0 0 6px #4ADE80;
     animation: waPulseDot 1.6s infinite;
 }
 @keyframes waPulseDot {
@@ -1505,39 +1606,41 @@ if ($active_sales_id > 0) {
     50% { opacity: 0.45; transform: scale(0.8); }
 }
 .wa-mockup-body {
-    background-color: #EFEAE2;
-    background-image: radial-gradient(rgba(120, 113, 108, 0.14) 1px, transparent 1px);
-    background-size: 18px 18px;
-    padding: 14px 14px 16px;
-    min-height: 290px;
-    max-height: 380px;
+    background-color: #E7DFD3;
+    background-image:
+        radial-gradient(rgba(6, 78, 59, 0.08) 1px, transparent 1px),
+        radial-gradient(rgba(120, 113, 108, 0.08) 1px, transparent 1px);
+    background-size: 20px 20px;
+    background-position: 0 0, 10px 10px;
+    padding: 16px 14px 18px;
+    flex: 1 1 auto;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 12px;
+    justify-content: flex-start;
+    gap: 14px;
 }
 .wa-date-chip {
     align-self: center;
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(8px);
-    color: #54656F;
-    font-size: 10px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #334155;
+    font-size: 10.5px;
     font-weight: 700;
-    padding: 3px 11px;
+    padding: 4px 12px;
     border-radius: 999px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
 }
 .wa-bubble-sent {
     background: #D9FDD3;
-    color: #111B21;
-    border-radius: 14px 4px 14px 14px;
-    padding: 10px 13px 8px;
-    max-width: 92%;
+    color: #0F172A;
+    border: 1px solid rgba(16, 185, 129, 0.22);
+    border-radius: 15px 4px 15px 15px;
+    padding: 11px 14px 9px;
+    max-width: 93%;
     margin-left: auto;
-    box-shadow: 0 1.5px 3px rgba(15, 23, 42, 0.1);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.11);
     font-size: 12.5px;
-    line-height: 1.48;
+    line-height: 1.5;
     position: relative;
     white-space: pre-wrap;
     word-break: break-word;
@@ -1545,20 +1648,22 @@ if ($active_sales_id > 0) {
 .wa-bubble-time {
     text-align: right;
     font-size: 10px;
-    color: #667781;
-    margin-top: 5px;
+    color: #475569;
+    margin-top: 6px;
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 3px;
+    font-weight: 600;
 }
 .wa-mockup-footer {
     background: #F0F2F5;
-    padding: 8px 10px 6px;
+    padding: 9px 11px 7px;
     display: flex;
     flex-direction: column;
     gap: 7px;
-    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    flex-shrink: 0;
 }
 .wa-composer-row {
     display: flex;
@@ -1568,26 +1673,26 @@ if ($active_sales_id > 0) {
 .wa-mockup-input-dummy {
     background: #FFFFFF;
     border-radius: 999px;
-    padding: 6px 13px;
+    padding: 7px 14px;
     font-size: 11.5px;
-    color: #8696A0;
+    color: #64748B;
     flex-grow: 1;
-    border: 1px solid rgba(15, 23, 42, 0.06);
+    border: 1px solid #E2E8F0;
 }
 .wa-home-indicator {
-    width: 96px;
+    width: 100px;
     height: 4px;
     border-radius: 999px;
-    background: rgba(15, 23, 42, 0.22);
+    background: rgba(15, 23, 42, 0.28);
     margin: 0 auto 2px;
 }
 .wa-shield-note {
     margin-top: 12px;
     padding: 10px 13px;
     border-radius: 14px;
-    background: rgba(16, 185, 129, 0.07);
-    border: 1px solid rgba(16, 185, 129, 0.16);
-    color: #3A3A3C;
+    background: linear-gradient(135deg, #ECFDF5 0%, #EFF6FF 100%);
+    border: 1px solid #A7F3D0;
+    color: #064E3B;
     font-size: 11px;
     line-height: 1.45;
     display: flex;
@@ -1597,55 +1702,54 @@ if ($active_sales_id > 0) {
 
 /* Modal Footer & Primary CTA */
 .wa-apple-footer {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(18px);
-    border-top: 1px solid rgba(15, 23, 42, 0.07);
-    padding: 14px 26px;
+    background: #FFFFFF;
+    border-top: 1px solid #E2E8F0;
+    padding: 14px 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
 }
 .wa-btn-secondary-apple {
-    background: #F2F2F7;
-    color: #3A3A3C;
-    border: none;
+    background: #F1F5F9;
+    color: #334155;
+    border: 1px solid #CBD5E1;
     border-radius: 999px;
-    padding: 9px 20px;
+    padding: 9px 22px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     transition: all 0.18s ease;
 }
 .wa-btn-secondary-apple:hover {
-    background: #E5E5EA;
-    color: #1D1D1F;
+    background: #E2E8F0;
+    color: #0F172A;
 }
 .wa-btn-primary-apple {
-    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    background: linear-gradient(135deg, #059669 0%, #10B981 55%, #0D9488 100%);
     color: #FFFFFF !important;
     border: none;
     border-radius: 999px;
-    padding: 10px 24px;
+    padding: 11px 26px;
     font-size: 13.5px;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: -0.01em;
-    box-shadow: 0 8px 22px -6px rgba(16, 185, 129, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    box-shadow: 0 10px 24px -6px rgba(5, 150, 105, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     display: inline-flex;
     align-items: center;
     gap: 8px;
     transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
 }
 .wa-btn-primary-apple:hover {
-    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    background: linear-gradient(135deg, #047857 0%, #059669 60%, #0F766E 100%);
     transform: translateY(-1px);
-    box-shadow: 0 12px 26px -6px rgba(5, 150, 105, 0.58);
+    box-shadow: 0 14px 28px -6px rgba(4, 120, 87, 0.65);
 }
 .wa-btn-primary-apple:active {
     transform: scale(0.98);
 }
 .broadcast-log-console {
-    background: #141416;
-    color: #E5E5EA;
+    background: #0F172A;
+    color: #E2E8F0;
     font-family: 'SF Mono', 'JetBrains Mono', ui-monospace, monospace;
     font-size: 11.5px;
     line-height: 1.6;
@@ -1654,15 +1758,15 @@ if ($active_sales_id > 0) {
     max-height: 220px;
     overflow-y: auto;
     white-space: pre-wrap;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* Brochure Media Attachment (Apple HIG × HarmonyOS) */
+/* Brochure Media Attachment (Vivid Emerald-Teal Card) */
 .wa-media-dropzone {
-    border: 1.5px dashed rgba(16, 185, 129, 0.38);
-    background: #FAFAFC;
+    border: 1.5px dashed #10B981;
+    background: linear-gradient(135deg, #F0FDF4 0%, #ECFEFF 100%);
     border-radius: 14px;
-    padding: 10px 14px;
+    padding: 11px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1672,78 +1776,79 @@ if ($active_sales_id > 0) {
 }
 .wa-media-dropzone:hover,
 .wa-media-dropzone.dragover {
-    background: rgba(16, 185, 129, 0.06);
-    border-color: #10B981;
+    background: linear-gradient(135deg, #DCFCE7 0%, #CFFAFE 100%);
+    border-color: #059669;
+    transform: translateY(-1px);
 }
 .wa-media-icon-box {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    background: rgba(16, 185, 129, 0.12);
-    color: #059669;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #10B981, #0D9488);
+    color: #FFFFFF;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 17px;
+    font-size: 18px;
     flex-shrink: 0;
+    box-shadow: 0 4px 10px -2px rgba(16, 185, 129, 0.45);
 }
 .wa-media-pick-pill {
-    background: #FFFFFF;
-    color: #047857;
-    border: 1px solid rgba(16, 185, 129, 0.28);
+    background: linear-gradient(135deg, #059669, #10B981);
+    color: #FFFFFF;
+    border: none;
     border-radius: 999px;
-    padding: 5px 12px;
-    font-size: 11px;
+    padding: 6px 14px;
+    font-size: 11.5px;
     font-weight: 700;
     white-space: nowrap;
     flex-shrink: 0;
+    box-shadow: 0 4px 10px -2px rgba(5, 150, 105, 0.4);
     transition: all 0.15s ease;
 }
 .wa-media-dropzone:hover .wa-media-pick-pill {
-    background: #10B981;
-    border-color: #10B981;
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #047857, #059669);
 }
 .wa-media-attached {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, #FFFFFF 100%);
-    border: 1px solid rgba(16, 185, 129, 0.28);
+    background: linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 100%);
+    border: 1.5px solid #10B981;
     border-radius: 14px;
     padding: 9px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    box-shadow: 0 4px 12px -4px rgba(16, 185, 129, 0.22);
 }
 .wa-media-thumb {
     width: 50px;
     height: 50px;
     border-radius: 11px;
     object-fit: cover;
-    border: 1px solid rgba(15, 23, 42, 0.1);
+    border: 1.5px solid #A7F3D0;
     flex-shrink: 0;
     background: #F1F5F9;
 }
 .wa-media-action-btn {
-    border: 1px solid rgba(15, 23, 42, 0.1);
+    border: 1px solid #CBD5E1;
     background: #FFFFFF;
-    color: #3A3A3C;
+    color: #1E293B;
     border-radius: 999px;
-    padding: 4px 10px;
+    padding: 4px 11px;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     transition: all 0.15s ease;
 }
 .wa-media-action-btn:hover {
-    background: #F2F2F7;
-    color: #1D1D1F;
+    background: #F1F5F9;
 }
 .wa-media-remove-btn {
     width: 28px;
     height: 28px;
     border-radius: 50%;
     border: none;
-    background: rgba(239, 68, 68, 0.1);
+    background: #FEE2E2;
     color: #DC2626;
     display: inline-flex;
     align-items: center;
@@ -1757,15 +1862,15 @@ if ($active_sales_id > 0) {
     color: #FFFFFF;
 }
 .wa-bubble-media-wrap {
-    margin: -4px -7px 8px;
-    border-radius: 10px;
+    margin: -5px -8px 8px;
+    border-radius: 11px;
     overflow: hidden;
-    background: rgba(15, 23, 42, 0.06);
-    border: 1px solid rgba(15, 23, 42, 0.06);
+    background: rgba(15, 23, 42, 0.08);
+    border: 1px solid rgba(15, 23, 42, 0.08);
 }
 .wa-bubble-media-wrap img {
     width: 100%;
-    max-height: 175px;
+    max-height: 210px;
     object-fit: cover;
     display: block;
 }
@@ -2475,19 +2580,19 @@ if ($active_sales_id > 0) {
                     </div>
                     <div class="wa-tags-wrap">
                       <button type="button" class="tag-var-pill" onclick="insertVariableTag('{nama_toko}')">
-                        <i class="bi bi-shop" style="color:#0071E3;"></i> {nama_toko}
+                        <i class="bi bi-shop"></i> {nama_toko}
                       </button>
-                      <button type="button" class="tag-var-pill" onclick="insertVariableTag('{nama_pic}')">
-                        <i class="bi bi-person-fill" style="color:#16A34A;"></i> {nama_pic}
+                      <button type="button" class="tag-var-pill pill-pic" onclick="insertVariableTag('{nama_pic}')">
+                        <i class="bi bi-person-fill"></i> {nama_pic}
                       </button>
-                      <button type="button" class="tag-var-pill" onclick="insertVariableTag('{kota}')">
-                        <i class="bi bi-geo-alt-fill" style="color:#E11D48;"></i> {kota}
+                      <button type="button" class="tag-var-pill pill-kota" onclick="insertVariableTag('{kota}')">
+                        <i class="bi bi-geo-alt-fill"></i> {kota}
                       </button>
-                      <button type="button" class="tag-var-pill" onclick="insertVariableTag('{nama_sales}')">
-                        <i class="bi bi-briefcase-fill" style="color:#D97706;"></i> {nama_sales}
+                      <button type="button" class="tag-var-pill pill-sales" onclick="insertVariableTag('{nama_sales}')">
+                        <i class="bi bi-briefcase-fill"></i> {nama_sales}
                       </button>
-                      <button type="button" class="tag-var-pill" onclick="insertVariableTag('{salam_waktu}')">
-                        <i class="bi bi-clock-fill" style="color:#0284C7;"></i> {salam_waktu}
+                      <button type="button" class="tag-var-pill pill-waktu" onclick="insertVariableTag('{salam_waktu}')">
+                        <i class="bi bi-clock-fill"></i> {salam_waktu}
                       </button>
                       <button type="button" class="tag-var-pill spintax" onclick="insertVariableTag('{Halo|Selamat {salam_waktu}|Permisi|Salam kenal}')" title="Sisipkan variasi sapaan acak otomatis">
                         <i class="bi bi-shuffle"></i> + Spintax Sapaan
@@ -2725,7 +2830,7 @@ if ($active_sales_id > 0) {
                       <i class="bi bi-phone-fill" style="color:#059669;"></i>
                       <span>Pratinjau Balon Chat</span>
                     </div>
-                    <div id="lblPreviewCustomerName" class="text-truncate mt-1" style="font-size: 11px; color: #6E6E73; font-weight: 500;" title="Contoh Toko">
+                    <div id="lblPreviewCustomerName" class="text-truncate mt-1" style="font-size: 11px; color: #475569; font-weight: 600;" title="Contoh Toko">
                       Contoh: Toko CCTV
                     </div>
                   </div>
@@ -2734,6 +2839,9 @@ if ($active_sales_id > 0) {
                     <span>Acak Spintax</span>
                   </button>
                 </div>
+
+                <!-- Switcher Pratinjau Antar Target (muncul otomatis jika >1 target dipilih) -->
+                <div id="waPreviewTargetChips" class="wa-preview-chips d-none"></div>
 
                 <!-- Realistic Flagship Titanium Bezel Smartphone Mockup -->
                 <div class="wa-device-bezel">
@@ -3192,9 +3300,14 @@ const QUICK_TEMPLATES = {
 function renderSpintaxClient(template, sample, enableSpintax = true) {
     const h = new Date().getHours();
     const salamWaktu = (h >= 4 && h < 11) ? 'pagi' : ((h >= 11 && h < 15) ? 'siang' : ((h >= 15 && h < 18) ? 'sore' : 'malam'));
+    const tokoClean = String(sample.nama_toko || 'Toko').trim() || 'Toko';
+    let picClean = String(sample.pic || '').trim();
+    if (!picClean || picClean.toLowerCase() === 'unknown' || picClean.toLowerCase() === tokoClean.toLowerCase()) {
+        picClean = 'Bpk/Ibu';
+    }
     let txt = String(template || '')
-        .replace(/\{nama_toko\}/g, sample.nama_toko || 'Toko')
-        .replace(/\{nama_pic\}/g, sample.pic || 'Bpk/Ibu')
+        .replace(/\{nama_toko\}/g, tokoClean)
+        .replace(/\{nama_pic\}/g, picClean)
         .replace(/\{kota\}/g, sample.city || 'Kota Anda')
         .replace(/\{nama_sales\}/g, sample.sales || 'Sales Loewix')
         .replace(/\{salam_waktu\}/g, salamWaktu);
@@ -3927,13 +4040,38 @@ async function handleTargetModeChange() {
     updateLivePreview();
 }
 
-// Live WhatsApp Preview (Support Spintax + Variabel)
+let previewTargetIndex = 0;
+
+function selectPreviewTarget(idx) {
+    previewTargetIndex = idx;
+    updateLivePreview();
+}
+
+// Live WhatsApp Preview (Support Spintax + Variabel + Multi-Target Switcher)
 function updateLivePreview() {
     const text = document.getElementById('broadcastMessageText')?.value || '';
     const charCountEl = document.getElementById('txtCharCount');
     if (charCountEl) charCountEl.textContent = text.length + ' karakter';
 
-    const sample = currentBroadcastTargets.length > 0 ? currentBroadcastTargets[0] : {
+    if (previewTargetIndex >= currentBroadcastTargets.length) {
+        previewTargetIndex = 0;
+    }
+
+    const chipsWrap = document.getElementById('waPreviewTargetChips');
+    if (chipsWrap) {
+        if (currentBroadcastTargets.length > 1) {
+            const shown = currentBroadcastTargets.slice(0, 6);
+            chipsWrap.innerHTML = shown.map((t, idx) =>
+                `<button type="button" class="wa-preview-chip ${idx === previewTargetIndex ? 'active' : ''}" onclick="selectPreviewTarget(${idx})">${idx + 1}. ${escapeBroadcastHtml((t.nama_toko || 'Toko').slice(0, 18))}</button>`
+            ).join('') + (currentBroadcastTargets.length > 6 ? `<span class="wa-preview-chip" style="cursor:default; opacity:0.75;">+${currentBroadcastTargets.length - 6} lagi</span>` : '');
+            chipsWrap.classList.remove('d-none');
+        } else {
+            chipsWrap.classList.add('d-none');
+            chipsWrap.innerHTML = '';
+        }
+    }
+
+    const sample = currentBroadcastTargets.length > 0 ? currentBroadcastTargets[previewTargetIndex] : {
         nama_toko: 'Toko CCTV Jaya',
         pic: 'Bpk. Hendra',
         city: 'Depok',
@@ -3941,7 +4079,7 @@ function updateLivePreview() {
     };
 
     const previewCustomerLabel = document.getElementById('lblPreviewCustomerName');
-    if (previewCustomerLabel) previewCustomerLabel.textContent = `Contoh: ${sample.nama_toko}`;
+    if (previewCustomerLabel) previewCustomerLabel.textContent = `Pratinjau #${previewTargetIndex + 1}: ${sample.nama_toko}`;
 
     const phoneHeaderName = document.getElementById('waPhoneHeaderName');
     if (phoneHeaderName) phoneHeaderName.textContent = sample.nama_toko || 'Toko CCTV';

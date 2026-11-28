@@ -459,10 +459,16 @@ if (!function_exists('renderAntiBanMessage')) {
         elseif ($hour >= 15 && $hour < 18) $salamWaktu = 'sore';
         else                               $salamWaktu = 'malam';
 
+        $tokoClean = trim((string)($vars['nama_toko'] ?? 'Toko')) ?: 'Toko';
+        $picClean  = trim((string)($vars['nama_pic'] ?? ''));
+        if ($picClean === '' || strtolower($picClean) === 'unknown' || strtolower($picClean) === strtolower($tokoClean)) {
+            $picClean = 'Bpk/Ibu';
+        }
+
         $text = (string)$template;
         $replacements = [
-            '{nama_toko}'   => trim((string)($vars['nama_toko'] ?? 'Toko')) ?: 'Toko',
-            '{nama_pic}'    => trim((string)($vars['nama_pic'] ?? 'Bpk/Ibu')) ?: 'Bpk/Ibu',
+            '{nama_toko}'   => $tokoClean,
+            '{nama_pic}'    => $picClean,
             '{kota}'        => trim((string)($vars['kota'] ?? 'Kota Anda')) ?: 'Kota Anda',
             '{nama_sales}'  => trim((string)($vars['nama_sales'] ?? 'Sales Loewix')) ?: 'Sales Loewix',
             '{salam_waktu}' => $salamWaktu,
