@@ -1304,25 +1304,79 @@ if ($active_sales_id > 0) {
     border-color: #059669 !important;
     box-shadow: 0 0 0 3.5px rgba(16, 185, 129, 0.18) !important;
 }
+.wa-composer-shell {
+    border: 1.5px solid #CBD5E1;
+    border-radius: 15px;
+    overflow: hidden;
+    background: #FFFFFF;
+    transition: all 0.2s ease;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.wa-composer-shell:focus-within {
+    border-color: #059669;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+}
+.wa-locked-header {
+    background: linear-gradient(135deg, #ECFDF5 0%, #EFF6FF 100%);
+    border-bottom: 1px dashed #6EE7B7;
+    padding: 10px 14px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.wa-lock-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: linear-gradient(135deg, #059669, #0D9488);
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    padding: 2px 9px;
+    border-radius: 999px;
+}
+.wa-locked-lines {
+    margin-top: 7px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: #1E293B;
+    font-weight: 500;
+}
+.wa-locked-token {
+    display: inline-block;
+    background: #FFFFFF;
+    border: 1px solid #A7F3D0;
+    color: #047857;
+    font-weight: 800;
+    font-size: 11.5px;
+    padding: 0 6px;
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(5, 150, 105, 0.08);
+}
+.wa-locked-spintax {
+    color: #475569;
+    font-style: italic;
+    font-weight: 600;
+}
 .wa-apple-textarea {
     width: 100%;
     background: #FFFFFF !important;
-    border: 1.5px solid #CBD5E1 !important;
-    border-radius: 14px !important;
-    padding: 13px 15px !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 12px 15px !important;
     font-size: 13px !important;
     line-height: 1.58 !important;
     color: #0F172A !important;
-    min-height: 132px;
-    height: 132px;
+    min-height: 108px;
+    height: 108px;
     resize: vertical;
-    transition: all 0.2s ease !important;
-    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+    box-shadow: none !important;
 }
 .wa-apple-textarea:focus {
     background: #FFFFFF !important;
-    border-color: #059669 !important;
-    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15) !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
 }
 .wa-field-label {
     display: inline-flex;
@@ -2601,12 +2655,40 @@ if ($active_sales_id > 0) {
                   </div>
 
                   <div>
-                    <textarea id="broadcastMessageText" class="form-control wa-apple-textarea" rows="5" placeholder="Tulis pesan broadcast Anda… Gunakan {Halo|Selamat siang|Permisi} dan {nama_toko} agar setiap pesan unik &amp; aman dari filter spam WhatsApp."></textarea>
+                    <div class="wa-composer-shell">
+                      <!-- Bagian Pembuka Terkunci (Otomatis & Tidak Bisa Dihapus Sales) -->
+                      <div class="wa-locked-header" title="Bagian pembuka ini terkunci otomatis agar setiap toko mendapat nama toko & nama sales yang tepat">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                          <span class="wa-lock-pill">
+                            <i class="bi bi-lock-fill"></i> Pembuka Otomatis (Terkunci)
+                          </span>
+                          <span style="font-size: 10.5px; color: #475569; font-weight: 600;">
+                            Tidak dapat dihapus &bull; Otomatis mengikuti tiap toko
+                          </span>
+                        </div>
+                        <div class="wa-locked-lines">
+                          <div>
+                            <span class="wa-locked-spintax">{Halo | Selamat {salam_waktu} | Permisi}</span>
+                            <span class="wa-locked-token">{nama_pic}</span>
+                            dari
+                            <span class="wa-locked-token">*{nama_toko}*</span> 👋
+                          </div>
+                          <div>
+                            <span class="wa-locked-spintax">{Perkenalkan, saya | Saya}</span>
+                            <span class="wa-locked-token">*{nama_sales}*</span>
+                            dari
+                            <span class="wa-locked-token">*Loewix CCTV Official*</span>.
+                          </div>
+                        </div>
+                      </div>
+                      <!-- Bagian Isi Pesan (Bebas Diedit Sales) -->
+                      <textarea id="broadcastMessageText" class="form-control wa-apple-textarea" rows="4" placeholder="Tulis isi pesan / promo Anda di sini… (Sapaan nama toko &amp; nama sales di atas sudah terpasang otomatis)"></textarea>
+                    </div>
                     <div class="d-flex justify-content-between align-items-center mt-2 px-1">
-                      <span style="font-size: 11px; color: #86868B;">
+                      <span style="font-size: 11px; color: #64748B;">
                         Format: <code style="color:#475569;">*tebal*</code> &bull; <code style="color:#475569;">_miring_</code> &bull; Spintax: <code style="color:#059669;">{opsi1|opsi2}</code>
                       </span>
-                      <span id="txtCharCount" style="font-size: 11px; font-weight: 700; color: #6E6E73; background:#F5F5F7; padding:2px 9px; border-radius:999px;">0 karakter</span>
+                      <span id="txtCharCount" style="font-size: 11px; font-weight: 700; color: #475569; background:#F1F5F9; padding:2px 9px; border-radius:999px;">0 karakter</span>
                     </div>
                   </div>
 
@@ -3289,11 +3371,19 @@ let isBroadcastPaused = false;
 let shouldStopBroadcast = false;
 let openwaHealthCache = null;
 
-// Quick Templates (Sudah memakai Spintax alami & sopan — Anti-Ban friendly!)
+// Bagian Pembuka Terkunci (Tidak Bisa Dihapus Sales — selalu otomatis terpasang)
+const LOCKED_BROADCAST_PREFIX = "{Halo|Selamat {salam_waktu}|Permisi} {nama_pic} dari *{nama_toko}* 👋\n\n{Perkenalkan, saya|Saya} *{nama_sales}* dari *Loewix CCTV Official*.";
+
+function getFullBroadcastTemplate() {
+    const body = (document.getElementById('broadcastMessageText')?.value || '').trim();
+    return body ? (LOCKED_BROADCAST_PREFIX + "\n\n" + body) : LOCKED_BROADCAST_PREFIX;
+}
+
+// Quick Templates (Hanya isi pesan — pembuka nama toko & sales sudah terkunci otomatis di atas!)
 const QUICK_TEMPLATES = {
-    '1': "{Halo|Selamat {salam_waktu}|Permisi} {nama_pic} dari *{nama_toko}* 👋\n\n{Perkenalkan, saya|Saya} *{nama_sales}* dari *Loewix CCTV Official*.\n\nKami {ingin berbagi|mau info} katalog & pricelist grosir terbaru untuk rekan toko/installer CCTV di area {kota} (garansi resmi & stok ready).\n\n{Boleh kami kirimkan|Apakah berkenan jika saya kirimkan} katalog terbarunya ke nomor ini? {Terima kasih|Makasih banyak} 🙏",
-    '2': "{Selamat {salam_waktu}|Halo|Permisi} {nama_pic} (*{nama_toko}*),\n\nSemoga usaha di {kota} makin ramai dan lancar ya 🙏\n\nSaya *{nama_sales}* dari *Loewix CCTV*. {Mau mengabarkan|Sekadar info}, bulan ini ada harga spesial mitra untuk paket CCTV & IP Cam 2MP Full Color.\n\n{Apakah saat ini sedang ada kebutuhan|Lagi ada proyek atau kebutuhan} unit CCTV yang bisa kami bantu support?",
-    '3': "{Salam hangat|Selamat {salam_waktu}|Halo} {nama_pic} & tim *{nama_toko}*! 🚀\n\nKami dari *Loewix CCTV* sedang buka program kemitraan khusus toko & installer area {kota}:\n✅ Harga khusus reseller/grosir\n✅ Garansi resmi & klaim unit cepat\n✅ Free desain materi promo toko\n\nJika {berminat|ingin cek pricelist}, silakan balas pesan ini ya. Salam sukses, *{nama_sales}*."
+    '1': "Kami {ingin berbagi|mau info} katalog & pricelist grosir terbaru untuk rekan toko/installer CCTV di area {kota} (garansi resmi & stok ready).\n\n{Boleh kami kirimkan|Apakah berkenan jika saya kirimkan} katalog terbarunya ke nomor ini? {Terima kasih|Makasih banyak} 🙏",
+    '2': "Semoga usaha di {kota} makin ramai dan lancar ya 🙏\n\n{Mau mengabarkan|Sekadar info}, bulan ini ada harga spesial mitra untuk paket CCTV & IP Cam 2MP Full Color.\n\n{Apakah saat ini sedang ada kebutuhan|Lagi ada proyek atau kebutuhan} unit CCTV yang bisa kami bantu support?",
+    '3': "Kami sedang buka program kemitraan khusus toko & installer area {kota}:\n✅ Harga khusus reseller/grosir\n✅ Garansi resmi & klaim unit cepat\n✅ Free desain materi promo toko\n\nJika {berminat|ingin cek pricelist}, silakan balas pesan ini ya 🙏"
 };
 
 // Render Spintax + Variabel di browser (untuk Pratinjau & Asisten 1-Klik)
@@ -3572,7 +3662,7 @@ function renderDirectCurrentTarget() {
 
     const currentNum = directTargetIndex + 1;
     const target = currentBroadcastTargets[directTargetIndex];
-    const templateText = document.getElementById('broadcastMessageText').value.trim();
+    const templateText = getFullBroadcastTemplate();
 
     const pct = Math.round((currentNum / total) * 100);
     const pBar = document.getElementById('directProgressBar');
@@ -3691,16 +3781,17 @@ async function startBroadcastQueue() {
         return;
     }
 
-    const templateText = document.getElementById('broadcastMessageText').value.trim();
-    if (!templateText && !broadcastMediaFile) {
+    const bodyText = document.getElementById('broadcastMessageText').value.trim();
+    if (!bodyText && !broadcastMediaFile) {
         Swal.fire({
             icon: 'warning',
-            title: 'Pesan & Brosur Kosong',
-            text: 'Tuliskan pesan broadcast atau lampirkan gambar brosur terlebih dahulu.',
+            title: 'Isi Pesan & Brosur Kosong',
+            text: 'Tuliskan isi pesan penawaran atau lampirkan gambar brosur terlebih dahulu.',
             confirmButtonColor: '#059669'
         });
         return;
     }
+    const templateText = getFullBroadcastTemplate();
 
     const sendMethod = document.querySelector('input[name="send_method"]:checked')?.value || 'openwa';
 
@@ -4049,7 +4140,7 @@ function selectPreviewTarget(idx) {
 
 // Live WhatsApp Preview (Support Spintax + Variabel + Multi-Target Switcher)
 function updateLivePreview() {
-    const text = document.getElementById('broadcastMessageText')?.value || '';
+    const text = getFullBroadcastTemplate();
     const charCountEl = document.getElementById('txtCharCount');
     if (charCountEl) charCountEl.textContent = text.length + ' karakter';
 
