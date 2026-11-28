@@ -1656,6 +1656,119 @@ if ($active_sales_id > 0) {
     white-space: pre-wrap;
     border: 1px solid rgba(255, 255, 255, 0.08);
 }
+
+/* Brochure Media Attachment (Apple HIG × HarmonyOS) */
+.wa-media-dropzone {
+    border: 1.5px dashed rgba(16, 185, 129, 0.38);
+    background: #FAFAFC;
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.18s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.wa-media-dropzone:hover,
+.wa-media-dropzone.dragover {
+    background: rgba(16, 185, 129, 0.06);
+    border-color: #10B981;
+}
+.wa-media-icon-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(16, 185, 129, 0.12);
+    color: #059669;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+.wa-media-pick-pill {
+    background: #FFFFFF;
+    color: #047857;
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+.wa-media-dropzone:hover .wa-media-pick-pill {
+    background: #10B981;
+    border-color: #10B981;
+    color: #FFFFFF;
+}
+.wa-media-attached {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, #FFFFFF 100%);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    border-radius: 14px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.wa-media-thumb {
+    width: 50px;
+    height: 50px;
+    border-radius: 11px;
+    object-fit: cover;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    flex-shrink: 0;
+    background: #F1F5F9;
+}
+.wa-media-action-btn {
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    background: #FFFFFF;
+    color: #3A3A3C;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.wa-media-action-btn:hover {
+    background: #F2F2F7;
+    color: #1D1D1F;
+}
+.wa-media-remove-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(239, 68, 68, 0.1);
+    color: #DC2626;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.wa-media-remove-btn:hover {
+    background: #DC2626;
+    color: #FFFFFF;
+}
+.wa-bubble-media-wrap {
+    margin: -4px -7px 8px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(15, 23, 42, 0.06);
+    border: 1px solid rgba(15, 23, 42, 0.06);
+}
+.wa-bubble-media-wrap img {
+    width: 100%;
+    max-height: 175px;
+    object-fit: cover;
+    display: block;
+}
 </style>
 
 <!-- TASTE-SKILL WORKSPACE HEADER -->
@@ -2391,6 +2504,43 @@ if ($active_sales_id > 0) {
                       <span id="txtCharCount" style="font-size: 11px; font-weight: 700; color: #6E6E73; background:#F5F5F7; padding:2px 9px; border-radius:999px;">0 karakter</span>
                     </div>
                   </div>
+
+                  <!-- Lampiran Gambar Brosur / Katalog (Opsional) -->
+                  <div class="mt-3 pt-3" style="border-top: 1px solid rgba(15, 23, 42, 0.06);">
+                    <input type="file" id="broadcastMediaInput" class="d-none" accept="image/jpeg,image/png,image/webp" onchange="onBroadcastMediaInputChange(this)">
+
+                    <div id="waMediaDropzone" class="wa-media-dropzone" onclick="document.getElementById('broadcastMediaInput').click()">
+                      <div class="d-flex align-items-center overflow-hidden" style="gap: 11px;">
+                        <div class="wa-media-icon-box">
+                          <i class="bi bi-image-fill"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                          <div class="wa-tile-title text-truncate">Lampirkan Gambar Brosur / Katalog <span style="color:#86868B; font-weight:500;">(Opsional)</span></div>
+                          <div class="wa-tile-desc text-truncate">Format JPG, PNG, WEBP &bull; Maks. 5 MB &bull; Teks di atas otomatis jadi caption</div>
+                        </div>
+                      </div>
+                      <span class="wa-media-pick-pill"><i class="bi bi-upload me-1"></i>Pilih Brosur</span>
+                    </div>
+
+                    <div id="waMediaPreviewCard" class="wa-media-attached d-none">
+                      <div class="d-flex align-items-center overflow-hidden" style="gap: 11px;">
+                        <img id="waMediaThumbImg" class="wa-media-thumb" src="" alt="Brosur">
+                        <div class="overflow-hidden">
+                          <div class="wa-tile-title text-truncate" id="waMediaFileName">brosur.jpg</div>
+                          <div class="d-flex align-items-center flex-wrap mt-1" style="gap: 6px;">
+                            <span id="waMediaFileSize" style="font-size: 10.5px; color: #6E6E73; font-weight: 600;">0 KB</span>
+                            <span id="waMediaStatusBadge" class="badge rounded-pill" style="background:rgba(16,185,129,0.14); color:#047857; font-size:10px; font-weight:700; padding:3px 8px;">Siap dikirim</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="d-flex align-items-center flex-shrink-0" style="gap: 6px;">
+                        <button type="button" class="wa-media-action-btn" onclick="document.getElementById('broadcastMediaInput').click()">Ganti</button>
+                        <button type="button" class="wa-media-remove-btn" onclick="clearBroadcastMedia()" title="Hapus gambar brosur">
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- 3. Metode Pengiriman: OpenWA Anti-Ban Pro vs Asisten 1-Klik vs Fonnte -->
@@ -2626,6 +2776,9 @@ if ($active_sales_id > 0) {
                     <div class="wa-mockup-body flex-grow-1">
                       <div class="wa-date-chip">Hari ini</div>
                       <div class="wa-bubble-sent">
+                        <div id="waBubbleMediaWrap" class="wa-bubble-media-wrap d-none">
+                          <img id="waBubbleMediaImg" src="" alt="Pratinjau Brosur">
+                        </div>
                         <div id="waBubbleContent">
                           Halo! Ini adalah contoh pesan broadcast.
                         </div>
@@ -2697,6 +2850,19 @@ if ($active_sales_id > 0) {
               <div class="d-flex flex-wrap gap-3 mb-3" style="font-size: 12.5px; color: #6E6E73;">
                 <span><i class="bi bi-person-fill me-1" style="color:#0071E3;"></i> PIC: <strong style="color:#1D1D1F;" id="directTargetPic">Bpk/Ibu</strong></span>
                 <span><i class="bi bi-geo-alt-fill me-1" style="color:#E11D48;"></i> Kota: <strong style="color:#1D1D1F;" id="directTargetCity">-</strong></span>
+              </div>
+
+              <div id="directMediaBox" class="d-none mb-3 p-2 bg-white d-flex align-items-center justify-content-between gap-2" style="border-radius: 12px; border: 1px solid rgba(16,185,129,0.25);">
+                <div class="d-flex align-items-center overflow-hidden" style="gap: 10px;">
+                  <img id="directMediaThumb" class="wa-media-thumb" style="width:42px; height:42px;" src="" alt="Brosur">
+                  <div class="overflow-hidden">
+                    <div class="fw-bold text-truncate" style="font-size:12px; color:#1D1D1F;" id="directMediaName">brosur.jpg</div>
+                    <div style="font-size:10.5px; color:#6E6E73;">Klik salin lalu tempel (Ctrl+V / Cmd+V) di chat WhatsApp</div>
+                  </div>
+                </div>
+                <button type="button" class="wa-shuffle-btn flex-shrink-0" onclick="copyBroadcastMediaToClipboard()">
+                  <i class="bi bi-clipboard-check"></i> Salin Gambar
+                </button>
               </div>
 
               <div class="p-3 bg-white" style="border-radius: 14px; border: 1px solid rgba(15,23,42,0.07); font-size: 12.5px; color:#1D1D1F; max-height: 140px; overflow-y: auto; white-space: pre-wrap; line-height:1.55;" id="directTargetMessagePreview">
@@ -3308,6 +3474,19 @@ function renderDirectCurrentTarget() {
 
     const personalizedMsg = renderSpintaxClient(templateText, target, true);
     document.getElementById('directTargetMessagePreview').textContent = personalizedMsg;
+
+    const directMediaBox = document.getElementById('directMediaBox');
+    if (directMediaBox) {
+        if (broadcastMediaDataUrl) {
+            directMediaBox.classList.remove('d-none');
+            const dt = document.getElementById('directMediaThumb');
+            const dn = document.getElementById('directMediaName');
+            if (dt) dt.src = broadcastMediaDataUrl;
+            if (dn) dn.textContent = broadcastMediaOrigName || 'brosur.jpg';
+        } else {
+            directMediaBox.classList.add('d-none');
+        }
+    }
 }
 
 async function dispatchDirectCurrentTarget() {
@@ -3400,11 +3579,11 @@ async function startBroadcastQueue() {
     }
 
     const templateText = document.getElementById('broadcastMessageText').value.trim();
-    if (!templateText) {
+    if (!templateText && !broadcastMediaFile) {
         Swal.fire({
             icon: 'warning',
-            title: 'Pesan Kosong',
-            text: 'Tuliskan pesan broadcast terlebih dahulu.',
+            title: 'Pesan & Brosur Kosong',
+            text: 'Tuliskan pesan broadcast atau lampirkan gambar brosur terlebih dahulu.',
             confirmButtonColor: '#059669'
         });
         return;
@@ -3421,6 +3600,12 @@ async function startBroadcastQueue() {
         directTargetIndex = 0;
         renderDirectCurrentTarget();
         return;
+    }
+
+    // Jika ada brosur dipilih, pastikan sudah terunggah ke server sebelum mulai antrean
+    if (broadcastMediaFile && !broadcastMediaToken) {
+        const uploadedOk = await ensureBroadcastMediaUploaded();
+        if (!uploadedOk) return;
     }
 
     // 2. MODE OPENWA 8-LAPIS ANTI-BAN PRO
@@ -3441,9 +3626,13 @@ async function startBroadcastQueue() {
         const logFu            = document.getElementById('chkOpenwaLogFu')?.checked ? 1 : 0;
         const enforceWorkHours = document.getElementById('chkOpenwaWorkHours')?.checked ? 1 : 0;
 
+        const mediaSummaryHtml = broadcastMediaToken
+            ? `<br>Lampiran Brosur: <b>🖼️ ${escapeBroadcastHtml(broadcastMediaOrigName)}</b>`
+            : '';
+
         const confirmRes = await Swal.fire({
             title: 'Jalankan OpenWA Anti-Ban Pro?',
-            html: `Target: <b>${currentBroadcastTargets.length} toko</b><br>Profil: <b>${pace.label}</b><br><small class="text-muted">Nomor mati &amp; toko duplikat akan dilewati otomatis demi keamanan akun WA sales.</small>`,
+            html: `Target: <b>${currentBroadcastTargets.length} toko</b><br>Profil: <b>${pace.label}</b>${mediaSummaryHtml}<br><small class="text-muted">Nomor mati &amp; toko duplikat akan dilewati otomatis demi keamanan akun WA sales.</small>`,
             icon: 'question',
             showCancelButton: true,
             confirmButtonText: '🚀 Ya, Mulai Aman',
@@ -3453,7 +3642,7 @@ async function startBroadcastQueue() {
         if (!confirmRes.isConfirmed) return;
 
         prepareProgressScreen('Menjalankan OpenWA 8-Layer Anti-Ban Engine...');
-        appendBroadcastLog(`🛡️ OpenWA Anti-Ban dimulai (${currentBroadcastTargets.length} target | Profil: ${profileKey.toUpperCase()})`);
+        appendBroadcastLog(`🛡️ OpenWA Anti-Ban dimulai (${currentBroadcastTargets.length} target | Profil: ${profileKey.toUpperCase()}${broadcastMediaToken ? ' | + Brosur: ' + broadcastMediaOrigName : ''})`);
 
         let successCount = 0;
         let skipCount    = 0;
@@ -3482,6 +3671,8 @@ async function startBroadcastQueue() {
                     action: 'send_single_openwa',
                     phone: target.phone,
                     message: templateText,
+                    media_token: broadcastMediaToken || '',
+                    media_name: broadcastMediaOrigName || '',
                     customer_id: target.id,
                     customer_name: target.nama_toko,
                     customer_pic: target.pic || 'Bpk/Ibu',
@@ -3514,7 +3705,8 @@ async function startBroadcastQueue() {
                     if (senderBadge) {
                         senderBadge.innerHTML = `<i class="bi bi-whatsapp me-1"></i> Aktif: ${escapeBroadcastHtml(res.session_label)} • Terpakai ${res.sent_today}/${res.daily_limit} hari ini`;
                     }
-                    appendBroadcastLog(`✅ (${currentNum}/${total}) TERKIRIM ke ${target.nama_toko} (${res.phone}) via [${res.session_label}] (typing ${res.typing_sec}d • kuota ${res.sent_today}/${res.daily_limit})`);
+                    const mediaTag = res.has_media ? ' 🖼️+Brosur' : '';
+                    appendBroadcastLog(`✅ (${currentNum}/${total}) TERKIRIM${mediaTag} ke ${target.nama_toko} (${res.phone}) via [${res.session_label}] (typing ${res.typing_sec}d • kuota ${res.sent_today}/${res.daily_limit})`);
                 } else {
                     failCount++;
                     appendBroadcastLog(`❌ (${currentNum}/${total}) GAGAL ${target.nama_toko}: ${res.message}`);
@@ -3557,9 +3749,13 @@ async function startBroadcastQueue() {
     const delaySec = parseInt(document.getElementById('broadcastDelaySelect').value) || 20;
     const logFu = document.getElementById('checkAutoLogFu').checked ? 1 : 0;
 
+    const fonnteMediaHtml = broadcastMediaToken
+        ? `<br>Lampiran Brosur: <b>🖼️ ${escapeBroadcastHtml(broadcastMediaOrigName)}</b>`
+        : '';
+
     const confirmRes = await Swal.fire({
         title: 'Mulai Bot Gateway Fonnte?',
-        html: `Akan mengirim otomatis ke <b>${currentBroadcastTargets.length} toko</b> dengan jeda acak <b>${delaySec}–${delaySec + 10} detik</b>.`,
+        html: `Akan mengirim otomatis ke <b>${currentBroadcastTargets.length} toko</b> dengan jeda acak <b>${delaySec}–${delaySec + 10} detik</b>.${fonnteMediaHtml}`,
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: 'Ya, Jalankan Fonnte',
@@ -3569,7 +3765,7 @@ async function startBroadcastQueue() {
     if (!confirmRes.isConfirmed) return;
 
     prepareProgressScreen('Sedang Mengirim via Gateway Fonnte...');
-    appendBroadcastLog(`🚀 Memulai antrean Fonnte (${currentBroadcastTargets.length} target)...`);
+    appendBroadcastLog(`🚀 Memulai antrean Fonnte (${currentBroadcastTargets.length} target${broadcastMediaToken ? ' | + Brosur: ' + broadcastMediaOrigName : ''})...`);
 
     let successCount = 0;
     let failCount    = 0;
@@ -3590,6 +3786,8 @@ async function startBroadcastQueue() {
                 action: 'send_single',
                 phone: target.phone,
                 message: personalizedMsg,
+                media_token: broadcastMediaToken || '',
+                media_name: broadcastMediaOrigName || '',
                 customer_id: target.id,
                 customer_name: target.nama_toko,
                 log_fu: logFu
@@ -3757,7 +3955,27 @@ function updateLivePreview() {
         .replace(/\n/g, '<br>');
 
     const bubble = document.getElementById('waBubbleContent');
-    if (bubble) bubble.innerHTML = htmlParsed;
+    if (bubble) {
+        if (text.trim() === '' && broadcastMediaDataUrl) {
+            bubble.innerHTML = '';
+            bubble.style.display = 'none';
+        } else {
+            bubble.style.display = 'block';
+            bubble.innerHTML = htmlParsed;
+        }
+    }
+
+    const mediaWrap = document.getElementById('waBubbleMediaWrap');
+    const mediaImg  = document.getElementById('waBubbleMediaImg');
+    if (mediaWrap && mediaImg) {
+        if (broadcastMediaDataUrl) {
+            mediaImg.src = broadcastMediaDataUrl;
+            mediaWrap.classList.remove('d-none');
+        } else {
+            mediaImg.src = '';
+            mediaWrap.classList.add('d-none');
+        }
+    }
 
     const now = new Date();
     const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
@@ -3766,6 +3984,220 @@ function updateLivePreview() {
     const statusClock = document.getElementById('waStatusBarClock');
     if (statusClock) statusClock.textContent = timeStr;
 }
+
+// =========================================================================
+// LAMPIRAN GAMBAR BROSUR / KATALOG BROADCAST (UPLOAD + LIVE PREVIEW + COPY)
+// =========================================================================
+let broadcastMediaFile = null;
+let broadcastMediaDataUrl = '';
+let broadcastMediaToken = '';
+let broadcastMediaOrigName = '';
+let broadcastMediaUploadPromise = null;
+
+function onBroadcastMediaInputChange(input) {
+    if (input && input.files && input.files[0]) {
+        handleBroadcastMediaFile(input.files[0]);
+    }
+}
+
+function handleBroadcastMediaFile(file) {
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Format Tidak Didukung',
+            text: 'Gunakan gambar format JPG, PNG, atau WEBP (maksimal 5 MB).',
+            confirmButtonColor: '#059669'
+        });
+        return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'File Terlalu Besar',
+            text: 'Ukuran gambar brosur maksimal 5 MB agar pengiriman WhatsApp cepat & aman.',
+            confirmButtonColor: '#059669'
+        });
+        return;
+    }
+
+    // Hapus token lama di server jika ganti gambar
+    if (broadcastMediaToken) {
+        const oldTok = broadcastMediaToken;
+        fetch('ajax_wa_broadcast.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ action: 'delete_broadcast_media', media_token: oldTok }).toString()
+        }).catch(() => {});
+    }
+
+    broadcastMediaFile = file;
+    broadcastMediaOrigName = file.name;
+    broadcastMediaToken = '';
+
+    const dropzone = document.getElementById('waMediaDropzone');
+    const card     = document.getElementById('waMediaPreviewCard');
+    const nameEl   = document.getElementById('waMediaFileName');
+    const sizeEl   = document.getElementById('waMediaFileSize');
+    const statusEl = document.getElementById('waMediaStatusBadge');
+    const thumbEl  = document.getElementById('waMediaThumbImg');
+
+    if (dropzone) dropzone.classList.add('d-none');
+    if (card) card.classList.remove('d-none');
+    if (nameEl) nameEl.textContent = file.name;
+    if (sizeEl) sizeEl.textContent = (file.size / 1024).toFixed(1) + ' KB';
+    if (statusEl) {
+        statusEl.style.background = 'rgba(0, 113, 227, 0.12)';
+        statusEl.style.color = '#0071E3';
+        statusEl.textContent = 'Mengunggah ke server…';
+    }
+
+    // Pratinjau instan di thumbnail & balon chat smartphone
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        broadcastMediaDataUrl = ev.target.result || '';
+        if (thumbEl) thumbEl.src = broadcastMediaDataUrl;
+        updateLivePreview();
+    };
+    reader.readAsDataURL(file);
+
+    // Upload langsung sekali ke server (dipakai ulang ke seluruh target antrean)
+    broadcastMediaUploadPromise = uploadBroadcastMediaNow(file);
+}
+
+async function uploadBroadcastMediaNow(file) {
+    const statusEl = document.getElementById('waMediaStatusBadge');
+    try {
+        const fd = new FormData();
+        fd.append('action', 'upload_broadcast_media');
+        fd.append('media_file', file);
+
+        const res = await fetch('ajax_wa_broadcast.php', {
+            method: 'POST',
+            body: fd
+        }).then(r => r.json());
+
+        if (res && res.success && res.media_token) {
+            broadcastMediaToken = res.media_token;
+            if (statusEl) {
+                statusEl.style.background = 'rgba(16, 185, 129, 0.14)';
+                statusEl.style.color = '#047857';
+                statusEl.textContent = '✓ Siap kirim (Gambar + Caption)';
+            }
+            return true;
+        } else {
+            if (statusEl) {
+                statusEl.style.background = 'rgba(239, 68, 68, 0.12)';
+                statusEl.style.color = '#DC2626';
+                statusEl.textContent = 'Gagal unggah';
+            }
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal Mengunggah Brosur',
+                text: (res && res.message) ? res.message : 'Terjadi kesalahan saat menyimpan gambar di server.',
+                confirmButtonColor: '#059669'
+            });
+            return false;
+        }
+    } catch (err) {
+        if (statusEl) {
+            statusEl.style.background = 'rgba(239, 68, 68, 0.12)';
+            statusEl.style.color = '#DC2626';
+            statusEl.textContent = 'Error jaringan';
+        }
+        return false;
+    }
+}
+
+async function ensureBroadcastMediaUploaded() {
+    if (!broadcastMediaFile) return true;
+    if (broadcastMediaToken) return true;
+    if (broadcastMediaUploadPromise) {
+        const ok = await broadcastMediaUploadPromise;
+        if (ok && broadcastMediaToken) return true;
+    }
+    return await uploadBroadcastMediaNow(broadcastMediaFile);
+}
+
+function clearBroadcastMedia() {
+    if (broadcastMediaToken) {
+        const oldTok = broadcastMediaToken;
+        fetch('ajax_wa_broadcast.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ action: 'delete_broadcast_media', media_token: oldTok }).toString()
+        }).catch(() => {});
+    }
+    broadcastMediaFile = null;
+    broadcastMediaDataUrl = '';
+    broadcastMediaToken = '';
+    broadcastMediaOrigName = '';
+    broadcastMediaUploadPromise = null;
+
+    const inp = document.getElementById('broadcastMediaInput');
+    if (inp) inp.value = '';
+    document.getElementById('waMediaDropzone')?.classList.remove('d-none');
+    document.getElementById('waMediaPreviewCard')?.classList.add('d-none');
+    updateLivePreview();
+}
+
+async function copyBroadcastMediaToClipboard() {
+    if (!broadcastMediaDataUrl) return;
+    try {
+        const img = new Image();
+        img.src = broadcastMediaDataUrl;
+        await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+        });
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        const pngBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: 'Gambar brosur tersalin! Tempel (Ctrl+V / Cmd+V) di WhatsApp.',
+            showConfirmButton: false,
+            timer: 2500
+        });
+    } catch (e) {
+        Swal.fire({
+            icon: 'info',
+            title: 'Salin Manual',
+            text: 'Browser tidak mengizinkan salin gambar otomatis. Anda tetap bisa melampirkan file brosur langsung dari komputer saat WhatsApp terbuka.',
+            confirmButtonColor: '#059669'
+        });
+    }
+}
+
+// Drag & Drop support untuk dropzone brosur
+(function initBroadcastMediaDragDrop() {
+    const dz = document.getElementById('waMediaDropzone');
+    if (!dz) return;
+    ['dragenter', 'dragover'].forEach(evt => {
+        dz.addEventListener(evt, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            dz.classList.add('dragover');
+        });
+    });
+    ['dragleave', 'drop'].forEach(evt => {
+        dz.addEventListener(evt, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            dz.classList.remove('dragover');
+        });
+    });
+    dz.addEventListener('drop', e => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleBroadcastMediaFile(e.dataTransfer.files[0]);
+        }
+    });
+})();
 
 function escapeBroadcastHtml(text) {
     const div = document.createElement('div');

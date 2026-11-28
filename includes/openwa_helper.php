@@ -787,3 +787,55 @@ if (!function_exists('openwaSelectHealthySession')) {
         ];
     }
 }
+
+/**
+ * Helper Penyimpanan & Resolusi Media Brosur Broadcast (Aman & Anti Permission Error)
+ */
+if (!function_exists('getBroadcastMediaDir')) {
+    function getBroadcastMediaDir() {
+        $primary = dirname(__DIR__) . '/assets/uploads/broadcast_media';
+        if (!is_dir($primary)) {
+            @mkdir($primary, 0775, true);
+        }
+        if (is_dir($primary) && is_writable($primary)) {
+            return $primary;
+        }
+        $fallback = rtrim(sys_get_temp_dir(), '/\\') . '/loewix_bc_media';
+        if (!is_dir($fallback)) {
+            @mkdir($fallback, 0775, true);
+        }
+        return $fallback;
+    }
+}
+
+if (!function_exists('resolveBroadcastMediaToken')) {
+    function resolveBroadcastMediaToken($token) {
+        $token = trim((string)$token);
+        if ($token === '' || !preg_match('/^bc_[a-zA-Z0-9_]+\.(jpg|jpeg|png|webp)$/i', $token)) {
+            return null;
+        }
+        $candidates = [
+            dirname(__DIR__) . '/assets/uploads/broadcast_media/' . $token,
+            rtrim(sys_get_temp_dir(), '/\\') . '/loewix_bc_media/' . $token,
+        ];
+        foreach ($candidates as $path) {
+            if (is_file($path) && is_readable($path) && filesize($path) > 0) {
+                $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+                $mimeMap = [
+                    'jpg'  => 'image/jpeg',
+                    'jpeg' => 'image/jpeg',
+                    'png'  => 'image/png',
+                    'webp' => 'image/webp',
+                ];
+                return [
+                    'path'     => $path,
+                    'mime'     => $mimeMap[$ext] ?? 'image/jpeg',
+                    'filename' => $token,
+                    'size'     => filesize($path),
+                ];
+            }
+        }
+        return null;
+    }
+}
+

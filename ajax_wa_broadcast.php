@@ -474,11 +474,90 @@ if ($action === 'openwa_test_send') {
 }
 
 // =============================================================================
+// B0. UPLOAD & HAPUS GAMBAR BROSUR / KATALOG BROADCAST
+// =============================================================================
+if ($action === 'upload_broadcast_media') {
+    if (!isset($_FILES['media_file']) || !is_array($_FILES['media_file'])) {
+        echo json_encode(['success' => false, 'message' => 'Tidak ada file gambar yang dikirim.']);
+        exit();
+    }
+    $file = $_FILES['media_file'];
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+        echo json_encode(['success' => false, 'message' => 'Gagal mengunggah gambar (kode error: ' . ($file['error'] ?? -1) . ').']);
+        exit();
+    }
+    if (($file['size'] ?? 0) > 5 * 1024 * 1024) {
+        echo json_encode(['success' => false, 'message' => 'Ukuran gambar melebihi batas maksimal 5 MB.']);
+        exit();
+    }
+
+    $tmpPath = $file['tmp_name'];
+    $imgInfo = @getimagesize($tmpPath);
+    $mime    = is_array($imgInfo) && !empty($imgInfo['mime']) ? strtolower($imgInfo['mime']) : '';
+    $allowedMimes = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/webp' => 'webp',
+    ];
+    if (!isset($allowedMimes[$mime])) {
+        echo json_encode(['success' => false, 'message' => 'Format file harus berupa gambar JPG, PNG, atau WEBP.']);
+        exit();
+    }
+
+    $ext       = $allowedMimes[$mime];
+    $targetDir = getBroadcastMediaDir();
+    if (!is_dir($targetDir) || !is_writable($targetDir)) {
+        echo json_encode(['success' => false, 'message' => 'Folder penyimpanan gambar brosur di server tidak memiliki izin tulis.']);
+        exit();
+    }
+
+    // Bersihkan file brosur sementara yang lebih lama dari 7 hari
+    foreach (glob($targetDir . '/bc_*') ?: [] as $oldFile) {
+        if (is_file($oldFile) && (time() - filemtime($oldFile)) > (7 * 86400)) {
+            @unlink($oldFile);
+        }
+    }
+
+    $token    = 'bc_' . time() . '_' . bin2hex(random_bytes(5)) . '.' . $ext;
+    $destPath = $targetDir . '/' . $token;
+    if (!@move_uploaded_file($tmpPath, $destPath)) {
+        if (!@copy($tmpPath, $destPath)) {
+            echo json_encode(['success' => false, 'message' => 'Gagal menyimpan file gambar brosur di server.']);
+            exit();
+        }
+    }
+
+    $origName = basename((string)($file['name'] ?? $token));
+    echo json_encode([
+        'success'     => true,
+        'media_token' => $token,
+        'orig_name'   => $origName,
+        'mime'        => $mime,
+        'size_kb'     => round(filesize($destPath) / 1024, 1),
+        'width'       => $imgInfo[0] ?? 0,
+        'height'      => $imgInfo[1] ?? 0,
+    ]);
+    exit();
+}
+
+if ($action === 'delete_broadcast_media') {
+    $token = trim($_POST['media_token'] ?? '');
+    $info  = resolveBroadcastMediaToken($token);
+    if ($info && is_file($info['path'])) {
+        @unlink($info['path']);
+    }
+    echo json_encode(['success' => true]);
+    exit();
+}
+
+// =============================================================================
 // B. ENGINE KIRIM BROADCAST OPENWA 8-LAPIS ANTI-BAN (SINGLE QUEUE ITEM)
 // =============================================================================
 if ($action === 'send_single_openwa') {
     $rawPhone         = trim($_POST['phone'] ?? '');
     $templateMessage  = trim($_POST['message'] ?? '');
+    $mediaToken       = trim($_POST['media_token'] ?? '');
+    $mediaName        = trim($_POST['media_name'] ?? '');
     $customerId       = (int)($_POST['customer_id'] ?? 0);
     $customerName     = trim($_POST['customer_name'] ?? 'Toko');
     $customerPic      = trim($_POST['customer_pic'] ?? 'Bpk/Ibu');
@@ -491,6 +570,12 @@ if ($action === 'send_single_openwa') {
     $simulateTyping   = (int)($_POST['simulate_typing'] ?? 1);
     $enableSpintax    = (int)($_POST['enable_spintax'] ?? 1);
     $enforceWorkHours = (int)($_POST['enforce_work_hours'] ?? 0);
+
+    $mediaInfo = ($mediaToken !== '') ? resolveBroadcastMediaToken($mediaToken) : null;
+    if ($mediaToken !== '' && !$mediaInfo) {
+        echo json_encode(['success' => false, 'stop_queue' => true, 'message' => 'File gambar brosur tidak ditemukan di server. Silakan pilih ulang gambar brosur.']);
+        exit();
+    }
 
     $config = getOpenWAConfig($conn);
 
@@ -513,8 +598,8 @@ if ($action === 'send_single_openwa') {
         echo json_encode(['success' => false, 'message' => "Nomor telepon ({$rawPhone}) tidak valid."]);
         exit();
     }
-    if ($templateMessage === '') {
-        echo json_encode(['success' => false, 'message' => 'Pesan broadcast tidak boleh kosong.']);
+    if ($templateMessage === '' && !$mediaInfo) {
+        echo json_encode(['success' => false, 'message' => 'Pesan broadcast atau gambar brosur tidak boleh keduanya kosong.']);
         exit();
     }
 
@@ -586,25 +671,52 @@ if ($action === 'send_single_openwa') {
     }
 
     // Layer 4: Render Spintax + Variabel + Anti-Duplicate Fingerprint
-    $finalMessage = renderAntiBanMessage($templateMessage, [
-        'nama_toko'  => $customerName,
-        'nama_pic'   => $customerPic,
-        'kota'       => $customerCity,
-        'nama_sales' => $customerSales,
-    ], $enableSpintax === 1);
-    $msgHash = hash('sha256', $finalMessage);
+    $finalMessage = '';
+    if ($templateMessage !== '') {
+        $finalMessage = renderAntiBanMessage($templateMessage, [
+            'nama_toko'  => $customerName,
+            'nama_pic'   => $customerPic,
+            'kota'       => $customerCity,
+            'nama_sales' => $customerSales,
+        ], $enableSpintax === 1);
+    }
+    $msgHash = hash('sha256', $finalMessage . '|' . ($mediaInfo ? $mediaInfo['filename'] : ''));
 
     // Layer 3: Simulasi Mengetik Manusiawi sebelum kirim
     $typingSec = 0;
     if ($simulateTyping === 1) {
-        $typingSec = openwaSimulateHumanTyping($config, $sessionId, $chatId, mb_strlen($finalMessage));
+        $typingSec = openwaSimulateHumanTyping($config, $sessionId, $chatId, max(60, mb_strlen($finalMessage)));
     }
 
-    // Kirim via OpenWA REST API
-    $sendRes = openwaRequest($config, 'POST', 'sessions/' . rawurlencode($sessionId) . '/messages/send-text', [
-        'chatId' => $chatId,
-        'text'   => $finalMessage,
-    ], 30);
+    // Kirim via OpenWA REST API (send-image jika ada brosur, atau send-text jika teks saja)
+    if ($mediaInfo) {
+        $rawBytes = @file_get_contents($mediaInfo['path']);
+        if ($rawBytes === false || $rawBytes === '') {
+            echo json_encode(['success' => false, 'stop_queue' => true, 'message' => 'Gagal membaca file gambar brosur di server.']);
+            exit();
+        }
+        $imgPayload = [
+            'chatId'   => $chatId,
+            'base64'   => base64_encode($rawBytes),
+            'mimetype' => $mediaInfo['mime'],
+            'filename' => $mediaName !== '' ? $mediaName : $mediaInfo['filename'],
+        ];
+        if ($finalMessage !== '') {
+            $imgPayload['caption'] = $finalMessage;
+        }
+        $sendRes = openwaRequest($config, 'POST', 'sessions/' . rawurlencode($sessionId) . '/messages/send-image', $imgPayload, 45);
+    } else {
+        $sendRes = openwaRequest($config, 'POST', 'sessions/' . rawurlencode($sessionId) . '/messages/send-text', [
+            'chatId' => $chatId,
+            'text'   => $finalMessage,
+        ], 30);
+    }
+
+    $logPreviewText = preg_replace('/[\x{200B}-\x{200D}]/u', '', $finalMessage);
+    if ($mediaInfo) {
+        $bLabel = $mediaName !== '' ? $mediaName : $mediaInfo['filename'];
+        $logPreviewText = '[Brosur: ' . $bLabel . '] ' . $logPreviewText;
+    }
 
     if ($sendRes['ok']) {
         openwaRecordSuccess($conn, $sessionId);
@@ -617,7 +729,7 @@ if ($action === 'send_single_openwa') {
             'customer_name'   => $customerName,
             'phone'           => $cleanPhone,
             'message_hash'    => $msgHash,
-            'message_preview' => preg_replace('/[\x{200B}-\x{200D}]/u', '', $finalMessage),
+            'message_preview' => $logPreviewText,
             'provider'        => 'openwa',
             'status'          => 'sent',
         ]);
@@ -626,8 +738,7 @@ if ($action === 'send_single_openwa') {
         if ($logFu === 1 && $customerId > 0) {
             $tglFu = date('Y-m-d H:i:s');
             $respon = 'Broadcast WA (OpenWA)';
-            $cleanDisplayMsg = preg_replace('/[\x{200B}-\x{200D}]/u', '', $finalMessage);
-            $keterangan = "Broadcast OpenWA via {$sessionLabel} ke {$cleanPhone}:\n" . $cleanDisplayMsg;
+            $keterangan = "Broadcast OpenWA via {$sessionLabel} ke {$cleanPhone}:\n" . $logPreviewText;
 
             $stmtFu = $conn->prepare("INSERT INTO follow_ups (customer_id, sales_id, tgl_follow_up, respon, keterangan) VALUES (?, ?, ?, ?, ?)");
             if ($stmtFu) {
@@ -644,6 +755,7 @@ if ($action === 'send_single_openwa') {
         echo json_encode([
             'success'         => true,
             'skipped'         => false,
+            'has_media'       => (bool)$mediaInfo,
             'phone'           => $cleanPhone,
             'customer_name'   => $customerName,
             'session_id'      => $sessionId,
@@ -713,16 +825,20 @@ if ($action === 'check_token') {
 if ($action === 'send_single') {
     $rawPhone    = trim($_POST['phone'] ?? '');
     $message     = trim($_POST['message'] ?? '');
+    $mediaToken  = trim($_POST['media_token'] ?? '');
+    $mediaName   = trim($_POST['media_name'] ?? '');
     $customerId  = (int)($_POST['customer_id'] ?? 0);
     $customerName= trim($_POST['customer_name'] ?? '');
     $logFu       = (int)($_POST['log_fu'] ?? 1);
+
+    $mediaInfo = ($mediaToken !== '') ? resolveBroadcastMediaToken($mediaToken) : null;
 
     if (empty($rawPhone)) {
         echo json_encode(['success' => false, 'message' => 'Nomor WhatsApp tujuan kosong.']);
         exit();
     }
-    if (empty($message)) {
-        echo json_encode(['success' => false, 'message' => 'Pesan broadcast tidak boleh kosong.']);
+    if (empty($message) && !$mediaInfo) {
+        echo json_encode(['success' => false, 'message' => 'Pesan broadcast atau gambar brosur tidak boleh keduanya kosong.']);
         exit();
     }
 
@@ -741,17 +857,22 @@ if ($action === 'send_single') {
         exit();
     }
 
+    $postFields = [
+        'target'      => $cleanPhone,
+        'message'     => $message,
+        'countryCode' => '62',
+    ];
+    if ($mediaInfo) {
+        $postFields['file'] = new CURLFile($mediaInfo['path'], $mediaInfo['mime'], $mediaName !== '' ? $mediaName : $mediaInfo['filename']);
+    }
+
     $curl = curl_init();
     curl_setopt_array($curl, [
         CURLOPT_URL => 'https://api.fonnte.com/send',
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 25,
+        CURLOPT_TIMEOUT => 40,
         CURLOPT_CUSTOMREQUEST => 'POST',
-        CURLOPT_POSTFIELDS => [
-            'target' => $cleanPhone,
-            'message' => $message,
-            'countryCode' => '62'
-        ],
+        CURLOPT_POSTFIELDS => $postFields,
         CURLOPT_HTTPHEADER => [
             "Authorization: {$token}"
         ],
@@ -773,7 +894,8 @@ if ($action === 'send_single') {
         if ($logFu === 1 && $customerId > 0) {
             $tglFu = date('Y-m-d H:i:s');
             $respon = 'Broadcast WhatsApp';
-            $keterangan = "Pesan Broadcast Terkirim ke {$cleanPhone}:\n" . $message;
+            $mediaNote = $mediaInfo ? ('[Brosur: ' . ($mediaName !== '' ? $mediaName : $mediaInfo['filename']) . '] ') : '';
+            $keterangan = "Pesan Broadcast Terkirim ke {$cleanPhone}:\n" . $mediaNote . $message;
 
             $stmtFu = $conn->prepare("INSERT INTO follow_ups (customer_id, sales_id, tgl_follow_up, respon, keterangan) VALUES (?, ?, ?, ?, ?)");
             if ($stmtFu) {
