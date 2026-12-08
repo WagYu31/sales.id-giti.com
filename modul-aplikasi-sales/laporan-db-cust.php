@@ -4,6 +4,7 @@
  */
 
 // Filter variables
+$filterSearch  = isset($_GET['q']) ? trim($_GET['q']) : (isset($_GET['search']) ? trim($_GET['search']) : '');
 $filterSales   = isset($_GET['id_sales']) ? intval($_GET['id_sales']) : 0;
 $filterBulan   = isset($_GET['bulan']) ? trim($_GET['bulan']) : date("Y-m");
 $filterTanggal = isset($_GET['tanggal']) ? trim($_GET['tanggal']) : '';
@@ -26,44 +27,7 @@ if ($resSalesList) {
     }
 }
 
-// ── 1. Hitung Statistik KPI untuk Periode Terpilih ─────────────────────────
-$statsWhere = ["ks.deleted_at IS NULL"];
-if ($filterSales > 0) {
-    $statsWhere[] = "ks.id IN (SELECT id_kegiatan_sales FROM team_kegiatan_sales WHERE id_sales = $filterSales AND deleted_at IS NULL)";
-}
-if (!empty($filterTanggal)) {
-    $statsWhere[] = "DATE(ks.jadwal) = '" . mysqli_real_escape_string($conn, $filterTanggal) . "'";
-} else if (!empty($filterBulan)) {
-    $statsWhere[] = "DATE_FORMAT(ks.jadwal, '%Y-%m') = '" . mysqli_real_escape_string($conn, $filterBulan) . "'";
-}
-$statsWhereSql = implode(" AND ", $statsWhere);
-
-// Total
-$qTotal = mysqli_query($conn, "SELECT COUNT(DISTINCT ks.id) as total FROM kegiatan_sales ks WHERE $statsWhereSql");
-$kpiTotal = ($qTotal && $rT = mysqli_fetch_assoc($qTotal)) ? (int)$rT['total'] : 0;
-
-// Selesai
-$qSelesai = mysqli_query($conn, "
-    SELECT COUNT(DISTINCT ks.id) as total 
-    FROM kegiatan_sales ks 
-    LEFT JOIN pelaksanaan_sales ps ON ps.kegiatan_id = ks.id 
-    WHERE $statsWhereSql AND (ps.status = 'selesai' OR ks.status = 'selesai')
-");
-$kpiSelesai = ($qSelesai && $rS = mysqli_fetch_assoc($qSelesai)) ? (int)$rS['total'] : 0;
-
-// Berjalan / Proses
-$qBerjalan = mysqli_query($conn, "
-    SELECT COUNT(DISTINCT ks.id) as total 
-    FROM kegiatan_sales ks 
-    LEFT JOIN pelaksanaan_sales ps ON ps.kegiatan_id = ks.id 
-    WHERE $statsWhereSql AND (ps.status IN ('berjalan', 'proses') OR ks.status = 'berjalan')
-");
-$kpiBerjalan = ($qBerjalan && $rB = mysqli_fetch_assoc($qBerjalan)) ? (int)$rB['total'] : 0;
-
-// Dijadwalkan
-$kpiDijadwalkan = max(0, $kpiTotal - $kpiSelesai - $kpiBerjalan);
-
-// ── 2. Build Query Utama Kunjungan ─────────────────────────────────────────
+// Cek tabel customer yang digunakan
 $chkSC = $conn->query("SHOW TABLES LIKE 'sales_customer'");
 $hasSalesCustomer = ($chkSC && $chkSC->num_rows > 0);
 
@@ -75,6 +39,60 @@ if ($hasSalesCustomer) {
     $custFields = "sc.name AS nama_cust, sc.id AS id_cust, ca.address AS alamat_cust, ca.city AS kota_cust, sc.code AS kode_customer";
 }
 
+// Bangun klausa pencarian server-side (nama toko, kode customer, alamat, kota, atau nama sales)
+$searchClause = '';
+if ($filterSearch !== '') {
+    $qEsc = mysqli_real_escape_string($conn, $filterSearch);
+    if ($hasSalesCustomer) {
+        $searchClause = "(sc.nama LIKE '%$qEsc%' OR sc.kode_customer LIKE '%$qEsc%' OR sc.alamat LIKE '%$qEsc%' OR sc.kota LIKE '%$qEsc%' OR ks.keterangan LIKE '%$qEsc%' OR ks.id IN (SELECT tks2.id_kegiatan_sales FROM team_kegiatan_sales tks2 LEFT JOIN sales s2 ON tks2.id_sales = s2.id WHERE tks2.deleted_at IS NULL AND (s2.nama LIKE '%$qEsc%' OR tks2.nama_sales LIKE '%$qEsc%')))";
+    } else {
+        $searchClause = "(sc.name LIKE '%$qEsc%' OR sc.code LIKE '%$qEsc%' OR ca.address LIKE '%$qEsc%' OR ca.city LIKE '%$qEsc%' OR ks.keterangan LIKE '%$qEsc%')";
+    }
+}
+
+// ── 1. Hitung Statistik KPI untuk Periode & Pencarian Terpilih ─────────────
+$statsWhere = ["ks.deleted_at IS NULL"];
+if ($filterSales > 0) {
+    $statsWhere[] = "ks.id IN (SELECT id_kegiatan_sales FROM team_kegiatan_sales WHERE id_sales = $filterSales AND deleted_at IS NULL)";
+}
+if (!empty($filterTanggal)) {
+    $statsWhere[] = "DATE(ks.jadwal) = '" . mysqli_real_escape_string($conn, $filterTanggal) . "'";
+} else if (!empty($filterBulan)) {
+    $statsWhere[] = "DATE_FORMAT(ks.jadwal, '%Y-%m') = '" . mysqli_real_escape_string($conn, $filterBulan) . "'";
+}
+if ($searchClause !== '') {
+    $statsWhere[] = $searchClause;
+}
+$statsWhereSql = implode(" AND ", $statsWhere);
+
+// Total
+$qTotal = mysqli_query($conn, "SELECT COUNT(DISTINCT ks.id) as total FROM kegiatan_sales ks $custJoin WHERE $statsWhereSql");
+$kpiTotal = ($qTotal && $rT = mysqli_fetch_assoc($qTotal)) ? (int)$rT['total'] : 0;
+
+// Selesai
+$qSelesai = mysqli_query($conn, "
+    SELECT COUNT(DISTINCT ks.id) as total 
+    FROM kegiatan_sales ks 
+    $custJoin
+    LEFT JOIN pelaksanaan_sales ps ON ps.kegiatan_id = ks.id 
+    WHERE $statsWhereSql AND (ps.status = 'selesai' OR ks.status = 'selesai')
+");
+$kpiSelesai = ($qSelesai && $rS = mysqli_fetch_assoc($qSelesai)) ? (int)$rS['total'] : 0;
+
+// Berjalan / Proses
+$qBerjalan = mysqli_query($conn, "
+    SELECT COUNT(DISTINCT ks.id) as total 
+    FROM kegiatan_sales ks 
+    $custJoin
+    LEFT JOIN pelaksanaan_sales ps ON ps.kegiatan_id = ks.id 
+    WHERE $statsWhereSql AND (ps.status IN ('berjalan', 'proses') OR ks.status = 'berjalan')
+");
+$kpiBerjalan = ($qBerjalan && $rB = mysqli_fetch_assoc($qBerjalan)) ? (int)$rB['total'] : 0;
+
+// Dijadwalkan
+$kpiDijadwalkan = max(0, $kpiTotal - $kpiSelesai - $kpiBerjalan);
+
+// ── 2. Build Query Utama Kunjungan ─────────────────────────────────────────
 $whereClauses = ["ks.deleted_at IS NULL"];
 if ($filterSales > 0) {
     $whereClauses[] = "ks.id IN (SELECT id_kegiatan_sales FROM team_kegiatan_sales WHERE id_sales = $filterSales AND deleted_at IS NULL)";
@@ -83,6 +101,9 @@ if (!empty($filterTanggal)) {
     $whereClauses[] = "DATE(ks.jadwal) = '" . mysqli_real_escape_string($conn, $filterTanggal) . "'";
 } else if (!empty($filterBulan)) {
     $whereClauses[] = "DATE_FORMAT(ks.jadwal, '%Y-%m') = '" . mysqli_real_escape_string($conn, $filterBulan) . "'";
+}
+if ($searchClause !== '') {
+    $whereClauses[] = $searchClause;
 }
 if (!empty($filterStatus)) {
     if ($filterStatus === 'dijadwalkan') {
@@ -104,6 +125,7 @@ $sql = "SELECT ks.id, ks.id AS kode_transaksi, ks.jadwal AS tgl_visits, ks.statu
         ORDER BY ks.jadwal DESC";
 
 $result = mysqli_query($conn, $sql);
+$qsSearchParam = $filterSearch !== '' ? '&q=' . urlencode($filterSearch) : '';
 ?>
 
 <style>
@@ -825,7 +847,7 @@ $result = mysqli_query($conn, $sql);
     <div class="row g-2 g-md-3 mb-4">
         <!-- Card 1: Total Visit -->
         <div class="col-6 col-md-3">
-            <div class="lp-kpi-card lp-kpi-total <?= (empty($filterStatus)) ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=&id_sales=<?= $filterSales; ?>&bulan=<?= $filterBulan; ?>&tanggal=<?= $filterTanggal; ?>'" title="Klik untuk menampilkan semua visit">
+            <div class="lp-kpi-card lp-kpi-total <?= (empty($filterStatus)) ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode($filterBulan); ?>&tanggal=<?= urlencode($filterTanggal); ?><?= $qsSearchParam; ?>'" title="Klik untuk menampilkan semua visit">
                 <div class="lp-kpi-top">
                     <div>
                         <div class="lp-kpi-label">TOTAL VISIT</div>
@@ -844,7 +866,7 @@ $result = mysqli_query($conn, $sql);
 
         <!-- Card 2: Dijadwalkan -->
         <div class="col-6 col-md-3">
-            <div class="lp-kpi-card lp-kpi-dijadwalkan <?= ($filterStatus === 'dijadwalkan') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=dijadwalkan&id_sales=<?= $filterSales; ?>&bulan=<?= $filterBulan; ?>&tanggal=<?= $filterTanggal; ?>'" title="Klik untuk filter jadwal mendatang">
+            <div class="lp-kpi-card lp-kpi-dijadwalkan <?= ($filterStatus === 'dijadwalkan') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=dijadwalkan&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode($filterBulan); ?>&tanggal=<?= urlencode($filterTanggal); ?><?= $qsSearchParam; ?>'" title="Klik untuk filter jadwal mendatang">
                 <div class="lp-kpi-top">
                     <div>
                         <div class="lp-kpi-label">DIJADWALKAN</div>
@@ -863,7 +885,7 @@ $result = mysqli_query($conn, $sql);
 
         <!-- Card 3: Diproses (GPS) -->
         <div class="col-6 col-md-3">
-            <div class="lp-kpi-card lp-kpi-diproses <?= ($filterStatus === 'berjalan') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=berjalan&id_sales=<?= $filterSales; ?>&bulan=<?= $filterBulan; ?>&tanggal=<?= $filterTanggal; ?>'" title="Klik untuk filter sales sedang di lokasi">
+            <div class="lp-kpi-card lp-kpi-diproses <?= ($filterStatus === 'berjalan') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=berjalan&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode($filterBulan); ?>&tanggal=<?= urlencode($filterTanggal); ?><?= $qsSearchParam; ?>'" title="Klik untuk filter sales sedang di lokasi">
                 <div class="lp-kpi-top">
                     <div>
                         <div class="lp-kpi-label">DIPROSES (GPS)</div>
@@ -882,7 +904,7 @@ $result = mysqli_query($conn, $sql);
 
         <!-- Card 4: Selesai -->
         <div class="col-6 col-md-3">
-            <div class="lp-kpi-card lp-kpi-selesai <?= ($filterStatus === 'selesai') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=selesai&id_sales=<?= $filterSales; ?>&bulan=<?= $filterBulan; ?>&tanggal=<?= $filterTanggal; ?>'" title="Klik untuk filter kunjungan rampung">
+            <div class="lp-kpi-card lp-kpi-selesai <?= ($filterStatus === 'selesai') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=selesai&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode($filterBulan); ?>&tanggal=<?= urlencode($filterTanggal); ?><?= $qsSearchParam; ?>'" title="Klik untuk filter kunjungan rampung">
                 <div class="lp-kpi-top">
                     <div>
                         <div class="lp-kpi-label">SELESAI</div>
@@ -907,12 +929,12 @@ $result = mysqli_query($conn, $sql);
         <form method="GET" action="laporan-kegiatan.php">
             <div class="row g-2 align-items-center">
                 
-                <!-- Live Search Box -->
+                <!-- Live & Server-Side Search Box -->
                 <div class="col-12 col-md-6 col-lg-3">
                     <div class="position-relative">
-                        <i class="bi bi-search position-absolute text-primary" style="left: 12px; top: 50%; transform: translateY(-50%); font-size: 13px;"></i>
-                        <input type="text" id="liveSearchCustomerInput" class="lp-input w-100 ps-4 pe-4" placeholder="Cari nama toko atau alamat..." autocomplete="off">
-                        <span id="clearLiveSearch" class="position-absolute text-muted d-none" style="right: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; cursor: pointer;">
+                        <i class="bi bi-search position-absolute text-primary" style="left: 12px; top: 50%; transform: translateY(-50%); font-size: 13px; pointer-events: none;"></i>
+                        <input type="text" name="q" id="liveSearchCustomerInput" value="<?= htmlspecialchars($filterSearch); ?>" class="lp-input w-100" style="padding-left: 34px; padding-right: 34px;" placeholder="Cari nama toko, kode, atau alamat..." autocomplete="off">
+                        <span id="clearLiveSearch" class="position-absolute text-muted <?= ($filterSearch === '') ? 'd-none' : ''; ?>" style="right: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; cursor: pointer;" title="Hapus pencarian">
                             <i class="bi bi-x-circle-fill"></i>
                         </span>
                     </div>
@@ -951,15 +973,15 @@ $result = mysqli_query($conn, $sql);
                 </div>
 
                 <!-- Action Buttons -->
-                <div class="col-12 col-md-6 col-lg-2 d-flex gap-1.5 justify-content-end">
+                <div class="col-12 col-md-6 col-lg-2 d-flex gap-2 justify-content-end">
                     <button type="submit" class="lp-btn lp-btn-primary flex-grow-1" title="Terapkan Filter">
                         <i class="bi bi-funnel-fill"></i>
                         <span>Filter</span>
                     </button>
-                    <a href="laporan-kegiatan.php" class="lp-btn lp-btn-secondary px-2.5" title="Reset Filter">
+                    <a href="laporan-kegiatan.php" class="lp-btn lp-btn-secondary px-3" title="Reset Filter">
                         <i class="bi bi-arrow-counterclockwise"></i>
                     </a>
-                    <button type="button" class="lp-btn lp-btn-success px-2.5" data-bs-toggle="modal" data-bs-target="#syncSheetsModal" title="Sync ke Google Sheets">
+                    <button type="button" class="lp-btn lp-btn-success px-3" data-bs-toggle="modal" data-bs-target="#syncSheetsModal" title="Sync ke Google Sheets">
                         <i class="bi bi-file-earmark-spreadsheet-fill"></i>
                     </button>
                 </div>
@@ -1026,7 +1048,7 @@ $result = mysqli_query($conn, $sql);
                 $activityCount = ($resLapTek) ? mysqli_num_rows($resLapTek) : 0;
         ?>
             <!-- Customer Card -->
-            <div class="lp-cust-card" data-customer-name="<?= strtolower(htmlspecialchars($namaC)); ?>" data-customer-address="<?= strtolower(htmlspecialchars($alamatC . ' ' . $kotaC)); ?>">
+            <div class="lp-cust-card" data-customer-name="<?= strtolower(htmlspecialchars($namaC . ' ' . $kodeC)); ?>" data-customer-address="<?= strtolower(htmlspecialchars($alamatC . ' ' . $kotaC)); ?>">
                 <!-- Card Header -->
                 <div class="lp-cust-header">
                     <div class="lp-cust-info">
@@ -1616,38 +1638,70 @@ $result = mysqli_query($conn, $sql);
 </div>
 
 <script>
-$(document).ready(function() {
-    // ── Live Instant Search Customer ──
+document.addEventListener('DOMContentLoaded', function() {
+    // ── Live Instant Search Customer (Pure Vanilla JS — bekerja instan tanpa tunggu jQuery) ──
     const searchInput = document.getElementById('liveSearchCustomerInput');
     const clearBtn = document.getElementById('clearLiveSearch');
     const cards = document.querySelectorAll('.lp-cust-card');
+    const listContainer = document.getElementById('customerListContainer');
+    const hadServerQuery = <?= json_encode($filterSearch !== ''); ?>;
+
+    // Buat pesan kosong dinamis untuk live search
+    let liveEmptyEl = document.getElementById('liveSearchEmptyState');
+    if (!liveEmptyEl && listContainer) {
+        liveEmptyEl = document.createElement('div');
+        liveEmptyEl.id = 'liveSearchEmptyState';
+        liveEmptyEl.className = 'card border-0 shadow-sm rounded-4 text-center py-4 d-none';
+        liveEmptyEl.style.cssText = 'background:#ffffff; border:2px dashed #cbd5e1 !important;';
+        liveEmptyEl.innerHTML = '<div class="card-body"><i class="bi bi-search text-primary fs-2 d-block mb-2"></i><h6 class="fw-bold text-dark mb-1">Toko Tidak Ditemukan di Periode Ini</h6><p class="text-muted small mb-0">Coba kata kunci lain atau ubah filter bulan/tanggal di atas.</p></div>';
+        listContainer.appendChild(liveEmptyEl);
+    }
+
+    function applyLiveFilter() {
+        if (!searchInput) return;
+        const query = searchInput.value.toLowerCase().trim();
+        if (clearBtn) {
+            clearBtn.classList.toggle('d-none', query.length === 0);
+        }
+        let visibleCount = 0;
+        cards.forEach(card => {
+            const name = card.getAttribute('data-customer-name') || '';
+            const addr = card.getAttribute('data-customer-address') || '';
+            const fullText = (card.textContent || '').toLowerCase();
+            if (query === '' || name.includes(query) || addr.includes(query) || fullText.includes(query)) {
+                card.style.display = '';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+        if (liveEmptyEl && cards.length > 0) {
+            liveEmptyEl.classList.toggle('d-none', visibleCount > 0);
+        }
+    }
 
     if (searchInput) {
-        searchInput.addEventListener('input', function() {
-            const query = this.value.toLowerCase().trim();
-            if (clearBtn) {
-                clearBtn.classList.toggle('d-none', query.length === 0);
-            }
-
-            cards.forEach(card => {
-                const name = card.getAttribute('data-customer-name') || '';
-                const addr = card.getAttribute('data-customer-address') || '';
-                if (query === '' || name.includes(query) || addr.includes(query)) {
-                    card.style.display = '';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-        });
+        searchInput.addEventListener('input', applyLiveFilter);
 
         if (clearBtn) {
             clearBtn.addEventListener('click', function() {
                 searchInput.value = '';
-                searchInput.dispatchEvent(new Event('input'));
+                if (hadServerQuery) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete('q');
+                    url.searchParams.delete('search');
+                    window.location.href = url.toString();
+                    return;
+                }
+                applyLiveFilter();
                 searchInput.focus();
             });
         }
     }
+
+    // Inisialisasi fitur berbasis jQuery setelah seluruh script (termasuk js-include.php) selesai dimuat
+    const $ = window.jQuery;
+    if (!$) return;
 
     // ── Draggable Modals ──
     function makeModalDraggable(modalId) {
