@@ -736,7 +736,7 @@ if (!empty($allKegiatanIds)) {
   display: flex; align-items: center; justify-content: center;
 }
 
-/* ── 7. Kegiatan List & Rows ── */
+/* ── 7. Accurate Online Style Dense ERP Grid Table ── */
 .tab-pane { 
   background: transparent !important; 
   box-shadow: none !important; 
@@ -744,247 +744,246 @@ if (!empty($allKegiatanIds)) {
 }
 .keg-list-container {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #cbd5e1;
   border-top: none;
-  border-radius: 0 0 14px 14px;
-  padding: 20px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+  border-radius: 0 0 8px 8px;
+  padding: 0;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
 }
-.keg-header {
-  display: grid;
-  grid-template-columns: 145px 1.25fr 1.35fr 1.4fr 115px;
-  gap: 16px;
-  padding: 12px 18px;
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
-  border-radius: 8px;
-  font-size: 11.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: .5px;
-  margin-bottom: 12px;
+.acc-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  max-height: 70vh;
+  overflow-y: auto;
 }
-.keg-row {
-  display: grid;
-  grid-template-columns: 145px 1.25fr 1.35fr 1.4fr 115px;
-  gap: 16px;
-  padding: 16px 20px;
-  background: #ffffff;
-  border-radius: 14px;
-  margin-bottom: 12px;
-  border: 1px solid #e2e8f0;
-  border-left: 5px solid var(--row-accent, #3b82f6);
-  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-  align-items: center;
-  box-shadow: 0 2px 8px -1px rgba(0, 0, 0, 0.03);
+.acc-table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-size: 12.5px;
+  color: #1e293b;
+  margin: 0;
 }
-.keg-row:hover { 
-  background: #ffffff; 
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px -2px rgba(0, 0, 0, 0.08);
-  border-color: var(--row-accent);
-}
-.keg-cell { padding: 0; }
-.cell-label { display: block; font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.5px; }
-
-.jadwal-badge { 
-  display: inline-flex; 
-  align-items: center; 
-  gap: 6px; 
-  font-size: 12.5px; 
-  color: #1e293b; 
-  font-weight: 700; 
-  background: #f8fafc;
-  padding: 6px 12px;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-}
-.customer-name { font-size: 14px; font-weight: 800; color: #0f172a; line-height: 1.3; }
-.cust-link { color: #0f172a; text-decoration: none; transition: color 0.15s; }
-.cust-link:hover { color: #2563eb; text-decoration: underline; }
-.keg-visit-count-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-  line-height: 1.3;
-}
-.keg-visit-count-pill:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12); }
-.keg-visit-1     { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
-.keg-visit-2     { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
-.keg-visit-3plus { background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe; }
-
-.wa-badge-pill {
-  font-size: 11.5px;
-  color: #059669;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  padding: 2.5px 8px;
-  border-radius: 6px;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 4px;
+.acc-table thead th {
+  background: #e9eff5;
+  color: #1e293b;
+  font-size: 11px;
   font-weight: 700;
-  transition: all 0.15s;
-}
-.wa-badge-pill:hover {
-  background: #059669;
-  color: #ffffff;
-}
-.reschedule-callout {
-  font-size: 10.5px;
-  color: #e11d48;
-  font-weight: 700;
-  margin-top: 5px;
-  background: #fff1f2;
-  border: 1px solid #ffe4e6;
-  padding: 3px 8px;
-  border-radius: 6px;
-}
-
-/* Sales & Status Elements */
-.sales-avatar-img {
-  width: 34px; height: 34px;
-  border-radius: 50%;
-  object-fit: cover;
-  flex-shrink: 0;
-}
-.avatar-initials-gradient {
-  width: 34px; height: 34px;
-  border-radius: 50%;
-  color: #ffffff;
-  font-size: 12px; font-weight: 800;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-}
-.sales-name-text { font-size: 13px; font-weight: 700; color: #0f172a; }
-.prospek-badge {
-  font-size: 9px;
-  font-weight: 800;
-  padding: 1.5px 6px;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
   text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 9px 10px;
+  border-right: 1px solid #cbd5e1;
+  border-bottom: 2px solid #94a3b8;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  text-align: left;
+  user-select: none;
 }
-.sales-status-badge { 
-  font-size: 10px; 
-  font-weight: 800; 
-  padding: 2.5px 8px; 
-  border-radius: 12px; 
-  white-space: nowrap; 
-  width: fit-content;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.acc-table thead th:last-child { border-right: none; }
+.acc-table tbody tr.keg-row {
+  background: #ffffff;
+  transition: background-color 0.12s ease;
 }
-.sales-status-badge.status-scheduled { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
-.sales-status-badge.status-running { background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; }
-.sales-status-badge.status-done { background: #d1fae5; color: #059669; border: 1px solid #a7f3d0; }
-.sales-status-badge.status-cancelled { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
-
-.pulse-dot-running {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: #0284c7;
-  animation: pulseGreen 1.5s infinite;
+.acc-table tbody tr.keg-row:nth-child(even) {
+  background: #f8fafc;
 }
-
-.clock-badge {
-  font-size: 9px;
+.acc-table tbody tr.keg-row:hover {
+  background: #ebf5ff !important;
+}
+.acc-table tbody td {
+  padding: 7px 10px;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #cbd5e1;
+  vertical-align: middle;
+  line-height: 1.38;
+}
+.acc-table tbody td:last-child { border-right: none; }
+.acc-col-no {
+  width: 44px;
+  text-align: center !important;
+  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', monospace;
+  font-size: 11.5px;
   font-weight: 700;
-  font-family: monospace;
-  padding: 2px 7px;
-  border-radius: 6px;
+  color: #64748b;
+  border-left: 3px solid var(--row-accent, #2563eb);
+}
+.acc-col-jadwal {
+  width: 124px;
+  white-space: nowrap;
+}
+.acc-date-main {
+  font-weight: 700;
+  color: #0f172a;
+  font-size: 12.5px;
+}
+.acc-time-sub {
+  font-size: 11px;
+  color: #64748b;
+  font-family: ui-monospace, 'SF Mono', monospace;
+}
+.acc-cust-link {
+  font-weight: 700;
+  color: #0f172a;
+  text-decoration: none;
+  font-size: 12.5px;
+}
+.acc-cust-link:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+.acc-visit-tag {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-left: 4px;
+  line-height: 1.3;
+  vertical-align: middle;
 }
-.clock-in-active {
-  background: #ecfdf5;
-  color: #047857;
-  border: 1px solid #a7f3d0;
-}
-.clock-out-active {
-  background: #fff1f2;
-  color: #be123c;
-  border: 1px solid #fecdd3;
-}
-.clock-empty {
-  background: #f8fafc;
-  color: #94a3b8;
-  border: 1px solid #e2e8f0;
-}
-.clock-map-link {
-  text-decoration: none;
-  font-size: 10px;
-  transition: transform 0.15s;
-}
-.clock-map-link:hover {
-  transform: scale(1.3);
-}
-
-.invoice-badge-pill {
-  font-size: 9.5px;
-  font-weight: 800;
-  font-family: monospace;
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
-  padding: 2px 7px;
-  border-radius: 6px;
+.acc-visit-1     { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+.acc-visit-2     { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+.acc-visit-3plus { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+.acc-visit-tag:hover { filter: brightness(0.95); }
+.acc-wa-link {
   display: inline-flex;
   align-items: center;
-}
-
-.alamat-text {
-  font-size: 12.5px;
-  color: #334155;
-  line-height: 1.5;
-  font-weight: 500;
-  display: flex;
-  align-items: flex-start;
   gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #047857;
+  text-decoration: none;
+  margin-top: 2px;
+  font-family: ui-monospace, 'SF Mono', monospace;
 }
-.location-pin-icon {
-  font-size: 16px;
-  color: #e11d48;
-  flex-shrink: 0;
-  margin-top: 1px;
+.acc-wa-link:hover { color: #065f46; text-decoration: underline; }
+.acc-resched-note {
+  font-size: 10.5px;
+  color: #be123c;
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-top: 3px;
+  display: inline-block;
 }
-
-/* Action Buttons */
-.keg-actions { display: flex; gap: 6px; align-items: center; justify-content: center; }
-.btn-action {
-  width: 36px; height: 36px; border-radius: 10px;
-  display: inline-flex; align-items: center; justify-content: center;
-  text-decoration: none; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1.5px solid transparent;
+.acc-sales-row {
+  padding: 2px 0;
+}
+.acc-sales-row + .acc-sales-row {
+  border-top: 1px dashed #e2e8f0;
+  margin-top: 3px;
+  padding-top: 4px;
+}
+.acc-sales-name {
+  font-weight: 700;
+  color: #0f172a;
+  font-size: 12.5px;
+}
+.acc-prospek-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  margin-left: 4px;
+}
+.acc-inv-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-family: ui-monospace, 'SF Mono', monospace;
+  font-weight: 700;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 0 5px;
+  border-radius: 3px;
+  margin-top: 2px;
+}
+.acc-status-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+  text-align: center;
+  min-width: 78px;
+}
+.acc-status-tag.status-scheduled { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+.acc-status-tag.status-running   { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+.acc-status-tag.status-done      { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.acc-status-tag.status-cancelled { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+.acc-gps-stack {
+  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', monospace;
+  font-size: 11px;
+  white-space: nowrap;
+  line-height: 1.45;
+}
+.acc-gps-line { display: flex; align-items: center; gap: 4px; }
+.acc-gps-lbl { font-weight: 700; width: 28px; display: inline-block; }
+.acc-gps-in  { color: #15803d; font-weight: 700; }
+.acc-gps-out { color: #b91c1c; font-weight: 700; }
+.acc-gps-dim { color: #94a3b8; }
+.acc-map-pin { text-decoration: none; font-size: 11px; }
+.acc-alamat {
+  font-size: 12px;
+  color: #334155;
+  line-height: 1.38;
+  min-width: 200px;
+}
+.acc-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.acc-btn {
+  width: 27px;
+  height: 27px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
   cursor: pointer;
+  padding: 0;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
-.btn-action:hover { transform: translateY(-2px) scale(1.06); }
-.btn-action .material-symbols-outlined { font-size: 18px; }
-
-.btn-view { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
-.btn-view:hover { background: #2563eb; color: #ffffff; box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
-
-.btn-resched { background: #e0e7ff; color: #4f46e5; border-color: #c7d2fe; }
-.btn-resched:hover { background: #4f46e5; color: #ffffff; box-shadow: 0 4px 12px rgba(79,70,229,0.3); }
-
-.btn-edit { background: #ecfdf5; color: #059669; border-color: #a7f3d0; }
-.btn-edit:hover { background: #059669; color: #ffffff; box-shadow: 0 4px 12px rgba(5,150,105,0.3); }
-
-.btn-delete { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
-.btn-delete:hover { background: #dc2626; color: #ffffff; box-shadow: 0 4px 12px rgba(220,38,38,0.3); }
-
-.btn-approve { background: #ecfdf5; color: #16a34a; border-color: #86efac; }
-.btn-approve:hover { background: #16a34a; color: #ffffff; box-shadow: 0 4px 12px rgba(22,163,74,0.3); }
+.acc-btn .material-symbols-outlined { font-size: 16px; }
+.acc-btn-view    { color: #1d4ed8; border-color: #bfdbfe; background: #eff6ff; }
+.acc-btn-view:hover    { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
+.acc-btn-resched { color: #4338ca; border-color: #c7d2fe; background: #eef2ff; }
+.acc-btn-resched:hover { background: #4338ca; color: #ffffff; border-color: #4338ca; }
+.acc-btn-edit    { color: #047857; border-color: #a7f3d0; background: #ecfdf5; }
+.acc-btn-edit:hover    { background: #047857; color: #ffffff; border-color: #047857; }
+.acc-btn-delete  { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+.acc-btn-delete:hover  { background: #b91c1c; color: #ffffff; border-color: #b91c1c; }
+.acc-btn-approve { color: #15803d; border-color: #86efac; background: #f0fdf4; }
+.acc-btn-approve:hover { background: #15803d; color: #ffffff; border-color: #15803d; }
+.acc-table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #f1f5f9;
+  border-top: 1px solid #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #475569;
+}
 
 /* ── 8. Inline Filter Bar ── */
 .inline-search-bar {
@@ -1152,31 +1151,12 @@ if (!empty($allKegiatanIds)) {
   }
 }
 @media (max-width: 767px) {
-  .keg-header { display: none; }
-  .keg-row {
-    display: flex; flex-direction: column; gap: 12px;
-    border-left-width: 5px;
-    padding: 16px;
-    border-radius: 14px;
-    align-items: stretch;
-  }
-  .keg-actions { 
-    justify-content: flex-start; 
-    margin-top: 8px; 
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 8px !important;
-  }
-  .btn-action {
-    min-width: 38px !important;
-    min-height: 38px !important;
-  }
   .stat-theme-count { font-size: 24px; }
   .inline-filter-row {
     flex-direction: column;
     align-items: stretch;
   }
-  .inline-search-wrapper, .inline-date-wrapper {
+  .inline-search-wrapper, .inline-date-wrapper, .inline-visit-wrapper {
     max-width: 100%;
     width: 100%;
   }
@@ -1665,196 +1645,192 @@ textarea.resched-input { resize: vertical; min-height: 70px; }
         </div>
       </div>
 
-      <!-- Container List Rows -->
+      <!-- Container List Rows (Accurate Online Style Dense ERP Grid Table) -->
       <div class="keg-list-container">
         <?php if (!empty($rowsForTab)): ?>
+          <div class="acc-table-scroll">
+            <table class="acc-table">
+              <thead>
+                <tr>
+                  <th style="width:44px; text-align:center;">No.</th>
+                  <th style="width:126px;">Jadwal</th>
+                  <th style="min-width:215px;">Customer / Toko</th>
+                  <th style="width:155px;">Sales</th>
+                  <th style="width:98px; text-align:center;">Status</th>
+                  <th style="width:146px;">GPS (IN / OUT)</th>
+                  <th style="min-width:220px;">Alamat</th>
+                  <th style="width:120px; text-align:center;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <?php $rowNo = 0; foreach ($rowsForTab as $row):
+                  $rowNo++;
+                  $kegiatanId = (int)$row['id'];
+                  $jadwalDate = date("d M Y", strtotime($row['jadwal']));
+                  $jadwalTime = date("H:i", strtotime($row['jadwal']));
+                  $telp       = $row['cust_nomor'] ?? '';
+                  if ($telp && substr($telp, 0, 1) === '0') $telp = '62' . substr($telp, 1);
 
-          <!-- Desktop Table Header -->
-          <div class="keg-header d-none d-md-grid">
-            <div><i class="fa-regular fa-clock me-1 text-primary"></i> Jadwal</div>
-            <div><i class="fa-solid fa-store me-1 text-success"></i> Customer</div>
-            <div><i class="fa-solid fa-user-check me-1 text-purple" style="color:#8b5cf6;"></i> Sales &amp; Status</div>
-            <div><i class="fa-solid fa-location-dot me-1 text-danger"></i> Alamat</div>
-            <div class="text-center"><i class="fa-solid fa-sliders me-1 text-secondary"></i> Aksi</div>
-          </div>
+                  $salesList  = $salesByKegiatan[$kegiatanId] ?? [];
+                  $kegStatus  = strtolower($row['status'] ?? 'dijadwalkan');
+                  $rowAccent  = ($kegStatus === 'dibatalkan') ? '#ef4444' : $borderColor;
+                  $custIdInt  = (int)($row['customer_id'] ?? $row['id_customer'] ?? 0);
+                  $custTotalVisit   = max(1, $custVisitMap[$custIdInt]['all'] ?? 1);
+                  $custTotalSelesai = $custVisitMap[$custIdInt]['selesai'] ?? 0;
+                  $visitTagCls      = ($custTotalVisit >= 3) ? 'acc-visit-3plus' : (($custTotalVisit === 2) ? 'acc-visit-2' : 'acc-visit-1');
+                  $visitTagTitle    = "Total {$custTotalVisit}× visit pada toko ini ({$custTotalSelesai} selesai) • Klik untuk filter toko ini";
+                ?>
+                <tr class="keg-row" style="--row-accent:<?php echo $rowAccent; ?>" data-customer="<?php echo strtolower(htmlspecialchars($row['nama_customer'] ?? '')); ?>" data-date="<?php echo date('Y-m-d', strtotime($row['jadwal'])); ?>" data-visit-count="<?php echo $custTotalVisit; ?>">
+                  <!-- 1. No -->
+                  <td class="acc-col-no"><?php echo $rowNo; ?></td>
 
-          <?php foreach ($rowsForTab as $row):
-            $kegiatanId = (int)$row['id'];
-            $jadwal     = date("d M Y H:i", strtotime($row['jadwal']));
-            $telp       = $row['cust_nomor'] ?? '';
-            if ($telp && substr($telp, 0, 1) === '0') $telp = '62' . substr($telp, 1);
+                  <!-- 2. Jadwal -->
+                  <td class="acc-col-jadwal">
+                    <div class="acc-date-main"><?php echo $jadwalDate; ?></div>
+                    <div class="acc-time-sub"><?php echo $jadwalTime; ?> WIB</div>
+                  </td>
 
-            $salesList  = $salesByKegiatan[$kegiatanId] ?? [];
-            $kegStatus  = strtolower($row['status'] ?? 'dijadwalkan');
-            $rowAccent  = ($kegStatus === 'dibatalkan') ? '#ef4444' : $borderColor;
-            $custIdInt  = (int)($row['customer_id'] ?? $row['id_customer'] ?? 0);
-            $custTotalVisit   = max(1, $custVisitMap[$custIdInt]['all'] ?? 1);
-            $custTotalSelesai = $custVisitMap[$custIdInt]['selesai'] ?? 0;
-            $visitPillCls     = ($custTotalVisit >= 3) ? 'keg-visit-3plus' : (($custTotalVisit === 2) ? 'keg-visit-2' : 'keg-visit-1');
-            $visitPillTitle   = "Total {$custTotalVisit}× visit pada toko ini ({$custTotalSelesai} selesai) • Klik untuk filter toko ini di tab ini";
-          ?>
-
-          <div class="keg-row" style="--row-accent:<?php echo $rowAccent; ?>" data-customer="<?php echo strtolower(htmlspecialchars($row['nama_customer'] ?? '')); ?>" data-date="<?php echo date('Y-m-d', strtotime($row['jadwal'])); ?>" data-visit-count="<?php echo $custTotalVisit; ?>">
-            
-            <!-- 1. Jadwal -->
-            <div class="keg-cell">
-              <span class="cell-label d-md-none">Jadwal</span>
-              <div class="jadwal-badge">
-                <span class="material-symbols-outlined" style="font-size:16px;color:<?php echo $borderColor;?>">schedule</span>
-                <span><?php echo $jadwal; ?> WIB</span>
-              </div>
-            </div>
-
-            <!-- 2. Customer -->
-            <div class="keg-cell">
-              <span class="cell-label d-md-none">Customer</span>
-              <div class="customer-name d-flex align-items-center flex-wrap gap-1">
-                <a href="customer-detail.php?id_cust=<?php echo $row['customer_id']; ?>" class="cust-link">
-                  <?php echo htmlspecialchars($row['nama_customer'] ?? '-'); ?>
-                </a>
-                <button type="button" class="keg-visit-count-pill <?php echo $visitPillCls; ?>" title="<?php echo htmlspecialchars($visitPillTitle); ?>" onclick="filterByCustomerInTab('<?php echo $k; ?>', <?php echo htmlspecialchars(json_encode($row['nama_customer'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>)">
-                  <i class="fa-solid <?php echo ($custTotalVisit >= 2) ? 'fa-repeat' : 'fa-location-dot'; ?>" style="font-size: 9.5px;"></i>
-                  <?php echo $custTotalVisit; ?>× Visit
-                </button>
-              </div>
-              <?php if ($telp): ?>
-              <a href="https://api.whatsapp.com/send?phone=<?php echo $telp;?>" target="_blank" class="wa-badge-pill">
-                <i class="fab fa-whatsapp" style="font-size: 13px;"></i>
-                <span><?php echo $row['cust_nomor']; ?></span>
-              </a>
-              <?php endif; ?>
-              <?php if ($kegStatus === 'dibatalkan' && !empty($row['reschedule_reason'])): ?>
-                <div class="reschedule-callout">
-                  🔁 Dijadwalkan Ulang: "<?php echo htmlspecialchars($row['reschedule_reason']); ?>"
-                </div>
-              <?php endif; ?>
-            </div>
-
-            <!-- 3. Sales & Status -->
-            <div class="keg-cell">
-              <span class="cell-label d-md-none">Sales &amp; Status</span>
-              <?php if (count($salesList) > 0): ?>
-                <?php foreach ($salesList as $sl): ?>
-                <div class="sales-item d-flex align-items-center gap-2 mb-2">
-                  <?php if (!empty($sl['foto'])): ?>
-                    <img src="https://api-teknisi.id-giti.com/storage/profile/<?php echo htmlspecialchars($sl['foto']); ?>" width="36" height="36" loading="lazy" alt="Sales" class="sales-avatar-img" style="border: 2px solid <?php echo $borderColor; ?>;">
-                  <?php else: ?>
-                    <div class="avatar-initials-gradient" style="background: <?php echo getSalesGradient($sl['nama']); ?>;">
-                      <?php 
-                        $words = explode(' ', trim($sl['nama'] ?? 'Sales'));
-                        echo strtoupper(substr($words[0], 0, 1) . (isset($words[1]) ? substr($words[1], 0, 1) : ''));
-                      ?>
+                  <!-- 3. Customer & Kontak -->
+                  <td>
+                    <div>
+                      <a href="customer-detail.php?id_cust=<?php echo $row['customer_id']; ?>" class="acc-cust-link">
+                        <?php echo htmlspecialchars($row['nama_customer'] ?? '-'); ?>
+                      </a>
+                      <button type="button" class="acc-visit-tag <?php echo $visitTagCls; ?>" title="<?php echo htmlspecialchars($visitTagTitle); ?>" onclick="filterByCustomerInTab('<?php echo $k; ?>', <?php echo htmlspecialchars(json_encode($row['nama_customer'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>)">
+                        <?php echo $custTotalVisit; ?>× Visit
+                      </button>
                     </div>
-                  <?php endif; ?>
-                  
-                  <div class="d-flex flex-column" style="min-width: 0;">
-                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                      <span class="sales-name-text">
-                        <?php echo htmlspecialchars($sl['nama'] ?? 'Sales'); ?>
-                      </span>
-                      
-                      <!-- Prospek Pill -->
-                      <?php if (!empty($sl['tipe_prospek']) && $sl['tipe_prospek'] !== 'Biasa'): 
-                        $pColor = match($sl['tipe_prospek']) { 'Peluang'=>'#059669', 'Menengah'=>'#d97706', 'Rumit'=>'#dc2626', default=>'#475569' };
-                        $pBg = match($sl['tipe_prospek']) { 'Peluang'=>'#d1fae5', 'Menengah'=>'#fef3c7', 'Rumit'=>'#fee2e2', default=>'#f1f5f9' };
-                      ?>
-                        <span class="prospek-badge" style="color:<?php echo $pColor; ?>; background:<?php echo $pBg; ?>; border: 1px solid <?php echo $pColor; ?>33;">
-                          <i class="fa-solid fa-sparkles me-0.5"></i> <?php echo $sl['tipe_prospek']; ?>
-                        </span>
+                    <?php if ($telp): ?>
+                      <div>
+                        <a href="https://api.whatsapp.com/send?phone=<?php echo $telp; ?>" target="_blank" class="acc-wa-link">
+                          <i class="fab fa-whatsapp"></i>
+                          <span><?php echo htmlspecialchars($row['cust_nomor']); ?></span>
+                        </a>
+                      </div>
+                    <?php endif; ?>
+                    <?php if ($kegStatus === 'dibatalkan' && !empty($row['reschedule_reason'])): ?>
+                      <div class="acc-resched-note">
+                        Reschedule: "<?php echo htmlspecialchars($row['reschedule_reason']); ?>"
+                      </div>
+                    <?php endif; ?>
+                  </td>
+
+                  <!-- 4. Sales -->
+                  <td>
+                    <?php if (count($salesList) > 0): ?>
+                      <?php foreach ($salesList as $sl): ?>
+                        <div class="acc-sales-row">
+                          <span class="acc-sales-name"><?php echo htmlspecialchars($sl['nama'] ?? 'Sales'); ?></span>
+                          <?php if (!empty($sl['tipe_prospek']) && $sl['tipe_prospek'] !== 'Biasa'):
+                            $pColor = match($sl['tipe_prospek']) { 'Peluang'=>'#047857', 'Menengah'=>'#b45309', 'Rumit'=>'#b91c1c', default=>'#475569' };
+                            $pBg    = match($sl['tipe_prospek']) { 'Peluang'=>'#dcfce7', 'Menengah'=>'#fef3c7', 'Rumit'=>'#fee2e2', default=>'#f1f5f9' };
+                          ?>
+                            <span class="acc-prospek-tag" style="color:<?php echo $pColor; ?>; background:<?php echo $pBg; ?>; border:1px solid <?php echo $pColor; ?>44;">
+                              <?php echo htmlspecialchars($sl['tipe_prospek']); ?>
+                            </span>
+                          <?php endif; ?>
+                          <?php if (!empty($sl['no_invoice'])): ?>
+                            <div><span class="acc-inv-tag"><?php echo htmlspecialchars($sl['no_invoice']); ?></span></div>
+                          <?php endif; ?>
+                        </div>
+                      <?php endforeach; ?>
+                    <?php else: ?>
+                      <span class="text-muted" style="font-size:11.5px;">Belum ditugaskan</span>
+                    <?php endif; ?>
+                  </td>
+
+                  <!-- 5. Status -->
+                  <td style="text-align:center;">
+                    <?php if (count($salesList) > 0): ?>
+                      <?php foreach ($salesList as $sl): ?>
+                        <div class="acc-sales-row">
+                          <span class="acc-status-tag <?php echo $sl['cls']; ?>"><?php echo $sl['lbl']; ?></span>
+                        </div>
+                      <?php endforeach; ?>
+                    <?php else:
+                      $fallbackCls = match($kegStatus) { 'selesai'=>'status-done', 'berjalan'=>'status-running', 'dibatalkan'=>'status-cancelled', default=>'status-scheduled' };
+                      $fallbackLbl = match($kegStatus) { 'selesai'=>'Selesai', 'berjalan'=>'Berjalan', 'dibatalkan'=>'Dibatalkan', 'waiting'=>'Waiting', default=>'Dijadwalkan' };
+                    ?>
+                      <span class="acc-status-tag <?php echo $fallbackCls; ?>"><?php echo $fallbackLbl; ?></span>
+                    <?php endif; ?>
+                  </td>
+
+                  <!-- 6. GPS (IN / OUT) -->
+                  <td>
+                    <?php if (count($salesList) > 0): ?>
+                      <?php foreach ($salesList as $sl): ?>
+                        <div class="acc-sales-row acc-gps-stack">
+                          <div class="acc-gps-line">
+                            <span class="acc-gps-lbl acc-gps-dim">IN :</span>
+                            <span class="<?php echo !empty($sl['ci_time']) ? 'acc-gps-in' : 'acc-gps-dim'; ?>"><?php echo !empty($sl['ci_time']) ? $sl['ci_time'] : '--:--'; ?></span>
+                            <?php if (!empty($sl['lat_ci']) && !empty($sl['lon_ci'])): ?>
+                              <a href="https://www.google.com/maps?q=<?php echo $sl['lat_ci']; ?>,<?php echo $sl['lon_ci']; ?>" target="_blank" class="acc-map-pin" title="Lokasi Clock In">📍</a>
+                            <?php endif; ?>
+                          </div>
+                          <div class="acc-gps-line">
+                            <span class="acc-gps-lbl acc-gps-dim">OUT:</span>
+                            <span class="<?php echo !empty($sl['co_time']) ? 'acc-gps-out' : 'acc-gps-dim'; ?>"><?php echo !empty($sl['co_time']) ? $sl['co_time'] : '--:--'; ?></span>
+                            <?php if (!empty($sl['lat_co']) && !empty($sl['lon_co'])): ?>
+                              <a href="https://www.google.com/maps?q=<?php echo $sl['lat_co']; ?>,<?php echo $sl['lon_co']; ?>" target="_blank" class="acc-map-pin" title="Lokasi Clock Out">📍</a>
+                            <?php endif; ?>
+                          </div>
+                        </div>
+                      <?php endforeach; ?>
+                    <?php else: ?>
+                      <span class="acc-gps-dim" style="font-size:11px;">-</span>
+                    <?php endif; ?>
+                  </td>
+
+                  <!-- 7. Alamat -->
+                  <td class="acc-alamat"><?php echo htmlspecialchars($row['alamat'] ?? '-'); ?></td>
+
+                  <!-- 8. Aksi -->
+                  <td style="text-align:center;">
+                    <div class="acc-actions">
+                      <?php if ($kegStatus === 'waiting'): ?>
+                      <button type="button" class="acc-btn acc-btn-approve" title="Setujui Reschedule"
+                              data-id="<?php echo $row['id']; ?>"
+                              data-customer="<?php echo htmlspecialchars($row['nama_customer'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                              onclick="confirmApprove(this)">
+                        <span class="material-symbols-outlined">check_circle</span>
+                      </button>
                       <?php endif; ?>
-                    </div>
 
-                    <div class="d-flex align-items-center gap-1.5 flex-wrap mt-1">
-                      <!-- Status Pill -->
-                      <span class="sales-status-badge <?php echo $sl['cls']; ?>">
-                        <?php if ($sl['cls'] === 'status-running'): ?>
-                          <span class="pulse-dot-running"></span>
-                        <?php elseif ($sl['cls'] === 'status-done'): ?>
-                          <i class="fa-solid fa-check me-0.5"></i>
-                        <?php endif; ?>
-                        <?php echo $sl['lbl']; ?>
-                      </span>
-                      
-                      <!-- Clock In Badge -->
-                      <span class="clock-badge <?= !empty($sl['ci_time']) ? 'clock-in-active' : 'clock-empty'; ?>" title="Jam Clock In">
-                        📥 IN: <?= !empty($sl['ci_time']) ? $sl['ci_time'] : '--:--'; ?>
-                        <?php if (!empty($sl['lat_ci']) && !empty($sl['lon_ci'])): ?>
-                          <a href="https://www.google.com/maps?q=<?= $sl['lat_ci']; ?>,<?= $sl['lon_ci']; ?>" target="_blank" class="clock-map-link" title="Buka Lokasi Clock In di Maps">📍</a>
-                        <?php endif; ?>
-                      </span>
-                      
-                      <!-- Clock Out Badge -->
-                      <span class="clock-badge <?= !empty($sl['co_time']) ? 'clock-out-active' : 'clock-empty'; ?>" title="Jam Clock Out">
-                        📤 OUT: <?= !empty($sl['co_time']) ? $sl['co_time'] : '--:--'; ?>
-                        <?php if (!empty($sl['lat_co']) && !empty($sl['lon_co'])): ?>
-                          <a href="https://www.google.com/maps?q=<?= $sl['lat_co']; ?>,<?= $sl['lon_co']; ?>" target="_blank" class="clock-map-link" title="Buka Lokasi Clock Out di Maps">📍</a>
-                        <?php endif; ?>
-                      </span>
+                      <a href="detail_kegiatan.php?id=<?php echo $row['id']; ?>" class="acc-btn acc-btn-view" title="Lihat Detail Kunjungan">
+                        <span class="material-symbols-outlined">visibility</span>
+                      </a>
 
-                      <!-- Invoice Tag -->
-                      <?php if (!empty($sl['no_invoice'])): ?>
-                        <span class="invoice-badge-pill" title="Nomor Invoice Penjualan">
-                          <i class="fa-solid fa-file-invoice-dollar me-1"></i> <?= htmlspecialchars($sl['no_invoice']); ?>
-                        </span>
+                      <?php if ($kegStatus !== 'selesai'): ?>
+                      <button type="button" class="acc-btn acc-btn-resched" title="Jadwalkan Ulang"
+                              data-id="<?php echo $row['id']; ?>"
+                              data-customer="<?php echo htmlspecialchars($row['nama_customer'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                              data-jadwal="<?php echo date('Y-m-d\TH:i', strtotime($row['jadwal'])); ?>"
+                              onclick="openRescheduleModal(this)">
+                        <span class="material-symbols-outlined">event_repeat</span>
+                      </button>
                       <?php endif; ?>
+
+                      <a href="edit_kegiatan.php?id=<?php echo $row['id']; ?>" class="acc-btn acc-btn-edit" title="Edit Jadwal">
+                        <span class="material-symbols-outlined">edit</span>
+                      </a>
+
+                      <button type="button" class="acc-btn acc-btn-delete" title="Hapus Kegiatan"
+                              data-id="<?php echo $row['id']; ?>"
+                              data-customer="<?php echo htmlspecialchars($row['nama_customer'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                              onclick="confirmDelete(this)">
+                        <span class="material-symbols-outlined">delete</span>
+                      </button>
                     </div>
-                  </div>
-                </div>
+                  </td>
+                </tr>
                 <?php endforeach; ?>
-              <?php else: ?>
-                <span class="text-muted" style="font-size:12px">Belum ada tim sales</span>
-              <?php endif; ?>
-            </div>
-
-            <!-- 4. Alamat -->
-            <div class="keg-cell">
-              <span class="cell-label d-md-none">Alamat</span>
-              <div class="alamat-text">
-                <span class="material-symbols-outlined location-pin-icon">location_on</span>
-                <span><?php echo htmlspecialchars($row['alamat'] ?? '-'); ?></span>
-              </div>
-            </div>
-
-            <!-- 5. Aksi -->
-            <div class="keg-cell keg-actions">
-              <?php if ($kegStatus === 'waiting'): ?>
-              <button type="button" class="btn-action btn-approve" title="Setujui Reschedule"
-                      data-id="<?php echo $row['id']; ?>"
-                      data-customer="<?php echo htmlspecialchars($row['nama_customer'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                      onclick="confirmApprove(this)">
-                <span class="material-symbols-outlined">check_circle</span>
-              </button>
-              <?php endif; ?>
-              
-              <a href="detail_kegiatan.php?id=<?php echo $row['id']; ?>" class="btn-action btn-view" title="Lihat Detail Kunjungan">
-                <span class="material-symbols-outlined">visibility</span>
-              </a>
-
-              <?php if ($kegStatus !== 'selesai'): ?>
-              <button type="button" class="btn-action btn-resched" title="Jadwalkan Ulang"
-                      data-id="<?php echo $row['id']; ?>"
-                      data-customer="<?php echo htmlspecialchars($row['nama_customer'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                      data-jadwal="<?php echo date('Y-m-d\TH:i', strtotime($row['jadwal'])); ?>"
-                      onclick="openRescheduleModal(this)">
-                <span class="material-symbols-outlined">event_repeat</span>
-              </button>
-              <?php endif; ?>
-
-              <a href="edit_kegiatan.php?id=<?php echo $row['id']; ?>" class="btn-action btn-edit" title="Edit Jadwal">
-                <span class="material-symbols-outlined">edit</span>
-              </a>
-
-              <button type="button" class="btn-action btn-delete" title="Hapus Kegiatan"
-                      data-id="<?php echo $row['id']; ?>"
-                      data-customer="<?php echo htmlspecialchars($row['nama_customer'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                      onclick="confirmDelete(this)">
-                <span class="material-symbols-outlined">delete</span>
-              </button>
-            </div>
-
+              </tbody>
+            </table>
           </div>
-          <?php endforeach; ?>
-
+          <div class="acc-table-footer">
+            <span>Total Data: <strong data-tab-footer-count="<?php echo $k; ?>"><?php echo count($rowsForTab); ?></strong> baris</span>
+            <span class="text-muted">Klik badge <strong>[X× Visit]</strong> untuk langsung filter semua kunjungan 1 toko</span>
+          </div>
         <?php else: ?>
           <!-- Empty State Vibrant -->
           <div class="empty-state-premium" style="--accent: <?php echo $borderColor; ?>;">
@@ -2178,18 +2154,24 @@ function applyInlineFilters(tabKey) {
 
     if (nameMatch && dateMatch && visitMatch) {
       row.classList.remove('filtered-hidden');
+      matched++;
+      const noCell = row.querySelector('.acc-col-no');
+      if (noCell) noCell.textContent = matched;
       if (hasFilter) {
         row.classList.add('filtered-highlight');
         setTimeout(() => row.classList.remove('filtered-highlight'), 400);
       }
-      matched++;
     } else {
       row.classList.add('filtered-hidden');
       row.classList.remove('filtered-highlight');
     }
   });
 
-  // Update count badge
+  // Update count badge & footer count
+  const footerCountEl = pane.querySelector('[data-tab-footer-count="' + tabKey + '"]');
+  if (footerCountEl) {
+    footerCountEl.textContent = hasFilter ? (matched + ' dari ' + total) : total;
+  }
   if (hasFilter) {
     countEl.textContent = matched + '/' + total;
     countEl.classList.add('visible');
