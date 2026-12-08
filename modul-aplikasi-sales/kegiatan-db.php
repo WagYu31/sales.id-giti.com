@@ -23,11 +23,63 @@ if (isset($_GET['search_customer'])) {
     $searchCustomer = $_SESSION['search_customer'] ?? '';
 }
 
+if (isset($_GET['filter_visit_freq'])) {
+    $selectedVisitFreq = trim(strtolower($_GET['filter_visit_freq']));
+    $_SESSION['selected_visit_freq'] = $selectedVisitFreq;
+} else {
+    $selectedVisitFreq = $_SESSION['selected_visit_freq'] ?? 'all';
+}
+
 if (isset($_GET['reset_filter'])) {
     $selectedWilayah = 'all';
     $selectedSales = 'all';
     $searchCustomer = '';
-    unset($_SESSION['selected_wilayah'], $_SESSION['selected_sales'], $_SESSION['search_customer']);
+    $selectedVisitFreq = 'all';
+    unset($_SESSION['selected_wilayah'], $_SESSION['selected_sales'], $_SESSION['search_customer'], $_SESSION['selected_visit_freq']);
+}
+
+// Pre-aggregate jumlah visit per 1 toko (1 query cepat tanpa N+1)
+$custVisitMap = [];
+$qCustVisitAgg = mysqli_query($conn, "
+    SELECT ks_v.id_customer,
+           COUNT(DISTINCT ks_v.id) AS total_visit_all,
+           COUNT(DISTINCT CASE WHEN ps_v.status = 'selesai' OR ks_v.status = 'selesai' THEN ks_v.id END) AS total_visit_selesai
+    FROM kegiatan_sales ks_v
+    LEFT JOIN pelaksanaan_sales ps_v ON ps_v.kegiatan_id = ks_v.id
+    WHERE ks_v.deleted_at IS NULL
+      AND (ks_v.status IS NULL OR ks_v.status NOT IN ('dibatalkan', 'cancelled'))
+    GROUP BY ks_v.id_customer
+");
+if ($qCustVisitAgg) {
+    while ($rCV = mysqli_fetch_assoc($qCustVisitAgg)) {
+        $custVisitMap[(int)$rCV['id_customer']] = [
+            'all'     => (int)$rCV['total_visit_all'],
+            'selesai' => (int)$rCV['total_visit_selesai'],
+        ];
+    }
+}
+
+$visitFreqAggJoin = "LEFT JOIN (
+    SELECT ks_v.id_customer, COUNT(DISTINCT ks_v.id) AS total_visit_all
+    FROM kegiatan_sales ks_v
+    WHERE ks_v.deleted_at IS NULL
+      AND (ks_v.status IS NULL OR ks_v.status NOT IN ('dibatalkan', 'cancelled'))
+    GROUP BY ks_v.id_customer
+) cva ON cva.id_customer = ks.id_customer ";
+
+$visitFreqWhereSql = '';
+if ($selectedVisitFreq === '1') {
+    $visitFreqWhereSql = "AND COALESCE(cva.total_visit_all, 0) = 1 ";
+} elseif ($selectedVisitFreq === '2') {
+    $visitFreqWhereSql = "AND COALESCE(cva.total_visit_all, 0) = 2 ";
+} elseif ($selectedVisitFreq === '3') {
+    $visitFreqWhereSql = "AND COALESCE(cva.total_visit_all, 0) = 3 ";
+} elseif ($selectedVisitFreq === '2plus') {
+    $visitFreqWhereSql = "AND COALESCE(cva.total_visit_all, 0) >= 2 ";
+} elseif ($selectedVisitFreq === '3plus') {
+    $visitFreqWhereSql = "AND COALESCE(cva.total_visit_all, 0) >= 3 ";
+} elseif ($selectedVisitFreq === '5plus') {
+    $visitFreqWhereSql = "AND COALESCE(cva.total_visit_all, 0) >= 5 ";
 }
 
 // ── Hitung summary per tab ─────────────────────────────────────────────────
@@ -49,6 +101,9 @@ foreach ($tab_meta as $k => $m) {
   if ($selectedSales !== 'all') {
       $queryStr .= "INNER JOIN team_kegiatan_sales tks ON ks.id = tks.id_kegiatan_sales ";
   }
+  if ($visitFreqWhereSql !== '') {
+      $queryStr .= $visitFreqAggJoin;
+  }
   
   $queryStr .= "WHERE ks.deleted_at IS NULL AND {$m['condition']} ";
   
@@ -61,6 +116,9 @@ foreach ($tab_meta as $k => $m) {
   if (!empty($searchCustomer)) {
       $safeSearch = mysqli_real_escape_string($conn, $searchCustomer);
       $queryStr .= "AND c.nama LIKE '%$safeSearch%' ";
+  }
+  if ($visitFreqWhereSql !== '') {
+      $queryStr .= $visitFreqWhereSql;
   }
   
   $r = mysqli_query($conn, $queryStr);
@@ -214,7 +272,7 @@ if (empty($salesNames)) {
       <form method="GET" action="kegiatan.php" class="row g-2.5 align-items-end">
         
         <!-- Filter Wilayah -->
-        <div class="col-12 col-md-3">
+        <div class="col-12 col-md-2">
           <label class="filter-label">
             <span class="filter-icon-pill" style="background:#e0f2fe; color:#0284c7;">
               <i class="fa-solid fa-map-location-dot"></i>
@@ -236,7 +294,7 @@ if (empty($salesNames)) {
         </div>
 
         <!-- Filter Sales -->
-        <div class="col-12 col-md-3">
+        <div class="col-12 col-md-2">
           <label class="filter-label">
             <span class="filter-icon-pill" style="background:#e0e7ff; color:#4f46e5;">
               <i class="fa-solid fa-user-tie"></i>
@@ -254,6 +312,25 @@ if (empty($salesNames)) {
               }
             }
             ?>
+          </select>
+        </div>
+
+        <!-- Filter Jumlah Visit / Toko -->
+        <div class="col-12 col-md-2">
+          <label class="filter-label">
+            <span class="filter-icon-pill" style="background:#f3e8ff; color:#7e22ce;">
+              <i class="fa-solid fa-repeat"></i>
+            </span>
+            Jml Visit / Toko
+          </label>
+          <select name="filter_visit_freq" class="form-select filter-select">
+            <option value="all" <?= ($selectedVisitFreq === 'all' || $selectedVisitFreq === '') ? 'selected' : ''; ?>>Semua Jml Visit</option>
+            <option value="1" <?= ($selectedVisitFreq === '1') ? 'selected' : ''; ?>>1× Visit (Baru)</option>
+            <option value="2" <?= ($selectedVisitFreq === '2') ? 'selected' : ''; ?>>2× Visit / Toko</option>
+            <option value="3" <?= ($selectedVisitFreq === '3') ? 'selected' : ''; ?>>3× Visit / Toko</option>
+            <option value="2plus" <?= ($selectedVisitFreq === '2plus') ? 'selected' : ''; ?>>≥ 2× Visit (Repeat)</option>
+            <option value="3plus" <?= ($selectedVisitFreq === '3plus') ? 'selected' : ''; ?>>≥ 3× Visit (Sering)</option>
+            <option value="5plus" <?= ($selectedVisitFreq === '5plus') ? 'selected' : ''; ?>>≥ 5× Visit (Prioritas)</option>
           </select>
         </div>
 
@@ -434,12 +511,25 @@ if (empty($salesNames)) {
 <div class="col-12">
   <div class="tab-content" id="kegiatanTabContent">
     <?php $first = true; foreach ($tab_meta as $k => $m):
-      $sql = "SELECT DISTINCT ks.*, c.nama AS nama_customer, c.telp_pribadi AS cust_nomor, c.alamat, c.id AS customer_id
+      $extraSelect = ($k === 'selesai') ? ", COALESCE(ps_ord.latest_co_at, ps_ord.latest_ci_at, ks.jadwal) AS sort_exec_at" : "";
+      $sql = "SELECT DISTINCT ks.*, c.nama AS nama_customer, c.telp_pribadi AS cust_nomor, c.alamat, c.id AS customer_id{$extraSelect}
               FROM kegiatan_sales ks
               LEFT JOIN sales_customer c ON ks.id_customer = c.id ";
       
       if ($selectedSales !== 'all') {
           $sql .= "INNER JOIN team_kegiatan_sales tks ON ks.id = tks.id_kegiatan_sales ";
+      }
+      if ($visitFreqWhereSql !== '') {
+          $sql .= $visitFreqAggJoin;
+      }
+      if ($k === 'selesai') {
+          $sql .= "LEFT JOIN (
+              SELECT kegiatan_id,
+                     MAX(CASE WHEN co_at IS NOT NULL AND YEAR(co_at) > 2000 THEN co_at ELSE NULL END) AS latest_co_at,
+                     MAX(CASE WHEN ci_at IS NOT NULL AND YEAR(ci_at) > 2000 THEN ci_at ELSE NULL END) AS latest_ci_at
+              FROM pelaksanaan_sales
+              GROUP BY kegiatan_id
+          ) ps_ord ON ps_ord.kegiatan_id = ks.id ";
       }
       
       $sql .= "WHERE ks.deleted_at IS NULL AND {$m['condition']} ";
@@ -457,7 +547,15 @@ if (empty($salesNames)) {
           $sql .= "AND c.nama LIKE '%$safeSearch%' ";
       }
       
-      $sql .= "ORDER BY ks.jadwal ASC";
+      if ($visitFreqWhereSql !== '') {
+          $sql .= $visitFreqWhereSql;
+      }
+      
+      if ($k === 'selesai') {
+          $sql .= "ORDER BY sort_exec_at DESC, ks.jadwal DESC, ks.id DESC";
+      } else {
+          $sql .= "ORDER BY ks.jadwal ASC, ks.id DESC";
+      }
       $result = mysqli_query($conn, $sql);
       $borderColor = $m['color'];
     ?>
@@ -473,7 +571,12 @@ if (empty($salesNames)) {
           <h6>Kegiatan <?php echo $m['label']; ?></h6>
         </div>
         <div class="d-flex align-items-center gap-2">
-          <span class="badge rounded-pill px-3 py-1.5 font-monospace fw-bold" style="background: #334155; color: #f8fafc; font-size: 11.5px; border: 1px solid #475569;">
+          <?php if ($k === 'selesai'): ?>
+          <span class="badge rounded-pill px-2 py-1 fw-bold" style="background: rgba(16,185,129,0.2); color: #6ee7b7; font-size: 11px; border: 1px solid rgba(16,185,129,0.4);">
+            <i class="fa-solid fa-arrow-down-wide-short me-1"></i> Terbaru → Terlama
+          </span>
+          <?php endif; ?>
+          <span class="badge rounded-pill px-3 py-1 font-monospace fw-bold" style="background: #334155; color: #f8fafc; font-size: 11.5px; border: 1px solid #475569;">
             <?php echo $counts[$k]; ?> Kunjungan
           </span>
         </div>
@@ -500,6 +603,19 @@ if (empty($salesNames)) {
             </button>
           </div>
           <?php endif; ?>
+          <!-- Filter Jumlah Visit per 1 Toko -->
+          <div class="inline-visit-wrapper">
+            <span class="material-symbols-outlined inline-date-icon">repeat</span>
+            <select class="inline-visit-select" data-tab="<?php echo $k; ?>" onchange="applyInlineFilters('<?php echo $k; ?>')" title="Filter berdasarkan jumlah visit pada 1 toko">
+              <option value="">Semua Jml Visit</option>
+              <option value="1">1× Visit (Baru)</option>
+              <option value="2">2× Visit / Toko</option>
+              <option value="3">3× Visit / Toko</option>
+              <option value="2plus">≥ 2× Visit (Repeat)</option>
+              <option value="3plus">≥ 3× Visit (Sering)</option>
+              <option value="5plus">≥ 5× Visit (Prioritas)</option>
+            </select>
+          </div>
           <!-- Result Count Badge -->
           <span class="inline-search-count" data-tab-count="<?php echo $k; ?>"></span>
         </div>
@@ -556,9 +672,14 @@ if (empty($salesNames)) {
             }
             $kegStatus = strtolower($row['status'] ?? 'dijadwalkan');
             $rowAccent = ($kegStatus === 'dibatalkan') ? '#ef4444' : $borderColor;
+            $custIdInt = (int)($row['customer_id'] ?? $row['id_customer'] ?? 0);
+            $custTotalVisit   = max(1, $custVisitMap[$custIdInt]['all'] ?? 1);
+            $custTotalSelesai = $custVisitMap[$custIdInt]['selesai'] ?? 0;
+            $visitPillCls     = ($custTotalVisit >= 3) ? 'keg-visit-3plus' : (($custTotalVisit === 2) ? 'keg-visit-2' : 'keg-visit-1');
+            $visitPillTitle   = "Total {$custTotalVisit}× visit pada toko ini ({$custTotalSelesai} selesai) • Klik untuk filter toko ini di tab ini";
           ?>
 
-          <div class="keg-row" style="--row-accent:<?php echo $rowAccent; ?>" data-customer="<?php echo strtolower(htmlspecialchars($row['nama_customer'] ?? '')); ?>" data-date="<?php echo date('Y-m-d', strtotime($row['jadwal'])); ?>">
+          <div class="keg-row" style="--row-accent:<?php echo $rowAccent; ?>" data-customer="<?php echo strtolower(htmlspecialchars($row['nama_customer'] ?? '')); ?>" data-date="<?php echo date('Y-m-d', strtotime($row['jadwal'])); ?>" data-visit-count="<?php echo $custTotalVisit; ?>">
             
             <!-- 1. Jadwal -->
             <div class="keg-cell">
@@ -572,10 +693,14 @@ if (empty($salesNames)) {
             <!-- 2. Customer -->
             <div class="keg-cell">
               <span class="cell-label d-md-none">Customer</span>
-              <div class="customer-name">
+              <div class="customer-name d-flex align-items-center flex-wrap gap-1">
                 <a href="customer-detail.php?id_cust=<?php echo $row['customer_id']; ?>" class="cust-link">
                   <?php echo htmlspecialchars($row['nama_customer'] ?? '-'); ?>
                 </a>
+                <button type="button" class="keg-visit-count-pill <?php echo $visitPillCls; ?>" title="<?php echo htmlspecialchars($visitPillTitle); ?>" onclick="filterByCustomerInTab('<?php echo $k; ?>', <?php echo htmlspecialchars(json_encode($row['nama_customer'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>)">
+                  <i class="fa-solid <?php echo ($custTotalVisit >= 2) ? 'fa-repeat' : 'fa-location-dot'; ?>" style="font-size: 9.5px;"></i>
+                  <?php echo $custTotalVisit; ?>× Visit
+                </button>
               </div>
               <?php if ($telp): ?>
               <a href="https://api.whatsapp.com/send?phone=<?php echo $telp;?>" target="_blank" class="wa-badge-pill">
@@ -1215,6 +1340,22 @@ if (empty($salesNames)) {
 .customer-name { font-size: 14px; font-weight: 800; color: #0f172a; line-height: 1.3; }
 .cust-link { color: #0f172a; text-decoration: none; transition: color 0.15s; }
 .cust-link:hover { color: #2563eb; text-decoration: underline; }
+.keg-visit-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  line-height: 1.3;
+}
+.keg-visit-count-pill:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12); }
+.keg-visit-1     { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+.keg-visit-2     { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+.keg-visit-3plus { background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe; }
 
 .wa-badge-pill {
   font-size: 11.5px;
@@ -1412,6 +1553,37 @@ if (empty($salesNames)) {
   align-items: center;
   min-width: 160px;
   max-width: 200px;
+}
+.inline-visit-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 168px;
+  max-width: 210px;
+}
+.inline-visit-select {
+  width: 100%;
+  padding: 8px 30px 8px 36px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1e293b;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='%23475569'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 11px;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: inherit;
+}
+.inline-visit-select:focus {
+  border-color: #7e22ce;
+  box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.12);
 }
 .inline-search-icon, .inline-date-icon {
   position: absolute;
@@ -1901,13 +2073,36 @@ function executeReschedule() {
   });
 }
 
-// Inline Filter Logic
+// Inline Filter Logic (Customer + Tanggal + Jumlah Visit per Toko)
+function matchesKegVisitFreq(count, rule) {
+  if (!rule) return true;
+  if (rule === '1') return count === 1;
+  if (rule === '2') return count === 2;
+  if (rule === '3') return count === 3;
+  if (rule === '2plus') return count >= 2;
+  if (rule === '3plus') return count >= 3;
+  if (rule === '5plus') return count >= 5;
+  return true;
+}
+
+function filterByCustomerInTab(tabKey, custName) {
+  const pane = document.getElementById('pane-' + tabKey);
+  if (!pane) return;
+  const nameInput = pane.querySelector('.inline-search-input[data-tab="' + tabKey + '"]');
+  if (nameInput) {
+    nameInput.value = custName || '';
+    applyInlineFilters(tabKey);
+    nameInput.focus();
+  }
+}
+
 function applyInlineFilters(tabKey) {
   const pane = document.getElementById('pane-' + tabKey);
   if (!pane) return;
 
   const nameInput = pane.querySelector('.inline-search-input[data-tab="' + tabKey + '"]');
   const dateInput = pane.querySelector('.inline-date-input[data-tab="' + tabKey + '"]');
+  const visitSelect = pane.querySelector('.inline-visit-select[data-tab="' + tabKey + '"]');
   const countEl = pane.querySelector('[data-tab-count="' + tabKey + '"]');
   const nameClear = pane.querySelector('.inline-search-clear[data-clear="name"][data-tab="' + tabKey + '"]');
   const dateClear = pane.querySelector('.inline-search-clear[data-clear="date"][data-tab="' + tabKey + '"]');
@@ -1915,23 +2110,26 @@ function applyInlineFilters(tabKey) {
 
   const query = (nameInput ? nameInput.value.toLowerCase().trim() : '');
   const dateVal = (dateInput ? dateInput.value : '');
+  const visitRule = (visitSelect ? visitSelect.value : '');
 
   // Show/hide clear buttons
   if (nameClear) nameClear.style.display = query.length > 0 ? 'flex' : 'none';
   if (dateClear) dateClear.style.display = dateVal.length > 0 ? 'flex' : 'none';
 
-  const hasFilter = query.length > 0 || dateVal.length > 0;
+  const hasFilter = query.length > 0 || dateVal.length > 0 || visitRule.length > 0;
   let matched = 0;
   let total = rows.length;
 
   rows.forEach(row => {
     const name = row.dataset.customer || '';
     const rowDate = row.dataset.date || '';
+    const visitCount = parseInt(row.dataset.visitCount || '1', 10);
 
     const nameMatch = (query === '' || name.includes(query));
     const dateMatch = (dateVal === '' || rowDate === dateVal);
+    const visitMatch = matchesKegVisitFreq(visitCount, visitRule);
 
-    if (nameMatch && dateMatch) {
+    if (nameMatch && dateMatch && visitMatch) {
       row.classList.remove('filtered-hidden');
       if (hasFilter) {
         row.classList.add('filtered-highlight');

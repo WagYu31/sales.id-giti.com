@@ -4,18 +4,23 @@
  */
 
 // Filter variables
-$filterSearch  = isset($_GET['q']) ? trim($_GET['q']) : (isset($_GET['search']) ? trim($_GET['search']) : '');
-$filterSales   = isset($_GET['id_sales']) ? intval($_GET['id_sales']) : 0;
-$filterBulan   = isset($_GET['bulan']) ? trim($_GET['bulan']) : date("Y-m");
-$filterTanggal = isset($_GET['tanggal']) ? trim($_GET['tanggal']) : '';
-$filterStatus  = isset($_GET['status']) ? trim(strtolower($_GET['status'])) : '';
+$filterSearch    = isset($_GET['q']) ? trim($_GET['q']) : (isset($_GET['search']) ? trim($_GET['search']) : '');
+$filterSales     = isset($_GET['id_sales']) ? intval($_GET['id_sales']) : 0;
+$filterBulan     = isset($_GET['bulan']) ? trim($_GET['bulan']) : date("Y-m");
+$filterTanggal   = isset($_GET['tanggal']) ? trim($_GET['tanggal']) : '';
+$filterStatus    = isset($_GET['status']) ? trim(strtolower($_GET['status'])) : '';
+$filterVisitFreq = isset($_GET['visit_freq']) ? trim(strtolower($_GET['visit_freq'])) : '';
+$filterCustomer  = isset($_GET['id_customer']) ? intval($_GET['id_customer']) : 0;
 
 if (!empty($filterTanggal)) {
     $current_date = $filterTanggal;
     $dateLabel = date('d F Y', strtotime($filterTanggal));
-} else {
+} elseif (!empty($filterBulan)) {
     $current_date = $filterBulan . '-01';
     $dateLabel = date('F Y', strtotime($filterBulan . '-01'));
+} else {
+    $current_date = date('Y-m-d');
+    $dateLabel = 'Semua Periode';
 }
 
 // Fetch sales list for dropdown
@@ -50,10 +55,58 @@ if ($filterSearch !== '') {
     }
 }
 
+// Subquery agregasi jumlah visit per 1 toko (total keseluruhan & yang selesai)
+$custVisitAggJoin = "LEFT JOIN (
+    SELECT ks_v.id_customer,
+           COUNT(DISTINCT ks_v.id) AS total_visit_all,
+           COUNT(DISTINCT CASE WHEN ps_v.status = 'selesai' OR ks_v.status = 'selesai' THEN ks_v.id END) AS total_visit_selesai
+    FROM kegiatan_sales ks_v
+    LEFT JOIN pelaksanaan_sales ps_v ON ps_v.kegiatan_id = ks_v.id
+    WHERE ks_v.deleted_at IS NULL
+      AND (ks_v.status IS NULL OR ks_v.status NOT IN ('dibatalkan', 'cancelled'))
+    GROUP BY ks_v.id_customer
+) cva ON cva.id_customer = ks.id_customer";
+
+// Klausa filter frekuensi jumlah visit per 1 toko
+$visitFreqClause = '';
+$visitFreqLabel  = '';
+if ($filterVisitFreq === '1') {
+    $visitFreqClause = "COALESCE(cva.total_visit_all, 0) = 1";
+    $visitFreqLabel  = "1× Visit (Baru)";
+} elseif ($filterVisitFreq === '2') {
+    $visitFreqClause = "COALESCE(cva.total_visit_all, 0) = 2";
+    $visitFreqLabel  = "2× Visit";
+} elseif ($filterVisitFreq === '3') {
+    $visitFreqClause = "COALESCE(cva.total_visit_all, 0) = 3";
+    $visitFreqLabel  = "3× Visit";
+} elseif ($filterVisitFreq === '2plus') {
+    $visitFreqClause = "COALESCE(cva.total_visit_all, 0) >= 2";
+    $visitFreqLabel  = "≥ 2× Visit (Repeat)";
+} elseif ($filterVisitFreq === '3plus') {
+    $visitFreqClause = "COALESCE(cva.total_visit_all, 0) >= 3";
+    $visitFreqLabel  = "≥ 3× Visit (Sering)";
+} elseif ($filterVisitFreq === '5plus') {
+    $visitFreqClause = "COALESCE(cva.total_visit_all, 0) >= 5";
+    $visitFreqLabel  = "≥ 5× Visit (Prioritas)";
+}
+
+$selectedCustomerName = '';
+if ($filterCustomer > 0) {
+    $qCustName = $hasSalesCustomer
+        ? mysqli_query($conn, "SELECT nama AS cname FROM sales_customer WHERE id = $filterCustomer LIMIT 1")
+        : mysqli_query($conn, "SELECT name AS cname FROM customers WHERE id = $filterCustomer LIMIT 1");
+    if ($qCustName && $rCN = mysqli_fetch_assoc($qCustName)) {
+        $selectedCustomerName = $rCN['cname'];
+    }
+}
+
 // ── 1. Hitung Statistik KPI untuk Periode & Pencarian Terpilih ─────────────
 $statsWhere = ["ks.deleted_at IS NULL"];
 if ($filterSales > 0) {
     $statsWhere[] = "ks.id IN (SELECT id_kegiatan_sales FROM team_kegiatan_sales WHERE id_sales = $filterSales AND deleted_at IS NULL)";
+}
+if ($filterCustomer > 0) {
+    $statsWhere[] = "ks.id_customer = $filterCustomer";
 }
 if (!empty($filterTanggal)) {
     $statsWhere[] = "DATE(ks.jadwal) = '" . mysqli_real_escape_string($conn, $filterTanggal) . "'";
@@ -63,10 +116,14 @@ if (!empty($filterTanggal)) {
 if ($searchClause !== '') {
     $statsWhere[] = $searchClause;
 }
+if ($visitFreqClause !== '') {
+    $statsWhere[] = $visitFreqClause;
+}
 $statsWhereSql = implode(" AND ", $statsWhere);
+$statsAggJoin  = ($visitFreqClause !== '') ? $custVisitAggJoin : '';
 
 // Total
-$qTotal = mysqli_query($conn, "SELECT COUNT(DISTINCT ks.id) as total FROM kegiatan_sales ks $custJoin WHERE $statsWhereSql");
+$qTotal = mysqli_query($conn, "SELECT COUNT(DISTINCT ks.id) as total FROM kegiatan_sales ks $custJoin $statsAggJoin WHERE $statsWhereSql");
 $kpiTotal = ($qTotal && $rT = mysqli_fetch_assoc($qTotal)) ? (int)$rT['total'] : 0;
 
 // Selesai
@@ -74,6 +131,7 @@ $qSelesai = mysqli_query($conn, "
     SELECT COUNT(DISTINCT ks.id) as total 
     FROM kegiatan_sales ks 
     $custJoin
+    $statsAggJoin
     LEFT JOIN pelaksanaan_sales ps ON ps.kegiatan_id = ks.id 
     WHERE $statsWhereSql AND (ps.status = 'selesai' OR ks.status = 'selesai')
 ");
@@ -84,6 +142,7 @@ $qBerjalan = mysqli_query($conn, "
     SELECT COUNT(DISTINCT ks.id) as total 
     FROM kegiatan_sales ks 
     $custJoin
+    $statsAggJoin
     LEFT JOIN pelaksanaan_sales ps ON ps.kegiatan_id = ks.id 
     WHERE $statsWhereSql AND (ps.status IN ('berjalan', 'proses') OR ks.status = 'berjalan')
 ");
@@ -97,6 +156,9 @@ $whereClauses = ["ks.deleted_at IS NULL"];
 if ($filterSales > 0) {
     $whereClauses[] = "ks.id IN (SELECT id_kegiatan_sales FROM team_kegiatan_sales WHERE id_sales = $filterSales AND deleted_at IS NULL)";
 }
+if ($filterCustomer > 0) {
+    $whereClauses[] = "ks.id_customer = $filterCustomer";
+}
 if (!empty($filterTanggal)) {
     $whereClauses[] = "DATE(ks.jadwal) = '" . mysqli_real_escape_string($conn, $filterTanggal) . "'";
 } else if (!empty($filterBulan)) {
@@ -104,6 +166,9 @@ if (!empty($filterTanggal)) {
 }
 if ($searchClause !== '') {
     $whereClauses[] = $searchClause;
+}
+if ($visitFreqClause !== '') {
+    $whereClauses[] = $visitFreqClause;
 }
 if (!empty($filterStatus)) {
     if ($filterStatus === 'dijadwalkan') {
@@ -117,15 +182,37 @@ if (!empty($filterStatus)) {
 
 $whereSql = implode(" AND ", $whereClauses);
 
+// Urutan terbaru → terlama (khusus Selesai prioritaskan waktu selesai / clock-out terbaru)
+if ($filterStatus === 'selesai') {
+    $orderClause = "COALESCE(ps_ord.latest_co_at, ps_ord.latest_ci_at, ks.jadwal) DESC, ks.jadwal DESC, ks.id DESC";
+} elseif ($filterStatus === 'berjalan') {
+    $orderClause = "COALESCE(ps_ord.latest_ci_at, ks.jadwal) DESC, ks.id DESC";
+} else {
+    $orderClause = "ks.jadwal DESC, COALESCE(ps_ord.latest_co_at, ps_ord.latest_ci_at, ks.jadwal) DESC, ks.id DESC";
+}
+
 $sql = "SELECT ks.id, ks.id AS kode_transaksi, ks.jadwal AS tgl_visits, ks.status AS status_kegiatan,
+               COALESCE(cva.total_visit_all, 1) AS total_visit_toko,
+               COALESCE(cva.total_visit_selesai, 0) AS total_selesai_toko,
                $custFields
         FROM kegiatan_sales ks
         $custJoin
+        $custVisitAggJoin
+        LEFT JOIN (
+            SELECT kegiatan_id,
+                   MAX(CASE WHEN co_at IS NOT NULL AND YEAR(co_at) > 2000 THEN co_at ELSE NULL END) AS latest_co_at,
+                   MAX(CASE WHEN ci_at IS NOT NULL AND YEAR(ci_at) > 2000 THEN ci_at ELSE NULL END) AS latest_ci_at
+            FROM pelaksanaan_sales
+            GROUP BY kegiatan_id
+        ) ps_ord ON ps_ord.kegiatan_id = ks.id
         WHERE $whereSql
-        ORDER BY ks.jadwal DESC";
+        ORDER BY $orderClause";
 
 $result = mysqli_query($conn, $sql);
-$qsSearchParam = $filterSearch !== '' ? '&q=' . urlencode($filterSearch) : '';
+$qsExtraParams = '';
+if ($filterSearch !== '') $qsExtraParams .= '&q=' . urlencode($filterSearch);
+if ($filterVisitFreq !== '') $qsExtraParams .= '&visit_freq=' . urlencode($filterVisitFreq);
+if ($filterCustomer > 0) $qsExtraParams .= '&id_customer=' . $filterCustomer;
 ?>
 
 <style>
@@ -301,6 +388,10 @@ $qsSearchParam = $filterSearch !== '' ? '&q=' . urlencode($filterSearch) : '';
 .lp-filter-status {
   flex: 0.85 1 132px;
   min-width: 128px;
+}
+.lp-filter-freq {
+  flex: 0.95 1 148px;
+  min-width: 142px;
 }
 .lp-filter-month {
   flex: 0 1 158px;
@@ -538,6 +629,43 @@ select.lp-input {
   white-space: nowrap;
   max-width: 720px;
 }
+.lp-header-badges {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.lp-visit-freq-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.lp-visit-freq-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.14);
+}
+.lp-freq-1 {
+  background: #F1F5F9;
+  color: #334155;
+  border: 1px solid #CBD5E1;
+}
+.lp-freq-2 {
+  background: #EEF2FF;
+  color: #4338CA;
+  border: 1px solid #C7D2FE;
+}
+.lp-freq-3plus {
+  background: linear-gradient(135deg, #F3E8FF 0%, #EDE9FE 100%);
+  color: #7E22CE;
+  border: 1px solid #D8B4FE;
+}
 .lp-assign-chip {
   display: inline-flex;
   align-items: center;
@@ -550,6 +678,35 @@ select.lp-input {
   padding: 4px 11px;
   border-radius: 999px;
   white-space: nowrap;
+}
+.lp-active-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border: 1px solid #BFDBFE;
+  text-decoration: none;
+}
+.lp-active-filter-chip:hover {
+  background: #DBEAFE;
+  color: #1E3A8A;
+}
+.lp-sort-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #ECFDF5;
+  color: #047857;
+  border: 1px solid #A7F3D0;
 }
 
 /* ── Clean 5-Column Visit Row (No Repeating Headers!) ── */
@@ -786,7 +943,7 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
     <!-- ═══════════════════════════════════════════════════════════════════════ -->
     <div class="lp-kpi-grid">
         <!-- Total Visit -->
-        <div class="lp-kpi-card lp-kpi-total <?= (empty($filterStatus)) ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode($filterBulan); ?>&tanggal=<?= urlencode($filterTanggal); ?><?= $qsSearchParam; ?>'" title="Tampilkan semua visit">
+        <div class="lp-kpi-card lp-kpi-total <?= (empty($filterStatus)) ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode($filterBulan); ?>&tanggal=<?= urlencode($filterTanggal); ?><?= $qsExtraParams; ?>'" title="Tampilkan semua visit">
             <div class="lp-kpi-top">
                 <div>
                     <div class="lp-kpi-label">Total Visit</div>
@@ -803,7 +960,7 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
         </div>
 
         <!-- Dijadwalkan -->
-        <div class="lp-kpi-card lp-kpi-dijadwalkan <?= ($filterStatus === 'dijadwalkan') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=dijadwalkan&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode($filterBulan); ?>&tanggal=<?= urlencode($filterTanggal); ?><?= $qsSearchParam; ?>'" title="Filter jadwal mendatang">
+        <div class="lp-kpi-card lp-kpi-dijadwalkan <?= ($filterStatus === 'dijadwalkan') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=dijadwalkan&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode($filterBulan); ?>&tanggal=<?= urlencode($filterTanggal); ?><?= $qsExtraParams; ?>'" title="Filter jadwal mendatang">
             <div class="lp-kpi-top">
                 <div>
                     <div class="lp-kpi-label">Dijadwalkan</div>
@@ -820,7 +977,7 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
         </div>
 
         <!-- Diproses (GPS) -->
-        <div class="lp-kpi-card lp-kpi-diproses <?= ($filterStatus === 'berjalan') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=berjalan&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode($filterBulan); ?>&tanggal=<?= urlencode($filterTanggal); ?><?= $qsSearchParam; ?>'" title="Filter sales sedang di lokasi">
+        <div class="lp-kpi-card lp-kpi-diproses <?= ($filterStatus === 'berjalan') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=berjalan&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode($filterBulan); ?>&tanggal=<?= urlencode($filterTanggal); ?><?= $qsExtraParams; ?>'" title="Filter sales sedang di lokasi">
             <div class="lp-kpi-top">
                 <div>
                     <div class="lp-kpi-label">Diproses (GPS)</div>
@@ -837,7 +994,7 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
         </div>
 
         <!-- Selesai -->
-        <div class="lp-kpi-card lp-kpi-selesai <?= ($filterStatus === 'selesai') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=selesai&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode($filterBulan); ?>&tanggal=<?= urlencode($filterTanggal); ?><?= $qsSearchParam; ?>'" title="Filter kunjungan selesai">
+        <div class="lp-kpi-card lp-kpi-selesai <?= ($filterStatus === 'selesai') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=selesai&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode($filterBulan); ?>&tanggal=<?= urlencode($filterTanggal); ?><?= $qsExtraParams; ?>'" title="Filter kunjungan selesai (Terbaru ke Terlama)">
             <div class="lp-kpi-top">
                 <div>
                     <div class="lp-kpi-label">Selesai</div>
@@ -891,6 +1048,19 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
                     </select>
                 </div>
 
+                <!-- Jumlah Visit per 1 Toko -->
+                <div class="lp-filter-freq">
+                    <select name="visit_freq" id="liveVisitFreqSelect" class="lp-input" title="Filter berdasarkan berapa kali jumlah visit pada 1 toko">
+                        <option value="">Semua Jml Visit</option>
+                        <option value="1" <?= ($filterVisitFreq === '1') ? 'selected' : ''; ?>>1× Visit (Baru)</option>
+                        <option value="2" <?= ($filterVisitFreq === '2') ? 'selected' : ''; ?>>2× Visit / Toko</option>
+                        <option value="3" <?= ($filterVisitFreq === '3') ? 'selected' : ''; ?>>3× Visit / Toko</option>
+                        <option value="2plus" <?= ($filterVisitFreq === '2plus') ? 'selected' : ''; ?>>≥ 2× Visit (Repeat)</option>
+                        <option value="3plus" <?= ($filterVisitFreq === '3plus') ? 'selected' : ''; ?>>≥ 3× Visit (Sering)</option>
+                        <option value="5plus" <?= ($filterVisitFreq === '5plus') ? 'selected' : ''; ?>>≥ 5× Visit (Prioritas)</option>
+                    </select>
+                </div>
+
                 <!-- Bulan -->
                 <div class="lp-filter-month">
                     <input type="month" name="bulan" value="<?= htmlspecialchars($filterBulan); ?>" class="lp-input" title="Pilih Bulan">
@@ -921,10 +1091,23 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
 
     <!-- Feed Summary & Color Legend -->
     <div class="lp-feed-meta">
-        <div class="lp-feed-count">
-            Menampilkan <strong id="liveVisibleCount"><?= number_format($totalMatchedRows); ?></strong> jadwal kunjungan
+        <div class="lp-feed-count d-flex flex-wrap align-items-center gap-2">
+            <span>Menampilkan <strong id="liveVisibleCount"><?= number_format($totalMatchedRows); ?></strong> jadwal kunjungan</span>
+            <span class="lp-sort-pill" title="Diurutkan dari waktu kunjungan terbaru hingga terlama">
+                <i class="bi bi-sort-down"></i> Terbaru → Terlama
+            </span>
             <?php if ($filterSearch !== ''): ?>
-                untuk <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1 ms-1">"<?= htmlspecialchars($filterSearch); ?>"</span>
+                <span class="lp-active-filter-chip">"<?= htmlspecialchars($filterSearch); ?>"</span>
+            <?php endif; ?>
+            <?php if ($visitFreqLabel !== ''): ?>
+                <span class="lp-active-filter-chip" style="background:#F3E8FF;color:#7E22CE;border-color:#D8B4FE;">
+                    <i class="bi bi-arrow-repeat"></i> <?= htmlspecialchars($visitFreqLabel); ?>
+                </span>
+            <?php endif; ?>
+            <?php if ($filterCustomer > 0 && $selectedCustomerName !== ''): ?>
+                <a href="laporan-kegiatan.php?status=<?= urlencode($filterStatus); ?>&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode(date('Y-m')); ?>" class="lp-active-filter-chip" title="Klik untuk kembali menampilkan semua toko">
+                    <i class="bi bi-shop"></i> Riwayat: <?= htmlspecialchars($selectedCustomerName); ?> <i class="bi bi-x-circle-fill"></i>
+                </a>
             <?php endif; ?>
         </div>
         <div class="lp-legend-pills d-none d-md-inline-flex">
@@ -952,11 +1135,16 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
 
         if ($result && mysqli_num_rows($result) > 0) {
             while ($row = mysqli_fetch_assoc($result)) {
-                $kegiatanId = $row['id'];
-                $namaC      = $row['nama_cust'];
-                $kodeC      = $row['kode_customer'] ?? 'CUST';
-                $alamatC    = $row['alamat_cust'] ?? '';
-                $kotaC      = $row['kota_cust'] ?? '';
+                $kegiatanId       = $row['id'];
+                $idCust           = intval($row['id_cust'] ?? 0);
+                $namaC            = $row['nama_cust'];
+                $kodeC            = $row['kode_customer'] ?? 'CUST';
+                $alamatC          = $row['alamat_cust'] ?? '';
+                $kotaC            = $row['kota_cust'] ?? '';
+                $totalVisitToko   = max(1, intval($row['total_visit_toko'] ?? 1));
+                $totalSelesaiToko = intval($row['total_selesai_toko'] ?? 0);
+                $freqChipClass    = ($totalVisitToko >= 3) ? 'lp-freq-3plus' : (($totalVisitToko === 2) ? 'lp-freq-2' : 'lp-freq-1');
+                $freqTooltip      = "Total {$totalVisitToko}× visit pada toko ini ({$totalSelesaiToko} selesai) • Klik untuk lihat semua riwayat toko ini";
 
                 // Ambil tim & pelaksanaan kegiatan ini
                 $sqlLapTek = "SELECT tks.*, 
@@ -1044,7 +1232,7 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
                 $activityCount = count($visitItems);
         ?>
             <!-- Customer Visit Card -->
-            <div class="lp-cust-card <?= $cardStatusClass; ?>" data-customer-name="<?= strtolower(htmlspecialchars($namaC . ' ' . $kodeC)); ?>" data-customer-address="<?= strtolower(htmlspecialchars($alamatC . ' ' . $kotaC)); ?>">
+            <div class="lp-cust-card <?= $cardStatusClass; ?>" data-customer-name="<?= strtolower(htmlspecialchars($namaC . ' ' . $kodeC)); ?>" data-customer-address="<?= strtolower(htmlspecialchars($alamatC . ' ' . $kotaC)); ?>" data-visit-count="<?= $totalVisitToko; ?>">
                 <!-- Card Header -->
                 <div class="lp-cust-header">
                     <div class="lp-cust-info">
@@ -1068,9 +1256,15 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
                         </div>
                     </div>
 
-                    <span class="lp-assign-chip">
-                        <i class="bi bi-people-fill"></i> <?= $activityCount; ?> Penugasan
-                    </span>
+                    <div class="lp-header-badges">
+                        <a href="laporan-kegiatan.php?id_customer=<?= $idCust; ?>&bulan=&tanggal=" class="lp-visit-freq-chip <?= $freqChipClass; ?>" title="<?= htmlspecialchars($freqTooltip); ?>">
+                            <i class="bi <?= ($totalVisitToko >= 2) ? 'bi-arrow-repeat' : 'bi-pin-angle-fill'; ?>"></i>
+                            <span><?= $totalVisitToko; ?>× Visit</span>
+                        </a>
+                        <span class="lp-assign-chip">
+                            <i class="bi bi-people-fill"></i> <?= $activityCount; ?> Penugasan
+                        </span>
+                    </div>
                 </div>
 
                 <!-- Clean Visit Rows -->
@@ -1286,7 +1480,7 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
                     <div class="row g-2">
                         <div class="col-6">
                             <label class="form-label text-xs font-weight-bold text-secondary text-uppercase mb-1">Bulan</label>
-                            <input type="text" id="displayBulanInput" class="form-control border p-2 text-xs bg-light" value="<?= date('F Y', strtotime($filterBulan . '-01')); ?>" style="border-radius: 8px;" readonly disabled>
+                            <input type="text" id="displayBulanInput" class="form-control border p-2 text-xs bg-light" value="<?= !empty($filterBulan) ? date('F Y', strtotime($filterBulan . '-01')) : 'Semua Bulan'; ?>" style="border-radius: 8px;" readonly disabled>
                             <input type="hidden" id="hiddenBulanInput" name="bulan" value="<?= $filterBulan; ?>">
                         </div>
                         <div class="col-6">
@@ -1431,8 +1625,9 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // ── Live Instant Search Customer (Pure Vanilla JS — bekerja instan tanpa tunggu jQuery) ──
+    // ── Live Instant Search Customer + Jumlah Visit Filter (Pure Vanilla JS) ──
     const searchInput = document.getElementById('liveSearchCustomerInput');
+    const visitFreqSelect = document.getElementById('liveVisitFreqSelect');
     const clearBtn = document.getElementById('clearLiveSearch');
     const cards = document.querySelectorAll('.lp-cust-card');
     const listContainer = document.getElementById('customerListContainer');
@@ -1445,13 +1640,24 @@ document.addEventListener('DOMContentLoaded', function() {
         liveEmptyEl.id = 'liveSearchEmptyState';
         liveEmptyEl.className = 'card border-0 shadow-sm rounded-4 text-center py-4 d-none';
         liveEmptyEl.style.cssText = 'background:#ffffff; border:2px dashed #cbd5e1 !important;';
-        liveEmptyEl.innerHTML = '<div class="card-body"><i class="bi bi-search text-primary fs-2 d-block mb-2"></i><h6 class="fw-bold text-dark mb-1">Toko Tidak Ditemukan di Periode Ini</h6><p class="text-muted small mb-0">Coba kata kunci lain atau ubah filter bulan/tanggal di atas.</p></div>';
+        liveEmptyEl.innerHTML = '<div class="card-body"><i class="bi bi-search text-primary fs-2 d-block mb-2"></i><h6 class="fw-bold text-dark mb-1">Toko Tidak Ditemukan di Periode Ini</h6><p class="text-muted small mb-0">Coba kata kunci atau jumlah visit lain, atau ubah filter bulan/tanggal di atas.</p></div>';
         listContainer.appendChild(liveEmptyEl);
     }
 
+    function matchesVisitFreq(count, rule) {
+        if (!rule) return true;
+        if (rule === '1') return count === 1;
+        if (rule === '2') return count === 2;
+        if (rule === '3') return count === 3;
+        if (rule === '2plus') return count >= 2;
+        if (rule === '3plus') return count >= 3;
+        if (rule === '5plus') return count >= 5;
+        return true;
+    }
+
     function applyLiveFilter() {
-        if (!searchInput) return;
-        const query = searchInput.value.toLowerCase().trim();
+        const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        const freqRule = visitFreqSelect ? visitFreqSelect.value : '';
         if (clearBtn) {
             clearBtn.classList.toggle('d-none', query.length === 0);
         }
@@ -1459,8 +1665,11 @@ document.addEventListener('DOMContentLoaded', function() {
         cards.forEach(card => {
             const name = card.getAttribute('data-customer-name') || '';
             const addr = card.getAttribute('data-customer-address') || '';
+            const visitCount = parseInt(card.getAttribute('data-visit-count') || '1', 10);
             const fullText = (card.textContent || '').toLowerCase();
-            if (query === '' || name.includes(query) || addr.includes(query) || fullText.includes(query)) {
+            const textMatch = (query === '' || name.includes(query) || addr.includes(query) || fullText.includes(query));
+            const freqMatch = matchesVisitFreq(visitCount, freqRule);
+            if (textMatch && freqMatch) {
                 card.style.display = '';
                 visibleCount++;
             } else {
@@ -1493,6 +1702,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 searchInput.focus();
             });
         }
+    }
+    if (visitFreqSelect) {
+        visitFreqSelect.addEventListener('change', applyLiveFilter);
     }
 
     // Inisialisasi fitur berbasis jQuery setelah seluruh script (termasuk js-include.php) selesai dimuat
