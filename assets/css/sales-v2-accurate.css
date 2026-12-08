@@ -957,3 +957,598 @@ html[data-sales-version="v2"] .modal-content {
 html[data-sales-version="v2"] .modal-header {
     border-bottom: 2px solid #C62828 !important;
 }
+
+/* ── 7. DASHBOARD UTAMA — ACCURATE ONLINE ERP V2 (CLEAN WHITE & DIAGRAM PENTING SAJA) ── */
+/* 7A. Executive Command Bar → Header Putih Bersih Accurate (Bukan Hitam) */
+html[data-sales-version="v2"] .exec-command-bar {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #0F172A !important;
+    border: 1px solid #CBD5E1 !important;
+    border-left: 4px solid #C62828 !important;
+    border-radius: 5px !important;
+    padding: 13px 18px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+}
+html[data-sales-version="v2"] .exec-command-bar::before {
+    display: none !important;
+}
+html[data-sales-version="v2"] .exec-bar-meta {
+    margin-bottom: 6px !important;
+}
+html[data-sales-version="v2"] .exec-status-pill {
+    background: #F1F5F9 !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 3px !important;
+    padding: 2px 8px !important;
+    font-size: 10.5px !important;
+    color: #475569 !important;
+}
+html[data-sales-version="v2"] .exec-command-bar .text-white {
+    color: #0F172A !important;
+    font-weight: 700 !important;
+}
+html[data-sales-version="v2"] .exec-pulse-dot {
+    box-shadow: none !important;
+    animation: none !important;
+}
+html[data-sales-version="v2"] .exec-title {
+    color: #0F172A !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    margin-bottom: 2px !important;
+    letter-spacing: -0.015em !important;
+}
+html[data-sales-version="v2"] .exec-subtitle {
+    color: #475569 !important;
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+}
+html[data-sales-version="v2"] .exec-search-input {
+    background: #F8FAFC !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 4px !important;
+    color: #0F172A !important;
+    padding: 6px 40px 6px 32px !important;
+    font-size: 12px !important;
+    width: 245px !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+html[data-sales-version="v2"] .exec-search-input:focus {
+    background: #FFFFFF !important;
+    border-color: #2563EB !important;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14) !important;
+    width: 265px !important;
+}
+@media (max-width: 640px) {
+    html[data-sales-version="v2"] .exec-search-form,
+    html[data-sales-version="v2"] .exec-search-input,
+    html[data-sales-version="v2"] .exec-search-input:focus {
+        width: 100% !important;
+    }
+}
+html[data-sales-version="v2"] .exec-search-input::placeholder {
+    color: #64748B !important;
+}
+html[data-sales-version="v2"] .exec-search-kbd {
+    background: #E2E8F0 !important;
+    border-color: #CBD5E1 !important;
+    color: #475569 !important;
+    border-radius: 3px !important;
+}
+html[data-sales-version="v2"] .exec-btn {
+    border-radius: 4px !important;
+    padding: 6px 13px !important;
+    font-size: 12px !important;
+    box-shadow: none !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+html[data-sales-version="v2"] .exec-btn-primary {
+    background: #2563EB !important;
+    border-color: #1D4ED8 !important;
+    color: #FFFFFF !important;
+}
+html[data-sales-version="v2"] .exec-btn-primary:hover {
+    background: #1D4ED8 !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .exec-btn-secondary {
+    background: #F8FAFC !important;
+    border: 1px solid #CBD5E1 !important;
+    color: #1E293B !important;
+}
+html[data-sales-version="v2"] .exec-btn-secondary:hover {
+    background: #E9EFF5 !important;
+    border-color: #94A3B8 !important;
+    color: #0F172A !important;
+    transform: none !important;
+}
+
+/* 7B. Announcement Ticker Bar → Accurate Sharp Strip */
+html[data-sales-version="v2"] .top-announcement-ticker-bar {
+    border-radius: 5px !important;
+    height: 42px !important;
+    border: 1px solid #CBD5E1 !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    margin-bottom: 12px !important;
+}
+html[data-sales-version="v2"] .top-announcement-ticker-bar::before {
+    height: 2.5px !important;
+    background: #C62828 !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .ticker-badge-right,
+html[data-sales-version="v2"] .btn-ticker-view,
+html[data-sales-version="v2"] .btn-ticker-manage,
+html[data-sales-version="v2"] .ticker-item-tag {
+    border-radius: 4px !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .ticker-badge-right {
+    background: #C62828 !important;
+    border-color: #B71C1C !important;
+    padding: 4px 10px !important;
+}
+
+/* 7C. Bento Analytics Grid → Accurate ERP Layout (Hanya Grafik Penting + Tabel Padat) */
+html[data-sales-version="v2"] .bento-root {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif !important;
+    margin-bottom: 18px !important;
+}
+html[data-sales-version="v2"] .choreo-bento-header,
+html[data-sales-version="v2"] .choreo-card-1,
+html[data-sales-version="v2"] .choreo-card-2,
+html[data-sales-version="v2"] .choreo-card-3,
+html[data-sales-version="v2"] .choreo-card-4,
+html[data-sales-version="v2"] .bento-pen-fill,
+html[data-sales-version="v2"] .bento-prod-fill,
+html[data-sales-version="v2"] .bento-prod-item,
+html[data-sales-version="v2"] .bento-aov-pill,
+html[data-sales-version="v2"] .exec-cluster-wrap,
+html[data-sales-version="v2"] .exec-card {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto !important;
+}
+html[data-sales-version="v2"] .bento-header-bar {
+    margin-bottom: 10px !important;
+    padding: 0 2px !important;
+}
+html[data-sales-version="v2"] .bento-header-title {
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.03em !important;
+    color: #1E293B !important;
+}
+html[data-sales-version="v2"] .bento-header-title > span:first-child {
+    display: none !important;
+}
+html[data-sales-version="v2"] .bento-header-badge {
+    background: #ECFDF5 !important;
+    color: #047857 !important;
+    border: 1px solid #A7F3D0 !important;
+    border-radius: 3px !important;
+    padding: 2px 7px !important;
+    font-size: 10.5px !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .bento-grid {
+    gap: 12px !important;
+}
+@media (min-width: 992px) {
+    html[data-sales-version="v2"] .col-span-top-left {
+        grid-column: span 8 !important;
+    }
+    html[data-sales-version="v2"] .col-span-top-right {
+        grid-column: span 4 !important;
+    }
+}
+@media (min-width: 1200px) {
+    html[data-sales-version="v2"] .bento-card-bottom.col-span-bottom-left {
+        grid-column: span 6 !important;
+    }
+    html[data-sales-version="v2"] .bento-card-bottom.col-span-bottom-right {
+        grid-column: span 6 !important;
+    }
+}
+html[data-sales-version="v2"] .bento-card {
+    background: #FFFFFF !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 5px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+}
+html[data-sales-version="v2"] .bento-card:hover {
+    transform: none !important;
+    border-color: #94A3B8 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Sembunyikan diagram dekoratif/tidak penting pada mode Accurate V2 */
+html[data-sales-version="v2"] #boxSessionsChart,
+html[data-sales-version="v2"] .bento-channel-stack,
+html[data-sales-version="v2"] #bentoTreemapContainer,
+html[data-sales-version="v2"] .lx-v1-only {
+    display: none !important;
+}
+html[data-sales-version="v2"] .lx-v2-only-block {
+    display: block !important;
+}
+
+/* Header Panel Steel-Gray Khas Accurate Online */
+html[data-sales-version="v2"] .lx-v2-panel-head {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 14px;
+    background: #E9EFF5;
+    border-bottom: 1px solid #CBD5E1;
+}
+html[data-sales-version="v2"] .lx-v2-panel-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #0F172A;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+html[data-sales-version="v2"] .lx-v2-panel-meta {
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', monospace;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 3px;
+    padding: 1px 7px;
+}
+
+/* Card 1 (Omset + Grafik Keuangan 30 Hari) & Card 2 (Ringkasan Customer 2x2 Ledger) */
+html[data-sales-version="v2"] .bento-top-row {
+    padding: 13px 15px !important;
+    height: auto !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+}
+html[data-sales-version="v2"] .col-span-top-left .bento-stat-col {
+    min-width: 210px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-right: 1px solid #E2E8F0;
+    padding-right: 14px;
+}
+@media (max-width: 767.98px) {
+    html[data-sales-version="v2"] .bento-top-row {
+        flex-direction: column !important;
+    }
+    html[data-sales-version="v2"] .col-span-top-left .bento-stat-col {
+        border-right: none;
+        border-bottom: 1px solid #E2E8F0;
+        padding-right: 0;
+        padding-bottom: 10px;
+    }
+}
+html[data-sales-version="v2"] .col-span-top-right .bento-stat-col {
+    width: 100% !important;
+    min-width: 0 !important;
+}
+html[data-sales-version="v2"] .bento-label {
+    font-size: 10.5px !important;
+    letter-spacing: 0.04em !important;
+    color: #64748B !important;
+}
+html[data-sales-version="v2"] .bento-big-num {
+    font-size: clamp(20px, 1.9vw, 25px) !important;
+    font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', monospace !important;
+    font-weight: 800 !important;
+    margin-top: 3px !important;
+}
+html[data-sales-version="v2"] .bento-aov-pill {
+    border-radius: 3px !important;
+    background: #F1F5F9 !important;
+    border-color: #CBD5E1 !important;
+    font-size: 10.5px !important;
+}
+html[data-sales-version="v2"] #boxRevenueChart {
+    height: 150px !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 4px !important;
+    padding: 2px 4px !important;
+}
+html[data-sales-version="v2"] .lx-v2-only-block.lx-v2-cust-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+}
+html[data-sales-version="v2"] .lx-v2-cust-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 9px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+html[data-sales-version="v2"] .lx-v2-cust-cell:hover {
+    background: #EBF5FF;
+    border-color: #2563EB;
+}
+html[data-sales-version="v2"] .lx-v2-cust-cell.is-warn {
+    border-left: 3px solid #D97706;
+}
+html[data-sales-version="v2"] .lx-v2-cust-cell.is-ok {
+    border-left: 3px solid #059669;
+}
+html[data-sales-version="v2"] .lx-v2-cust-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+html[data-sales-version="v2"] .lx-v2-cust-val {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0F172A;
+    font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', monospace;
+}
+
+/* Card 3 (Tabel Kategori & Wilayah) & Card 4 (Produk Terlaris Top 5) */
+html[data-sales-version="v2"] .lx-v2-card-body {
+    padding: 12px 14px 14px !important;
+}
+html[data-sales-version="v2"] .lx-v2-subhead {
+    font-size: 11px;
+    font-weight: 800;
+    color: #1E293B;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+    padding-left: 7px;
+    border-left: 3px solid #C62828;
+}
+html[data-sales-version="v2"] .bento-table-wrap {
+    margin-top: 0 !important;
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+    overflow-x: auto;
+}
+html[data-sales-version="v2"] .lx-v2-cat-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+    display: inline-block;
+}
+html[data-sales-version="v2"] .lx-v2-pct-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: #0F172A;
+    font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', monospace;
+    min-width: 40px;
+    text-align: right;
+}
+html[data-sales-version="v2"] .lx-v2-tfoot-row td {
+    background: #E9EFF5 !important;
+    font-weight: 800 !important;
+    color: #0F172A !important;
+    border-top: 2px solid #94A3B8 !important;
+    border-bottom: none !important;
+    border-right: 1px solid #CBD5E1 !important;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+    font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', monospace !important;
+}
+html[data-sales-version="v2"] .lx-v2-tfoot-row td:last-child {
+    border-right: none !important;
+}
+html[data-sales-version="v2"] .bento-pen-track {
+    width: 44px !important;
+    height: 5px !important;
+    border-radius: 2px !important;
+    background: #E2E8F0 !important;
+}
+html[data-sales-version="v2"] .bento-pen-fill {
+    border-radius: 2px !important;
+}
+
+/* Card 4: Produk Terlaris Toolbar, Ledger List & Footer Total */
+html[data-sales-version="v2"] .lx-v2-prod-toprow {
+    margin-bottom: 8px !important;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #E2E8F0;
+}
+html[data-sales-version="v2"] .lx-v2-sort-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #475569;
+}
+html[data-sales-version="v2"] .bento-prod-filter-bar > .border-top {
+    border-top: none !important;
+    padding-top: 0 !important;
+}
+html[data-sales-version="v2"] .bento-segmented {
+    background: #E9EFF5 !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 4px !important;
+    padding: 2px !important;
+    gap: 2px !important;
+}
+html[data-sales-version="v2"] .bento-seg-btn {
+    border-radius: 3px !important;
+    padding: 4px 10px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #475569 !important;
+}
+html[data-sales-version="v2"] .bento-seg-btn.active {
+    background: #1B2738 !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .bento-filter-select,
+html[data-sales-version="v2"] .bento-filter-date,
+html[data-sales-version="v2"] .bento-btn-date-toggle {
+    border-radius: 4px !important;
+    border-color: #CBD5E1 !important;
+    font-size: 11.5px !important;
+    height: 29px !important;
+}
+html[data-sales-version="v2"] .bento-prod-list {
+    gap: 0 !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 4px !important;
+    overflow: hidden;
+    margin: 8px 0 12px !important;
+}
+html[data-sales-version="v2"] .bento-prod-item {
+    border: none !important;
+    border-bottom: 1px solid #CBD5E1 !important;
+    border-radius: 0 !important;
+    padding: 8px 11px !important;
+    background: #FFFFFF !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .bento-prod-item:nth-child(even) {
+    background: #F8FAFC !important;
+}
+html[data-sales-version="v2"] .bento-prod-item:last-child {
+    border-bottom: none !important;
+}
+html[data-sales-version="v2"] .bento-prod-item:hover {
+    background: #EBF5FF !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .bento-prod-rank {
+    border-radius: 3px !important;
+    font-size: 10.5px !important;
+    height: 21px !important;
+    min-width: 28px !important;
+}
+html[data-sales-version="v2"] .bento-prod-rank.rank-1 {
+    background: #C62828 !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .bento-prod-rank.rank-2 {
+    background: #1B2738 !important;
+    color: #FFFFFF !important;
+}
+html[data-sales-version="v2"] .bento-prod-rank.rank-3 {
+    background: #475569 !important;
+    color: #FFFFFF !important;
+}
+html[data-sales-version="v2"] .bento-prod-cat {
+    border-radius: 3px !important;
+    background: #E9EFF5 !important;
+    color: #334155 !important;
+    border: 1px solid #CBD5E1;
+}
+html[data-sales-version="v2"] .bento-prod-track {
+    height: 4px !important;
+    border-radius: 2px !important;
+    margin-top: 5px !important;
+    background: #E2E8F0 !important;
+}
+html[data-sales-version="v2"] .bento-prod-fill {
+    background: #1D4ED8 !important;
+    border-radius: 2px !important;
+}
+html[data-sales-version="v2"] .lx-v2-prod-footer {
+    margin: auto -14px -14px -14px !important;
+    padding: 10px 14px !important;
+    background: #F1F5F9 !important;
+    border-top: 2px solid #94A3B8 !important;
+}
+html[data-sales-version="v2"] .lx-v2-prod-foot-col:first-child {
+    border-right: 1px solid #CBD5E1;
+}
+html[data-sales-version="v2"] .lx-v2-prod-footer .bento-big-num {
+    font-size: 18px !important;
+}
+
+/* 7D. Operational Clusters (Menu Pintasan di Bawah Dashboard Utama) → Accurate Compact Tiles */
+html[data-sales-version="v2"] .exec-cluster-wrap {
+    margin-top: 6px !important;
+    margin-bottom: 24px !important;
+}
+html[data-sales-version="v2"] .exec-cluster-header {
+    border-bottom: 2px solid #CBD5E1;
+    padding: 0 2px 6px !important;
+    margin-bottom: 10px !important;
+}
+html[data-sales-version="v2"] .exec-cluster-title {
+    font-size: 12.5px !important;
+    color: #1E293B !important;
+}
+html[data-sales-version="v2"] .exec-card-grid {
+    gap: 10px !important;
+    margin-bottom: 18px !important;
+}
+html[data-sales-version="v2"] .exec-card {
+    padding: 12px 14px !important;
+    border-radius: 5px !important;
+    border: 1px solid #CBD5E1 !important;
+    border-top: 2.5px solid #1B2738 !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .exec-card:hover {
+    border-color: #2563EB !important;
+    border-top-color: #C62828 !important;
+    background: #F8FAFC !important;
+}
+html[data-sales-version="v2"] .exec-card-top {
+    margin-bottom: 8px !important;
+}
+html[data-sales-version="v2"] .exec-card-icon-wrap {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 4px !important;
+    font-size: 14px !important;
+    background: #EFF6FF !important;
+    border-color: #BFDBFE !important;
+    color: #1D4ED8 !important;
+}
+html[data-sales-version="v2"] .exec-card:hover .exec-card-icon-wrap {
+    background: #1B2738 !important;
+    border-color: #1B2738 !important;
+    color: #FFFFFF !important;
+}
+html[data-sales-version="v2"] .exec-card-badge {
+    border-radius: 3px !important;
+    font-size: 10px !important;
+    padding: 2px 6px !important;
+}
+html[data-sales-version="v2"] .exec-card-title {
+    font-size: 13.5px !important;
+    margin-bottom: 4px !important;
+}
+html[data-sales-version="v2"] .exec-card-desc {
+    font-size: 11.5px !important;
+    margin-bottom: 10px !important;
+    line-height: 1.42 !important;
+}
+html[data-sales-version="v2"] .exec-card-action {
+    font-size: 11.5px !important;
+    color: #1D4ED8 !important;
+}

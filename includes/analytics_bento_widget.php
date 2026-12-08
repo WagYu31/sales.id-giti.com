@@ -109,6 +109,8 @@ if (isset($conn)) {
                 'name' => $kname,
                 'color' => $colors_map[$kname] ?? '#06B6D4',
                 'ink' => 'light',
+                'toko_real' => $cnt,
+                'fu_real' => $fu_cnt,
                 'values' => [
                     max(1, round($cnt * 0.25)), // Mingguan (estimasi aktif mingguan)
                     max(1, $fu_cnt),            // Bulanan (Total Follow Up Interaksi Real)
@@ -120,9 +122,9 @@ if (isset($conn)) {
 }
 if (empty($categories_treemap)) {
     $categories_treemap = [
-        ['name' => 'DEALER', 'color' => '#06B6D4', 'ink' => 'light', 'values' => [416, 201, 416]],
-        ['name' => 'USER', 'color' => '#3B82F6', 'ink' => 'light', 'values' => [577, 291, 577]],
-        ['name' => 'INSTALLER', 'color' => '#8B5CF6', 'ink' => 'light', 'values' => [8, 2, 8]]
+        ['name' => 'DEALER', 'color' => '#06B6D4', 'ink' => 'light', 'toko_real' => 416, 'fu_real' => 201, 'values' => [416, 201, 416]],
+        ['name' => 'USER', 'color' => '#3B82F6', 'ink' => 'light', 'toko_real' => 577, 'fu_real' => 291, 'values' => [577, 291, 577]],
+        ['name' => 'INSTALLER', 'color' => '#8B5CF6', 'ink' => 'light', 'toko_real' => 8, 'fu_real' => 2, 'values' => [8, 2, 8]]
     ];
     $dealer_cnt = 416; $user_cnt = 577; $installer_cnt = 8;
 }
@@ -1024,6 +1026,33 @@ $total_top_omset = array_sum(array_column($init_top_products, 'omset'));
     opacity: 0;
 }
 
+.bento-tooltip.visible {
+    opacity: 1;
+}
+
+.bento-tooltip-title {
+    font-weight: 700;
+    font-size: 11.5px;
+    color: #F8FAFC;
+    margin-bottom: 4px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.bento-tooltip-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    line-height: 1.5;
+}
+
+/* Elemen khusus Sales V2 (Accurate ERP) tersembunyi di Sales V1 */
+.lx-v2-panel-head,
+.lx-v2-only-block {
+    display: none;
+}
+
 /* ============ BENTO ENTRANCE CHOREOGRAPHY ============ */
 @keyframes choreoSlideDown {
     0% {
@@ -1159,6 +1188,11 @@ $total_top_omset = array_sum(array_column($init_top_products, 'omset'));
     <div class="bento-grid">
         <!-- ================= CARD 1: REVENUE / OMSET PENJUALAN (col-span-top-left) ================= -->
         <div class="bento-card bento-card-top col-span-top-left choreo-card-1">
+            <!-- Accurate V2 Panel Header -->
+            <div class="lx-v2-panel-head">
+                <span class="lx-v2-panel-title"><i class="bi bi-graph-up-arrow text-primary"></i> Grafik Penjualan &amp; Aktivitas (30 Hari Terakhir)</span>
+                <span class="lx-v2-panel-meta"><?= number_format($total_inv_count, 0, ',', '.') ?> Invoice &bull; AOV Rp <?= number_format($aov_val, 0, ',', '.') ?></span>
+            </div>
             <div class="bento-top-row">
                 <div class="bento-stat-col">
                     <div class="bento-label">Omset Penjualan (Real)</div>
@@ -1190,6 +1224,11 @@ $total_top_omset = array_sum(array_column($init_top_products, 'omset'));
 
         <!-- ================= CARD 2: TOTAL CUSTOMER & SESSIONS (col-span-top-right) ================= -->
         <div class="bento-card bento-card-top col-span-top-right choreo-card-2">
+            <!-- Accurate V2 Panel Header -->
+            <div class="lx-v2-panel-head">
+                <span class="lx-v2-panel-title"><i class="bi bi-people-fill text-danger"></i> Ringkasan Database Customer</span>
+                <span class="lx-v2-panel-meta">+<?= number_format($new_cust_val, 0, ',', '.') ?> baru bln ini</span>
+            </div>
             <div class="bento-top-row">
                 <div class="bento-stat-col">
                     <div class="bento-label">Total Customer Terdaftar</div>
@@ -1205,7 +1244,7 @@ $total_top_omset = array_sum(array_column($init_top_products, 'omset'));
                             (<?= number_format($new_cust_val, 0, ',', '.') ?> baru bln ini)
                         </span>
                     </div>
-                    <div class="d-flex align-items-center gap-2 mt-1.5 flex-wrap" style="font-size: 11px;">
+                    <div class="d-flex align-items-center gap-2 mt-1.5 flex-wrap lx-v1-only" style="font-size: 11px;">
                         <span class="badge bg-light text-dark border px-2 py-0.5 rounded-pill" style="font-size: 10.5px; font-weight: 600;">
                             ⏳ <?= number_format($pending_fu_val, 0, ',', '.') ?> Pending FU
                         </span>
@@ -1216,203 +1255,294 @@ $total_top_omset = array_sum(array_column($init_top_products, 'omset'));
                             <i style="width: 8px; height: 3px; background: #EC4899; border-radius: 2px;"></i> User (<?= number_format($user_cnt, 0, ',', '.') ?>)
                         </span>
                     </div>
-                    <!-- Proportional 100% Channel Stack Bar -->
+                    <!-- Proportional 100% Channel Stack Bar (V1 Only) -->
                     <?php
                     $cat_grand_total = 0;
+                    $cat_fu_grand_total = 0;
                     foreach ($categories_treemap as $c_t) {
-                        $cat_grand_total += $c_t['values'][2];
+                        $cat_grand_total += (int)($c_t['toko_real'] ?? $c_t['values'][2]);
+                        $cat_fu_grand_total += (int)($c_t['fu_real'] ?? $c_t['values'][1]);
                     }
-                    if ($cat_grand_total === 0) $cat_grand_total = 1;
+                    $cat_div_total = $cat_grand_total > 0 ? $cat_grand_total : 1;
                     ?>
                     <div class="bento-channel-stack" title="Distribusi Proporsi Channel & Kategori Pelanggan">
                         <?php foreach ($categories_treemap as $c_t): 
-                            $c_pct = round(($c_t['values'][2] / $cat_grand_total) * 100, 1);
+                            $c_pct = round(($c_t['values'][2] / $cat_div_total) * 100, 1);
                             if ($c_pct < 0.3) continue;
                         ?>
                             <div class="bento-channel-seg" style="width: <?= $c_pct ?>%; background: <?= $c_t['color'] ?>;" 
                                  title="<?= htmlspecialchars($c_t['name']) ?>: <?= number_format($c_t['values'][2], 0, ',', '.') ?> Toko (<?= $c_pct ?>%)"></div>
                         <?php endforeach; ?>
                     </div>
+
+                    <!-- Accurate V2 2x2 Mini-Ledger Summary (Menggantikan Gelombang Sinus Dekoratif) -->
+                    <div class="lx-v2-only-block lx-v2-cust-grid">
+                        <a href="index.php?status_fu=Pending" class="lx-v2-cust-cell <?= $pending_fu_val > 0 ? 'is-warn' : 'is-ok' ?>">
+                            <span class="lx-v2-cust-lbl">Pending Follow Up</span>
+                            <span class="lx-v2-cust-val"><?= number_format($pending_fu_val, 0, ',', '.') ?></span>
+                        </a>
+                        <a href="index.php?kategori=DEALER" class="lx-v2-cust-cell">
+                            <span class="lx-v2-cust-lbl">Kategori Dealer</span>
+                            <span class="lx-v2-cust-val"><?= number_format($dealer_cnt, 0, ',', '.') ?></span>
+                        </a>
+                        <a href="index.php?kategori=USER" class="lx-v2-cust-cell">
+                            <span class="lx-v2-cust-lbl">Kategori User</span>
+                            <span class="lx-v2-cust-val"><?= number_format($user_cnt, 0, ',', '.') ?></span>
+                        </a>
+                        <a href="index.php?kategori=INSTALLER" class="lx-v2-cust-cell">
+                            <span class="lx-v2-cust-lbl">Kategori Installer</span>
+                            <span class="lx-v2-cust-val"><?= number_format($installer_cnt, 0, ',', '.') ?></span>
+                        </a>
+                    </div>
                 </div>
 
-                <!-- SVG Breathing Dual Sine Waves -->
+                <!-- SVG Breathing Dual Sine Waves (V1 Only — disembunyikan pada Accurate V2) -->
                 <div class="bento-chart-container flex-grow-1" id="boxSessionsChart">
                     <svg id="svgSessionsChart" width="100%" height="100%" style="display: block;"></svg>
                 </div>
             </div>
         </div>
 
-        <!-- ================= CARD 3: KATEGORI CUSTOMER (TREEMAP) (col-span-bottom-left) ================= -->
+        <!-- ================= CARD 3: KATEGORI CUSTOMER & WILAYAH (col-span-bottom-left) ================= -->
         <div class="bento-card bento-card-bottom col-span-bottom-left choreo-card-3">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
-                <div>
-                    <h5 class="fw-bold mb-0" style="font-size: 15.5px; letter-spacing: -0.02em; color: #0F172A;">
-                        Distribusi Channel &amp; Kategori Customer
-                    </h5>
-                    <div class="d-flex flex-wrap gap-2 mt-1" style="font-size: 11px;">
-                        <?php foreach ($categories_treemap as $c_badge): ?>
-                            <span class="d-inline-flex align-items-center gap-1">
-                                <i style="width: 7px; height: 7px; border-radius: 2px; background: <?= $c_badge['color'] ?>;"></i>
-                                <?= htmlspecialchars($c_badge['name']) ?>
-                            </span>
-                        <?php endforeach; ?>
+            <!-- Accurate V2 Panel Header -->
+            <div class="lx-v2-panel-head">
+                <span class="lx-v2-panel-title"><i class="bi bi-table text-primary"></i> Rekapitulasi Kategori &amp; Wilayah Customer</span>
+                <span class="lx-v2-panel-meta"><?= number_format($cat_grand_total, 0, ',', '.') ?> Total Toko</span>
+            </div>
+
+            <div class="lx-v2-card-body">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1 lx-v1-only">
+                    <div>
+                        <h5 class="fw-bold mb-0" style="font-size: 15.5px; letter-spacing: -0.02em; color: #0F172A;">
+                            Distribusi Channel &amp; Kategori Customer
+                        </h5>
+                        <div class="d-flex flex-wrap gap-2 mt-1" style="font-size: 11px;">
+                            <?php foreach ($categories_treemap as $c_badge): ?>
+                                <span class="d-inline-flex align-items-center gap-1">
+                                    <i style="width: 7px; height: 7px; border-radius: 2px; background: <?= $c_badge['color'] ?>;"></i>
+                                    <?= htmlspecialchars($c_badge['name']) ?>
+                                </span>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <!-- Period Segmented Buttons (V1 Treemap) -->
+                    <div class="bento-segmented" role="tablist">
+                        <button type="button" class="bento-seg-btn active" onclick="switchBentoPeriod(0, this)">Mingguan</button>
+                        <button type="button" class="bento-seg-btn" onclick="switchBentoPeriod(1, this)">Bulanan</button>
+                        <button type="button" class="bento-seg-btn" onclick="switchBentoPeriod(2, this)">Tahunan</button>
                     </div>
                 </div>
 
-                <!-- Period Segmented Buttons -->
-                <div class="bento-segmented" role="tablist">
-                    <button type="button" class="bento-seg-btn active" onclick="switchBentoPeriod(0, this)">Mingguan</button>
-                    <button type="button" class="bento-seg-btn" onclick="switchBentoPeriod(1, this)">Bulanan</button>
-                    <button type="button" class="bento-seg-btn" onclick="switchBentoPeriod(2, this)">Tahunan</button>
+                <!-- Squarified Treemap Area (V1 Only — disembunyikan pada Accurate V2) -->
+                <div class="bento-treemap-box" id="bentoTreemapContainer"></div>
+
+                <!-- Accurate V2 Compact Category Breakdown Table (Menggantikan Treemap Warna-Warni) -->
+                <div class="lx-v2-only-block lx-v2-cat-table-wrap">
+                    <div class="lx-v2-subhead">A. Distribusi Kategori Customer</div>
+                    <div class="bento-table-wrap mt-0">
+                        <table class="bento-table lx-v2-cat-table">
+                            <thead>
+                                <tr>
+                                    <th style="text-align: left;">Kategori</th>
+                                    <th style="text-align: right;">Total Toko</th>
+                                    <th style="text-align: right;">Follow Up</th>
+                                    <th style="text-align: right;">Porsi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($categories_treemap as $c_row):
+                                    $row_toko = (int)($c_row['toko_real'] ?? $c_row['values'][2]);
+                                    $row_fu   = (int)($c_row['fu_real'] ?? $c_row['values'][1]);
+                                    $row_pct  = round(($row_toko / $cat_div_total) * 100, 1);
+                                ?>
+                                    <tr>
+                                        <td class="fw-semibold">
+                                            <a href="index.php?kategori=<?= urlencode($c_row['name']) ?>" class="bento-reg-link d-inline-flex align-items-center gap-2" title="Lihat toko kategori <?= htmlspecialchars($c_row['name']) ?>">
+                                                <span class="lx-v2-cat-dot" style="background: <?= htmlspecialchars($c_row['color']) ?>;"></span>
+                                                <span><?= htmlspecialchars($c_row['name']) ?></span>
+                                            </a>
+                                        </td>
+                                        <td style="text-align: right;" class="fw-bold"><?= number_format($row_toko, 0, ',', '.') ?> Toko</td>
+                                        <td style="text-align: right;"><?= number_format($row_fu, 0, ',', '.') ?> FU</td>
+                                        <td style="text-align: right;">
+                                            <div class="d-inline-flex align-items-center justify-content-end gap-1.5" style="min-width: 96px;">
+                                                <div class="bento-pen-track">
+                                                    <div class="bento-pen-fill" style="width: <?= min(100, $row_pct) ?>%; background: <?= htmlspecialchars($c_row['color']) ?>;"></div>
+                                                </div>
+                                                <span class="lx-v2-pct-tag"><?= number_format($row_pct, 1) ?>%</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                            <tfoot>
+                                <tr class="lx-v2-tfoot-row">
+                                    <td>TOTAL KESELURUHAN</td>
+                                    <td style="text-align: right;"><?= number_format($cat_grand_total, 0, ',', '.') ?> Toko</td>
+                                    <td style="text-align: right;"><?= number_format($cat_fu_grand_total, 0, ',', '.') ?> FU</td>
+                                    <td style="text-align: right;">100.0%</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Squarified Treemap Area -->
-            <div class="bento-treemap-box" id="bentoTreemapContainer"></div>
-
-            <!-- Regional Table (Real from DB in Responsive Scroller) -->
-            <div class="bento-table-wrap">
-                <table class="bento-table">
-                    <thead>
-                        <tr>
-                            <th style="text-align: left;">Wilayah Terbesar (Database)</th>
-                            <th style="text-align: right;">Total Toko</th>
-                            <th style="text-align: right;">Follow Up</th>
-                            <th style="text-align: right;">Penetrasi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($regions_table as $reg): ?>
+                <!-- Regional Table (Real from DB in Responsive Scroller) -->
+                <div class="lx-v2-only-block lx-v2-subhead mt-3">B. Sebaran Wilayah Terbesar (Database)</div>
+                <div class="bento-table-wrap">
+                    <table class="bento-table">
+                        <thead>
                             <tr>
-                                <td class="text-secondary fw-semibold">
-                                    <a href="index.php?provinsi=<?= urlencode($reg['wilayah']) ?>" class="bento-reg-link" title="Buka daftar toko wilayah <?= htmlspecialchars($reg['wilayah']) ?>">
-                                        <?= htmlspecialchars($reg['wilayah']) ?>
-                                    </a>
-                                </td>
-                                <td style="text-align: right;" class="text-dark fw-bold"><?= $reg['toko'] ?></td>
-                                <td style="text-align: right;" class="text-dark"><?= $reg['fu'] ?></td>
-                                <td style="text-align: right;">
-                                    <div class="d-inline-flex align-items-center justify-content-end gap-1.5" style="min-width: 100px;">
-                                        <div class="bento-pen-track" title="Tingkat Penetrasi Follow Up: <?= $reg['ratio'] ?>">
-                                            <div class="bento-pen-fill" style="width: <?= min(100, floatval(str_replace('%', '', $reg['ratio']))) ?>%;"></div>
-                                        </div>
-                                        <span class="badge bg-light text-success border px-2 py-0.5 rounded-pill fw-bold" style="font-size: 10.5px;"><?= $reg['ratio'] ?></span>
-                                    </div>
-                                </td>
+                                <th style="text-align: left;">Wilayah Terbesar (Database)</th>
+                                <th style="text-align: right;">Total Toko</th>
+                                <th style="text-align: right;">Follow Up</th>
+                                <th style="text-align: right;">Penetrasi</th>
                             </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($regions_table as $reg): ?>
+                                <tr>
+                                    <td class="text-secondary fw-semibold">
+                                        <a href="index.php?provinsi=<?= urlencode($reg['wilayah']) ?>" class="bento-reg-link" title="Buka daftar toko wilayah <?= htmlspecialchars($reg['wilayah']) ?>">
+                                            <?= htmlspecialchars($reg['wilayah']) ?>
+                                        </a>
+                                    </td>
+                                    <td style="text-align: right;" class="text-dark fw-bold"><?= $reg['toko'] ?></td>
+                                    <td style="text-align: right;" class="text-dark"><?= $reg['fu'] ?></td>
+                                    <td style="text-align: right;">
+                                        <div class="d-inline-flex align-items-center justify-content-end gap-1.5" style="min-width: 100px;">
+                                            <div class="bento-pen-track" title="Tingkat Penetrasi Follow Up: <?= $reg['ratio'] ?>">
+                                                <div class="bento-pen-fill" style="width: <?= min(100, floatval(str_replace('%', '', $reg['ratio']))) ?>%;"></div>
+                                            </div>
+                                            <span class="badge bg-light text-success border px-2 py-0.5 rounded-pill fw-bold" style="font-size: 10.5px;"><?= $reg['ratio'] ?></span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
         <!-- ================= CARD 4: TOP SELLING PRODUCTS (col-span-bottom-right) ================= -->
         <div class="bento-card bento-card-bottom col-span-bottom-right choreo-card-4">
-            <!-- Header Row: Title & Metric Sort -->
-            <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
-                <div>
-                    <h5 class="fw-bold mb-0" style="font-size: 15.5px; letter-spacing: -0.02em; color: #0F172A;">
-                        Produk Terlaris
-                    </h5>
-                    <span class="text-muted" style="font-size: 11px;">Peringkat Penjualan &amp; Penawaran CCTV</span>
-                </div>
-                <div class="bento-segmented" id="bentoProductSortSeg">
-                    <button type="button" class="bento-seg-btn active" onclick="switchProductSort('qty', this)" title="Urutkan berdasarkan volume unit">Volume (Unit)</button>
-                    <button type="button" class="bento-seg-btn" onclick="switchProductSort('omset', this)" title="Urutkan berdasarkan nilai rupiah">Nilai (Rp)</button>
-                </div>
+            <!-- Accurate V2 Panel Header -->
+            <div class="lx-v2-panel-head">
+                <span class="lx-v2-panel-title"><i class="bi bi-trophy-fill text-warning"></i> Produk Terlaris (Top 5)</span>
+                <span class="lx-v2-panel-meta">Peringkat Penjualan &amp; Penawaran</span>
             </div>
 
-            <!-- Filter Toolbar Bar: Tanggal / Bulan / Tahun -->
-            <div class="bento-prod-filter-bar">
-                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top">
-                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                        <!-- Preset Pills -->
-                        <div class="bento-segmented" id="bentoProdQuickPeriodSeg">
-                            <button type="button" class="bento-seg-btn active" onclick="setProductQuickPeriod('month', this)">Bulan Ini</button>
-                            <button type="button" class="bento-seg-btn" onclick="setProductQuickPeriod('year', this)">Tahun Ini</button>
-                            <button type="button" class="bento-seg-btn" onclick="setProductQuickPeriod('all', this)">Semua</button>
+            <div class="lx-v2-card-body d-flex flex-column flex-grow-1">
+                <!-- Header Row: Title & Metric Sort -->
+                <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2 lx-v2-prod-toprow">
+                    <div class="lx-v1-only">
+                        <h5 class="fw-bold mb-0" style="font-size: 15.5px; letter-spacing: -0.02em; color: #0F172A;">
+                            Produk Terlaris
+                        </h5>
+                        <span class="text-muted" style="font-size: 11px;">Peringkat Penjualan &amp; Penawaran CCTV</span>
+                    </div>
+                    <span class="lx-v2-only-block lx-v2-sort-label">Urutkan berdasarkan:</span>
+                    <div class="bento-segmented" id="bentoProductSortSeg">
+                        <button type="button" class="bento-seg-btn active" onclick="switchProductSort('qty', this)" title="Urutkan berdasarkan volume unit">Volume (Unit)</button>
+                        <button type="button" class="bento-seg-btn" onclick="switchProductSort('omset', this)" title="Urutkan berdasarkan nilai rupiah">Nilai (Rp)</button>
+                    </div>
+                </div>
+
+                <!-- Filter Toolbar Bar: Tanggal / Bulan / Tahun -->
+                <div class="bento-prod-filter-bar">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top">
+                        <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                            <!-- Preset Pills -->
+                            <div class="bento-segmented" id="bentoProdQuickPeriodSeg">
+                                <button type="button" class="bento-seg-btn active" onclick="setProductQuickPeriod('month', this)">Bulan Ini</button>
+                                <button type="button" class="bento-seg-btn" onclick="setProductQuickPeriod('year', this)">Tahun Ini</button>
+                                <button type="button" class="bento-seg-btn" onclick="setProductQuickPeriod('all', this)">Semua</button>
+                            </div>
+
+                            <!-- Dropdown Bulan -->
+                            <select id="bentoProdFilterMonth" class="form-select form-select-sm bento-filter-select" onchange="applyProductDateFilter()" title="Pilih Bulan">
+                                <option value="">-- Semua Bulan --</option>
+                                <option value="01">Januari</option>
+                                <option value="02">Februari</option>
+                                <option value="03">Maret</option>
+                                <option value="04">April</option>
+                                <option value="05">Mei</option>
+                                <option value="06">Juni</option>
+                                <option value="07">Juli</option>
+                                <option value="08">Agustus</option>
+                                <option value="09">September</option>
+                                <option value="10" selected>Oktober</option>
+                                <option value="11">November</option>
+                                <option value="12">Desember</option>
+                            </select>
+
+                            <!-- Dropdown Tahun -->
+                            <select id="bentoProdFilterYear" class="form-select form-select-sm bento-filter-select" onchange="applyProductDateFilter()" title="Pilih Tahun">
+                                <option value="">-- Semua Tahun --</option>
+                                <option value="2026" selected>2026</option>
+                                <option value="2025">2025</option>
+                                <option value="2024">2024</option>
+                            </select>
                         </div>
 
-                        <!-- Dropdown Bulan -->
-                        <select id="bentoProdFilterMonth" class="form-select form-select-sm bento-filter-select" onchange="applyProductDateFilter()" title="Pilih Bulan">
-                            <option value="">-- Semua Bulan --</option>
-                            <option value="01">Januari</option>
-                            <option value="02">Februari</option>
-                            <option value="03">Maret</option>
-                            <option value="04">April</option>
-                            <option value="05">Mei</option>
-                            <option value="06">Juni</option>
-                            <option value="07">Juli</option>
-                            <option value="08">Agustus</option>
-                            <option value="09">September</option>
-                            <option value="10" selected>Oktober</option>
-                            <option value="11">November</option>
-                            <option value="12">Desember</option>
-                        </select>
-
-                        <!-- Dropdown Tahun -->
-                        <select id="bentoProdFilterYear" class="form-select form-select-sm bento-filter-select" onchange="applyProductDateFilter()" title="Pilih Tahun">
-                            <option value="">-- Semua Tahun --</option>
-                            <option value="2026" selected>2026</option>
-                            <option value="2025">2025</option>
-                            <option value="2024">2024</option>
-                        </select>
-                    </div>
-
-                    <!-- Custom Date Range Toggle Button -->
-                    <button type="button" class="btn btn-sm btn-light border bento-btn-date-toggle" id="btnToggleCustomDate" onclick="toggleCustomDateInput()">
-                        <i class="bi bi-calendar3 me-1"></i> <span>Rentang Tanggal</span>
-                    </button>
-                </div>
-
-                <!-- Custom Date Range Inputs (Collapsible) -->
-                <div id="bentoCustomDateCollapse" style="display: none;" class="mt-2 p-2 bg-light rounded-3 border">
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <span class="text-secondary small fw-semibold" style="font-size: 11px;"><i class="bi bi-calendar-range me-1"></i>Dari:</span>
-                        <input type="date" id="bentoProdStartDate" class="form-control form-control-sm bento-filter-date" onchange="applyCustomDateRange()">
-                        <span class="text-secondary small fw-semibold" style="font-size: 11px;">s/d</span>
-                        <input type="date" id="bentoProdEndDate" class="form-control form-control-sm bento-filter-date" onchange="applyCustomDateRange()">
-                        <button type="button" class="btn btn-sm btn-primary px-3 py-1" style="font-size: 11.5px; border-radius: 6px;" onclick="applyCustomDateRange()">
-                            Terapkan
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary px-2 py-1" style="font-size: 11.5px; border-radius: 6px;" onclick="resetCustomDateRange()">
-                            Reset
+                        <!-- Custom Date Range Toggle Button -->
+                        <button type="button" class="btn btn-sm btn-light border bento-btn-date-toggle" id="btnToggleCustomDate" onclick="toggleCustomDateInput()">
+                            <i class="bi bi-calendar3 me-1"></i> <span>Rentang Tanggal</span>
                         </button>
                     </div>
-                </div>
 
-                <!-- Active Filter Status Indicator -->
-                <div class="d-flex align-items-center justify-content-between mt-2 px-1">
-                    <span class="text-muted" style="font-size: 11px;">Filter aktif:</span>
-                    <span id="bentoProdActiveFilterBadge" class="badge bg-light text-primary border rounded-pill" style="font-size: 10px; font-weight: 600;">
-                        📅 Bulan Ini (Okt 2026)
-                    </span>
-                </div>
-            </div>
-
-            <!-- Product Leaderboard Container -->
-            <div class="bento-prod-list" id="bentoProductLeaderboard">
-                <!-- Rendered dynamically via JS -->
-            </div>
-
-            <!-- Performance Stats Footer -->
-            <div class="row g-2 mt-auto pt-2 border-top">
-                <div class="col-6">
-                    <div class="bento-label" style="font-size: 11px;">Total Volume (Top 5)</div>
-                    <div class="bento-big-num" style="font-size: 20px; margin-top: 2px;">
-                        <span id="bentoTopProdTotalQty"><?= number_format($total_top_qty, 0, ',', '.') ?> Unit</span>
+                    <!-- Custom Date Range Inputs (Collapsible) -->
+                    <div id="bentoCustomDateCollapse" style="display: none;" class="mt-2 p-2 bg-light rounded-3 border">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="text-secondary small fw-semibold" style="font-size: 11px;"><i class="bi bi-calendar-range me-1"></i>Dari:</span>
+                            <input type="date" id="bentoProdStartDate" class="form-control form-control-sm bento-filter-date" onchange="applyCustomDateRange()">
+                            <span class="text-secondary small fw-semibold" style="font-size: 11px;">s/d</span>
+                            <input type="date" id="bentoProdEndDate" class="form-control form-control-sm bento-filter-date" onchange="applyCustomDateRange()">
+                            <button type="button" class="btn btn-sm btn-primary px-3 py-1" style="font-size: 11.5px; border-radius: 6px;" onclick="applyCustomDateRange()">
+                                Terapkan
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary px-2 py-1" style="font-size: 11.5px; border-radius: 6px;" onclick="resetCustomDateRange()">
+                                Reset
+                            </button>
+                        </div>
                     </div>
-                    <div class="bento-note text-success fw-bold" style="font-size: 11px; margin-top: 2px;">
-                        <i class="bi bi-box-seam me-1"></i> Akumulasi Produk
+
+                    <!-- Active Filter Status Indicator -->
+                    <div class="d-flex align-items-center justify-content-between mt-2 px-1">
+                        <span class="text-muted" style="font-size: 11px;">Filter aktif:</span>
+                        <span id="bentoProdActiveFilterBadge" class="badge bg-light text-primary border rounded-pill" style="font-size: 10px; font-weight: 600;">
+                            📅 Bulan Ini (Okt 2026)
+                        </span>
                     </div>
                 </div>
-                <div class="col-6">
-                    <div class="bento-label" style="font-size: 11px;">Total Nilai (Top 5)</div>
-                    <div class="bento-big-num" style="font-size: 20px; margin-top: 2px;">
-                        <span id="bentoTopProdTotalOmset">Rp <?= number_format($total_top_omset, 0, ',', '.') ?></span>
+
+                <!-- Product Leaderboard Container -->
+                <div class="bento-prod-list" id="bentoProductLeaderboard">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+
+                <!-- Performance Stats Footer -->
+                <div class="row g-2 mt-auto pt-2 border-top lx-v2-prod-footer">
+                    <div class="col-6 lx-v2-prod-foot-col">
+                        <div class="bento-label" style="font-size: 11px;">Total Volume (Top 5)</div>
+                        <div class="bento-big-num" style="font-size: 20px; margin-top: 2px;">
+                            <span id="bentoTopProdTotalQty"><?= number_format($total_top_qty, 0, ',', '.') ?> Unit</span>
+                        </div>
+                        <div class="bento-note text-success fw-bold" style="font-size: 11px; margin-top: 2px;">
+                            <i class="bi bi-box-seam me-1"></i> Akumulasi Produk
+                        </div>
                     </div>
-                    <div class="bento-note text-muted" style="font-size: 11px; margin-top: 2px;">
-                        Kontribusi Utama
+                    <div class="col-6 lx-v2-prod-foot-col">
+                        <div class="bento-label" style="font-size: 11px;">Total Nilai (Top 5)</div>
+                        <div class="bento-big-num" style="font-size: 20px; margin-top: 2px;">
+                            <span id="bentoTopProdTotalOmset">Rp <?= number_format($total_top_omset, 0, ',', '.') ?></span>
+                        </div>
+                        <div class="bento-note text-muted" style="font-size: 11px; margin-top: 2px;">
+                            Kontribusi Utama
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1488,75 +1618,149 @@ $total_top_omset = array_sum(array_column($init_top_products, 'omset'));
         return d;
     }
 
+    const isSalesV2 = () => document.documentElement.getAttribute('data-sales-version') === 'v2';
+
+    function formatShortIdr(v) {
+        if (v >= 1000000000) return 'Rp ' + (v / 1000000000).toFixed(1).replace(/\.0$/, '') + 'M';
+        if (v >= 1000000) return 'Rp ' + (v / 1000000).toFixed(1).replace(/\.0$/, '') + 'jt';
+        if (v >= 1000) return 'Rp ' + Math.round(v / 1000) + 'rb';
+        return 'Rp ' + Math.round(v);
+    }
+
     /* 1. Revenue Chart */
+    let lastRevBoxWidth = 0;
     function initRevenueChart() {
         const box = document.getElementById('boxRevenueChart');
         const svg = document.getElementById('svgRevenueChart');
         if (!box || !svg) return;
 
-        const W = box.clientWidth || 240;
-        const H = 125;
+        const v2Mode = isSalesV2();
+        const W = Math.max(200, box.clientWidth || 320);
+        lastRevBoxWidth = W;
+        const H = v2Mode ? 148 : 125;
         svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
         const series = realDailySeries.map(s => s.value);
-        const minV = Math.min(...series) * 0.95;
-        const maxV = Math.max(...series) * 1.05;
+        const minV = v2Mode ? 0 : Math.min(...series) * 0.95;
+        const maxV = Math.max(...series, 1) * 1.08;
         const span = maxV - minV || 1;
 
-        const topPad = 15, botPad = 10;
-        const Y = v => topPad + (1 - (v - minV) / span) * (H - topPad - botPad);
-        const P = series.map((v, i) => [10 + (i / (series.length - 1)) * (W - 20), Y(v)]);
-        const d = smoothPath(P);
+        const leftPad = v2Mode ? 52 : 10;
+        const rightPad = v2Mode ? 12 : 10;
+        const topPad = v2Mode ? 14 : 15;
+        const botPad = v2Mode ? 24 : 10;
+        const plotW = Math.max(60, W - leftPad - rightPad);
+        const plotH = Math.max(40, H - topPad - botPad);
+        const Y = v => topPad + (1 - (v - minV) / span) * plotH;
+        const P = series.map((v, i) => [
+            leftPad + (series.length > 1 ? (i / (series.length - 1)) * plotW : plotW / 2),
+            Y(v)
+        ]);
+        const d = v2Mode
+            ? P.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(' ')
+            : smoothPath(P);
         const lastP = P[P.length - 1];
+        const baseY = topPad + plotH;
 
-        svg.innerHTML = `
-            <defs>
-                <linearGradient id="bentoRevGradLine" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="#10B981" />
-                    <stop offset="100%" stop-color="#059669" />
-                </linearGradient>
-                <linearGradient id="bentoRevGradArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#10B981" stop-opacity="0.22" />
-                    <stop offset="100%" stop-color="#10B981" stop-opacity="0.0" />
-                </linearGradient>
-            </defs>
-            <path d="${d} L${lastP[0]},${H} L${P[0][0]},${H} Z" fill="url(#bentoRevGradArea)" id="bentoRevGradAreaPath" />
-            <path d="${d}" fill="none" stroke="url(#bentoRevGradLine)" stroke-width="2.2" stroke-linecap="round" id="bentoRevLinePath" />
-            <circle cx="${lastP[0]}" cy="${lastP[1]}" r="4" fill="#059669" stroke="#FFFFFF" stroke-width="1.8" id="bentoRevDot" />
-            <rect id="bentoRevHoverHit" width="${W}" height="${H}" fill="transparent" style="cursor:crosshair;" />
-            <g id="bentoRevHoverGroup" style="display:none;">
-                <line id="bentoRevHoverLine" x1="0" y1="0" x2="0" y2="${H}" stroke="#94A3B8" stroke-dasharray="3 3" stroke-width="1" />
-                <circle id="bentoRevHoverDot" cx="0" cy="0" r="4" fill="#059669" stroke="#FFFFFF" stroke-width="1.8" />
-            </g>
-        `;
+        if (v2Mode) {
+            // Accurate Online ERP Financial Chart: gridlines, Y-axis Rp labels, X-axis dates, crisp cobalt trend
+            const midV = (minV + maxV) / 2;
+            const gridTicks = [
+                { y: topPad, label: formatShortIdr(maxV) },
+                { y: topPad + plotH / 2, label: formatShortIdr(midV) },
+                { y: baseY, label: formatShortIdr(minV) }
+            ];
+            const gridSvg = gridTicks.map((t, i) => `
+                <line x1="${leftPad}" y1="${t.y.toFixed(1)}" x2="${W - rightPad}" y2="${t.y.toFixed(1)}"
+                      stroke="${i === 2 ? '#94A3B8' : '#E2E8F0'}" stroke-width="1" ${i < 2 ? 'stroke-dasharray="3 3"' : ''} />
+                <text x="${leftPad - 6}" y="${(t.y + 3).toFixed(1)}" text-anchor="end" fill="#64748B"
+                      font-size="9.5" font-family="ui-monospace, SFMono-Regular, monospace">${t.label}</text>
+            `).join('');
 
-        // Entrance Choreography for Chart Line
-        const linePath = document.getElementById('bentoRevLinePath');
-        if (linePath && linePath.getTotalLength) {
-            const len = Math.ceil(linePath.getTotalLength());
-            linePath.style.strokeDasharray = len;
-            linePath.style.strokeDashoffset = len;
-            linePath.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.25s';
-            requestAnimationFrame(() => {
-                linePath.style.strokeDashoffset = '0';
-            });
-        }
-        const areaPath = document.getElementById('bentoRevGradAreaPath');
-        if (areaPath) {
-            areaPath.style.opacity = '0';
-            areaPath.style.transition = 'opacity 0.8s ease 0.6s';
-            requestAnimationFrame(() => {
-                areaPath.style.opacity = '1';
-            });
-        }
-        const revDot = document.getElementById('bentoRevDot');
-        if (revDot) {
-            revDot.style.transformOrigin = `${lastP[0]}px ${lastP[1]}px`;
-            revDot.style.transform = 'scale(0)';
-            revDot.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 1.1s';
-            requestAnimationFrame(() => {
-                revDot.style.transform = 'scale(1)';
-            });
+            const xTickIdxs = series.length >= 4
+                ? [0, Math.floor((series.length - 1) / 3), Math.floor(((series.length - 1) * 2) / 3), series.length - 1]
+                : series.map((_, i) => i);
+            const xLabelsSvg = [...new Set(xTickIdxs)].map(idx => {
+                const pt = P[idx];
+                const anchor = idx === 0 ? 'start' : (idx === series.length - 1 ? 'end' : 'middle');
+                return `<text x="${pt[0].toFixed(1)}" y="${H - 6}" text-anchor="${anchor}" fill="#64748B"
+                              font-size="9.5" font-family="ui-monospace, SFMono-Regular, monospace">${realDailySeries[idx].date}</text>`;
+            }).join('');
+
+            const dotsSvg = P.map((pt, i) => {
+                const isPeak = series[i] === Math.max(...series);
+                if (!isPeak && i !== P.length - 1) return '';
+                return `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="3.5" fill="${i === P.length - 1 ? '#1D4ED8' : '#C62828'}" stroke="#FFFFFF" stroke-width="1.5" />`;
+            }).join('');
+
+            svg.innerHTML = `
+                <defs>
+                    <linearGradient id="bentoRevAccArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#2563EB" stop-opacity="0.16" />
+                        <stop offset="100%" stop-color="#2563EB" stop-opacity="0.01" />
+                    </linearGradient>
+                </defs>
+                ${gridSvg}
+                ${xLabelsSvg}
+                <path d="${d} L${lastP[0].toFixed(1)},${baseY.toFixed(1)} L${P[0][0].toFixed(1)},${baseY.toFixed(1)} Z" fill="url(#bentoRevAccArea)" />
+                <path d="${d}" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+                ${dotsSvg}
+                <rect id="bentoRevHoverHit" x="${leftPad}" y="${topPad}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;" />
+                <g id="bentoRevHoverGroup" style="display:none;">
+                    <line id="bentoRevHoverLine" x1="0" y1="${topPad}" x2="0" y2="${baseY}" stroke="#64748B" stroke-dasharray="3 3" stroke-width="1" />
+                    <circle id="bentoRevHoverDot" cx="0" cy="0" r="4" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.8" />
+                </g>
+            `;
+        } else {
+            svg.innerHTML = `
+                <defs>
+                    <linearGradient id="bentoRevGradLine" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#10B981" />
+                        <stop offset="100%" stop-color="#059669" />
+                    </linearGradient>
+                    <linearGradient id="bentoRevGradArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#10B981" stop-opacity="0.22" />
+                        <stop offset="100%" stop-color="#10B981" stop-opacity="0.0" />
+                    </linearGradient>
+                </defs>
+                <path d="${d} L${lastP[0]},${H} L${P[0][0]},${H} Z" fill="url(#bentoRevGradArea)" id="bentoRevGradAreaPath" />
+                <path d="${d}" fill="none" stroke="url(#bentoRevGradLine)" stroke-width="2.2" stroke-linecap="round" id="bentoRevLinePath" />
+                <circle cx="${lastP[0]}" cy="${lastP[1]}" r="4" fill="#059669" stroke="#FFFFFF" stroke-width="1.8" id="bentoRevDot" />
+                <rect id="bentoRevHoverHit" width="${W}" height="${H}" fill="transparent" style="cursor:crosshair;" />
+                <g id="bentoRevHoverGroup" style="display:none;">
+                    <line id="bentoRevHoverLine" x1="0" y1="0" x2="0" y2="${H}" stroke="#94A3B8" stroke-dasharray="3 3" stroke-width="1" />
+                    <circle id="bentoRevHoverDot" cx="0" cy="0" r="4" fill="#059669" stroke="#FFFFFF" stroke-width="1.8" />
+                </g>
+            `;
+
+            // Entrance Choreography for Chart Line (V1 only)
+            const linePath = document.getElementById('bentoRevLinePath');
+            if (linePath && linePath.getTotalLength) {
+                const len = Math.ceil(linePath.getTotalLength());
+                linePath.style.strokeDasharray = len;
+                linePath.style.strokeDashoffset = len;
+                linePath.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.25s';
+                requestAnimationFrame(() => {
+                    linePath.style.strokeDashoffset = '0';
+                });
+            }
+            const areaPath = document.getElementById('bentoRevGradAreaPath');
+            if (areaPath) {
+                areaPath.style.opacity = '0';
+                areaPath.style.transition = 'opacity 0.8s ease 0.6s';
+                requestAnimationFrame(() => {
+                    areaPath.style.opacity = '1';
+                });
+            }
+            const revDot = document.getElementById('bentoRevDot');
+            if (revDot) {
+                revDot.style.transformOrigin = `${lastP[0]}px ${lastP[1]}px`;
+                revDot.style.transform = 'scale(0)';
+                revDot.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 1.1s';
+                requestAnimationFrame(() => {
+                    revDot.style.transform = 'scale(1)';
+                });
+            }
         }
 
         const hit = document.getElementById('bentoRevHoverHit');
@@ -1566,8 +1770,9 @@ $total_top_omset = array_sum(array_column($init_top_products, 'omset'));
 
         hit.addEventListener('mousemove', e => {
             const r = svg.getBoundingClientRect();
-            const mouseX = e.clientX - r.left;
-            const idx = Math.max(0, Math.min(series.length - 1, Math.round(((mouseX - 10) / (W - 20)) * (series.length - 1))));
+            const scaleX = W / (r.width || W);
+            const mouseX = (e.clientX - r.left) * scaleX;
+            const idx = Math.max(0, Math.min(series.length - 1, Math.round(((mouseX - leftPad) / plotW) * (series.length - 1))));
             const pt = P[idx];
             hGroup.style.display = 'block';
             hLine.setAttribute('x1', pt[0]);
@@ -1578,7 +1783,7 @@ $total_top_omset = array_sum(array_column($init_top_products, 'omset'));
             const item = realDailySeries[idx];
             const tipRows = [];
             if (item.omset > 0) {
-                tipRows.push({ label: 'Omset', value: 'Rp ' + Math.round(item.omset).toLocaleString('id-ID'), color: '#10B981' });
+                tipRows.push({ label: 'Omset', value: 'Rp ' + Math.round(item.omset).toLocaleString('id-ID'), color: v2Mode ? '#2563EB' : '#10B981' });
             }
             tipRows.push({ label: 'Follow Up', value: item.cnt + ' Aktivitas', color: '#3B82F6' });
             showTooltip(e.clientX, e.clientY, item.date, tipRows);
@@ -1590,9 +1795,11 @@ $total_top_omset = array_sum(array_column($init_top_products, 'omset'));
         });
     }
 
-    /* 2. Sessions Dual Wave Chart */
+    /* 2. Sessions Dual Wave Chart (V1 Only — dinonaktifkan pada Accurate V2) */
     let waveRaf = 0;
     function initSessionsChart() {
+        cancelAnimationFrame(waveRaf);
+        if (isSalesV2()) return;
         const box = document.getElementById('boxSessionsChart');
         const svg = document.getElementById('svgSessionsChart');
         if (!box || !svg) return;
@@ -1660,6 +1867,7 @@ $total_top_omset = array_sum(array_column($init_top_products, 'omset'));
     };
 
     function renderTreemap(periodIdx = 0) {
+        if (isSalesV2()) return;
         const container = document.getElementById('bentoTreemapContainer');
         if (!container) return;
 
@@ -1939,9 +2147,10 @@ $total_top_omset = array_sum(array_column($init_top_products, 'omset'));
 
         const elTotalQty = document.getElementById('bentoTopProdTotalQty');
         const elTotalOmset = document.getElementById('bentoTopProdTotalOmset');
-        if (window._hasBentoAnimated) {
+        if (window._hasBentoAnimated || isSalesV2()) {
             if (elTotalQty) elTotalQty.textContent = `${totalQty.toLocaleString('id-ID')} Unit`;
             if (elTotalOmset) elTotalOmset.textContent = `Rp ${totalOmset.toLocaleString('id-ID')}`;
+            window._hasBentoAnimated = true;
         } else {
             runCountUp('bentoTopProdTotalQty', totalQty, '', ' Unit', 900);
             runCountUp('bentoTopProdTotalOmset', totalOmset, 'Rp ', '', 1000);
@@ -1950,31 +2159,34 @@ $total_top_omset = array_sum(array_column($init_top_products, 'omset'));
     }
 
     function initAllBento() {
-        if (realRevenueTotal > 0) {
-            runCountUp('bentoRevVal', realRevenueTotal, '');
+        if (!isSalesV2()) {
+            if (realRevenueTotal > 0) {
+                runCountUp('bentoRevVal', realRevenueTotal, '');
+            }
+            runCountUp('bentoSessVal', <?= (int)$total_cust_val ?>, '');
         }
-        runCountUp('bentoSessVal', <?= (int)$total_cust_val ?>, '');
         initRevenueChart();
         initSessionsChart();
         renderTreemap(activeTreemapPeriod);
         renderFilteredProducts();
     }
 
-    window.addEventListener('load', initAllBento);
-    window.addEventListener('resize', () => {
-        initRevenueChart();
-        initSessionsChart();
-        renderTreemap(activeTreemapPeriod);
-        renderFilteredProducts();
-    });
-
-    if (window.ResizeObserver) {
-        const ro = new ResizeObserver(() => {
+    function handleBentoResize() {
+        const revBox = document.getElementById('boxRevenueChart');
+        if (revBox && Math.abs((revBox.clientWidth || 0) - lastRevBoxWidth) > 4) {
             initRevenueChart();
+        }
+        if (!isSalesV2()) {
             initSessionsChart();
             renderTreemap(activeTreemapPeriod);
-            renderFilteredProducts();
-        });
+        }
+    }
+
+    window.addEventListener('load', initAllBento);
+    window.addEventListener('resize', handleBentoResize);
+
+    if (window.ResizeObserver) {
+        const ro = new ResizeObserver(handleBentoResize);
         const root = document.querySelector('.bento-root');
         if (root) ro.observe(root);
     }
