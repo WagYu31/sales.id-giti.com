@@ -27,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $tgl_input = $_POST['tgl_input'];
         $kategori = $_POST['kategori'];
         $sumber_leads = loewix_normalize_sumber_leads($_POST['sumber_leads'] ?? '', $_POST['sumber_leads_custom'] ?? '');
+        $tidak_aktif = (isset($_POST['tidak_aktif']) && $_POST['tidak_aktif'] === 'Y') ? 'Y' : 'N';
         $sales_id = ($_SESSION['role'] == 'superadmin') ? ($_POST['sales_id'] ?: null) : $customer_fallback['sales_id'];
 
         $foto_toko = $customer_fallback['foto_toko'];
@@ -38,8 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             if (!move_uploaded_file($_FILES["foto_toko"]["tmp_name"], $target_file)) throw new Exception("Gagal mengunggah file baru.");
         }
 
-        $stmt_update_customer = $conn->prepare("UPDATE customers SET sales_id=?, tgl_input=?, nama_toko=?, kategori=?, sumber_leads=?, foto_toko=? WHERE id=?");
-        $stmt_update_customer->bind_param("isssssi", $sales_id, $tgl_input, $nama_toko, $kategori, $sumber_leads, $foto_toko, $customer_id);
+        $stmt_update_customer = $conn->prepare("UPDATE customers SET sales_id=?, tgl_input=?, nama_toko=?, kategori=?, sumber_leads=?, tidak_aktif=?, foto_toko=? WHERE id=?");
+        $stmt_update_customer->bind_param("issssssi", $sales_id, $tgl_input, $nama_toko, $kategori, $sumber_leads, $tidak_aktif, $foto_toko, $customer_id);
         if (!$stmt_update_customer->execute()) throw new Exception("Gagal update data utama: " . $stmt_update_customer->error);
         $stmt_update_customer->close();
         
@@ -234,6 +235,14 @@ $page_title = 'Edit Customer: ' . htmlspecialchars($customer['nama_toko']);
                     <div class="col-md-6" id="sumber_leads_custom_wrap" style="display: <?php echo $isCustomSumber ? 'block' : 'none'; ?>;">
                         <input type="text" class="form-control" id="sumber_leads_custom" name="sumber_leads_custom" maxlength="100" value="<?php echo $isCustomSumber ? htmlspecialchars($curSumber) : ''; ?>" placeholder="Contoh: Web Event IndoSecurity 2026 / IG Ads">
                     </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="tidak_aktif" name="tidak_aktif" value="Y" <?php if (($customer['tidak_aktif'] ?? 'N') === 'Y') echo 'checked'; ?>>
+                    <label class="form-check-label fw-semibold text-danger" for="tidak_aktif">
+                        Tandai Customer Sudah Tidak Aktif (Tutup / Berhenti Beroperasi)
+                    </label>
                 </div>
             </div>
             <?php if ($_SESSION['role'] == 'superadmin'): ?>

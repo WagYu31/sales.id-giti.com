@@ -18,7 +18,7 @@ $acc_boss_note = $_POST['acc_boss_note'] ?? null;
 $user_role = $_SESSION['role'];
 $user_id = $_SESSION['user_id'];
 
-$allowed_columns = ['deal', 'kandidat', 'potensial', 'acc_boss', 'lost_deal', 'sumber_leads'];
+$allowed_columns = ['deal', 'kandidat', 'potensial', 'acc_boss', 'lost_deal', 'sumber_leads', 'tidak_aktif'];
 if (empty($customer_id) || !in_array($status_type, $allowed_columns)) {
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'Permintaan tidak valid (parameter salah).']);
@@ -28,6 +28,9 @@ if (empty($customer_id) || !in_array($status_type, $allowed_columns)) {
 if ($status_type === 'sumber_leads') {
     loewix_ensure_sumber_leads_column($conn);
     $status_value = loewix_normalize_sumber_leads($_POST['status_value'] ?? '');
+} elseif ($status_type === 'tidak_aktif') {
+    loewix_ensure_sumber_leads_column($conn);
+    $status_value = (strtoupper(trim((string)$status_value)) === 'Y') ? 'Y' : 'N';
 }
 
 // if ($status_type === 'acc_boss' && $user_role !== 'superadmin') {
@@ -89,6 +92,12 @@ if ($stmt->execute()) {
             'message' => 'Sumber leads berhasil diperbarui.',
             'value'   => $status_value ?? '',
             'style'   => loewix_lead_source_style($status_value),
+        ]);
+    } elseif ($status_type === 'tidak_aktif') {
+        echo json_encode([
+            'success' => true,
+            'message' => ($status_value === 'Y') ? 'Customer ditandai Tidak Aktif.' : 'Customer dikembalikan ke status Aktif.',
+            'value'   => $status_value,
         ]);
     } else {
         echo json_encode(['success' => true, 'message' => 'Status berhasil diperbarui.']);

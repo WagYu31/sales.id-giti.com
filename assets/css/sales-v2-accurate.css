@@ -875,6 +875,12 @@ html[data-sales-version="v2"] .taste-source-select {
     min-width: 122px !important;
     height: 26px !important;
 }
+html[data-sales-version="v2"] .content-area table tbody tr.row-customer-inactive td {
+    background: #FFF5F5 !important;
+}
+html[data-sales-version="v2"] .content-area table tbody tr.row-customer-inactive:hover td {
+    background: #FEE2E2 !important;
+}
 html[data-sales-version="v2"] .btn-quick-fu,
 html[data-sales-version="v2"] .taste-icon-btn {
     border-radius: 4px !important;

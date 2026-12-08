@@ -18,26 +18,48 @@ if (!function_exists('loewix_ensure_sumber_leads_column')) {
             return false;
         }
 
+        // 1. Pastikan kolom `sumber_leads` ada
+        $hasSumber = false;
         $res = @$conn->query("SHOW COLUMNS FROM `customers` LIKE 'sumber_leads'");
         if ($res && $res->num_rows > 0) {
-            $checked = true;
-            return true;
+            $hasSumber = true;
+        } else {
+            if (@$conn->query("ALTER TABLE `customers` ADD COLUMN `sumber_leads` VARCHAR(100) DEFAULT NULL AFTER `kategori`")) {
+                @$conn->query("ALTER TABLE `customers` ADD INDEX `idx_customers_sumber_leads` (`sumber_leads`)");
+                $hasSumber = true;
+            } else {
+                $recheck = @$conn->query("SHOW COLUMNS FROM `customers` LIKE 'sumber_leads'");
+                $hasSumber = ($recheck && $recheck->num_rows > 0);
+            }
         }
 
-        $altered = @$conn->query("ALTER TABLE `customers` ADD COLUMN `sumber_leads` VARCHAR(100) DEFAULT NULL AFTER `kategori`");
-        if ($altered) {
-            @$conn->query("ALTER TABLE `customers` ADD INDEX `idx_customers_sumber_leads` (`sumber_leads`)");
-            $checked = true;
-            return true;
+        // 2. Pastikan kolom `tidak_aktif` ada (untuk menandai customer sudah tidak aktif / tutup)
+        $hasInactive = false;
+        $res2 = @$conn->query("SHOW COLUMNS FROM `customers` LIKE 'tidak_aktif'");
+        if ($res2 && $res2->num_rows > 0) {
+            $hasInactive = true;
+        } else {
+            if (@$conn->query("ALTER TABLE `customers` ADD COLUMN `tidak_aktif` CHAR(1) NOT NULL DEFAULT 'N' AFTER `deal`")) {
+                @$conn->query("ALTER TABLE `customers` ADD INDEX `idx_customers_tidak_aktif` (`tidak_aktif`)");
+                $hasInactive = true;
+            } else {
+                $recheck2 = @$conn->query("SHOW COLUMNS FROM `customers` LIKE 'tidak_aktif'");
+                $hasInactive = ($recheck2 && $recheck2->num_rows > 0);
+            }
         }
 
-        // Re-check jika ada race condition dari request paralel
-        $recheck = @$conn->query("SHOW COLUMNS FROM `customers` LIKE 'sumber_leads'");
-        if ($recheck && $recheck->num_rows > 0) {
+        if ($hasSumber && $hasInactive) {
             $checked = true;
             return true;
         }
         return false;
+    }
+}
+
+if (!function_exists('loewix_ensure_customer_extra_columns')) {
+    function loewix_ensure_customer_extra_columns($conn): bool
+    {
+        return loewix_ensure_sumber_leads_column($conn);
     }
 }
 

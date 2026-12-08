@@ -51,6 +51,7 @@ if ($result_qa) {
 $filter_kota = trim($_GET['filter_kota'] ?? '');
 $filter_kategori = trim($_GET['filter_kategori'] ?? '');
 $filter_sumber = trim($_GET['filter_sumber'] ?? '');
+$filter_aktif = trim($_GET['filter_aktif'] ?? '');
 $filter_sales = intval($_GET['filter_sales'] ?? 0);
 $filter_fu = trim($_GET['filter_fu'] ?? '');
 $search_keyword = trim($_GET['search'] ?? '');
@@ -95,6 +96,12 @@ if ($filter_sumber === '__EMPTY__') {
     $sql_where_conditions[] = "c.sumber_leads = ?";
     $params[] = $filter_sumber;
     $types .= 's';
+}
+
+if ($filter_aktif === 'aktif') {
+    $sql_where_conditions[] = "(c.tidak_aktif IS NULL OR c.tidak_aktif != 'Y')";
+} elseif ($filter_aktif === 'nonaktif') {
+    $sql_where_conditions[] = "c.tidak_aktif = 'Y'";
 }
 
 if ($filter_fu === 'sudah') {
@@ -168,7 +175,7 @@ $offset = ($page - 1) * $limit;
 // Fetch paginated customer records
 $sql = "
     SELECT 
-        c.id, c.tgl_input, c.nama_toko, c.deal, c.kandidat, c.sales_id, c.kategori, c.sumber_leads,
+        c.id, c.tgl_input, c.nama_toko, c.deal, c.tidak_aktif, c.kandidat, c.sales_id, c.kategori, c.sumber_leads,
         COALESCE(s.nama_lengkap, (SELECT s2.nama_lengkap FROM follow_ups fu2 JOIN sales s2 ON fu2.sales_id = s2.id WHERE fu2.customer_id = c.id AND fu2.deleted_at IS NULL ORDER BY fu2.id DESC LIMIT 1)) AS nama_sales,
         (SELECT GROUP_CONCAT(DISTINCT cp.nama_pic ORDER BY cp.id SEPARATOR '||') FROM customer_pics cp WHERE cp.customer_id = c.id AND cp.deleted_at IS NULL) AS all_pics,
         (SELECT GROUP_CONCAT(DISTINCT cp.tlp_pic ORDER BY cp.id SEPARATOR '||') FROM customer_pics cp WHERE cp.customer_id = c.id AND cp.deleted_at IS NULL) AS all_phones,
@@ -283,7 +290,8 @@ if ($active_sales_id > 0) {
             SUM(CASE WHEN c.id IN (SELECT DISTINCT fu_sub.customer_id FROM follow_ups fu_sub WHERE fu_sub.sales_id = ? AND fu_sub.deleted_at IS NULL) THEN 1 ELSE 0 END) as count_sudah_fu,
             SUM(CASE WHEN c.id NOT IN (SELECT DISTINCT fu_sub.customer_id FROM follow_ups fu_sub WHERE fu_sub.sales_id = ? AND fu_sub.deleted_at IS NULL) THEN 1 ELSE 0 END) as count_belum_fu,
             SUM(CASE WHEN c.kandidat = 'Y' THEN 1 ELSE 0 END) as count_kandidat,
-            SUM(CASE WHEN c.deal = 'Y' THEN 1 ELSE 0 END) as count_deal
+            SUM(CASE WHEN c.deal = 'Y' THEN 1 ELSE 0 END) as count_deal,
+            SUM(CASE WHEN c.tidak_aktif = 'Y' THEN 1 ELSE 0 END) as count_nonaktif
         FROM customers c
         WHERE {$stats_where_sql}
     ";
@@ -296,7 +304,8 @@ if ($active_sales_id > 0) {
             SUM(CASE WHEN c.id IN (SELECT DISTINCT fu_sub.customer_id FROM follow_ups fu_sub WHERE fu_sub.deleted_at IS NULL) THEN 1 ELSE 0 END) as count_sudah_fu,
             SUM(CASE WHEN c.id NOT IN (SELECT DISTINCT fu_sub.customer_id FROM follow_ups fu_sub WHERE fu_sub.deleted_at IS NULL) THEN 1 ELSE 0 END) as count_belum_fu,
             SUM(CASE WHEN c.kandidat = 'Y' THEN 1 ELSE 0 END) as count_kandidat,
-            SUM(CASE WHEN c.deal = 'Y' THEN 1 ELSE 0 END) as count_deal
+            SUM(CASE WHEN c.deal = 'Y' THEN 1 ELSE 0 END) as count_deal,
+            SUM(CASE WHEN c.tidak_aktif = 'Y' THEN 1 ELSE 0 END) as count_nonaktif
         FROM customers c
         WHERE {$stats_where_sql}
     ";
@@ -317,6 +326,7 @@ $stat_sudah_fu = (int)($stats_row['count_sudah_fu'] ?? 0);
 $stat_belum_fu = (int)($stats_row['count_belum_fu'] ?? 0);
 $stat_kandidat = (int)($stats_row['count_kandidat'] ?? 0);
 $stat_deal     = (int)($stats_row['count_deal'] ?? 0);
+$stat_nonaktif = (int)($stats_row['count_nonaktif'] ?? 0);
 
 // Hitung Total Kali Aktivitas FU (Berapa kali interaksi chat/telepon dilakukan)
 $stat_total_aktivitas = 0;
@@ -482,13 +492,13 @@ if ($active_sales_id > 0) {
 /* Status Filter Metrics Bar (Linear Segmented Style) */
 .taste-metrics-bar {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
     margin-bottom: 20px;
 }
-@media (max-width: 1280px) and (min-width: 992px) {
+@media (max-width: 1380px) and (min-width: 992px) {
     .taste-metrics-bar {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 @media (max-width: 991px) {
@@ -563,6 +573,7 @@ if ($active_sales_id > 0) {
 .dot-activity { background: #0284C7; box-shadow: 0 0 6px rgba(2, 132, 199, 0.6); }
 .dot-kandidat { background: #8B5CF6; box-shadow: 0 0 6px rgba(139, 92, 246, 0.6); }
 .dot-deal { background: #10B981; box-shadow: 0 0 6px rgba(16, 185, 129, 0.6); }
+.dot-nonaktif { background: #DC2626; box-shadow: 0 0 6px rgba(220, 38, 38, 0.55); }
 
 .taste-metric-val {
     font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
@@ -902,6 +913,40 @@ if ($active_sales_id > 0) {
     outline: none;
     border-color: #2563EB !important;
     box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+.switch-inactive:checked {
+    background-color: #DC2626 !important;
+    border-color: #B91C1C !important;
+}
+.switch-inactive:focus {
+    box-shadow: 0 0 0 0.2rem rgba(220, 38, 38, 0.22) !important;
+    border-color: #FCA5A5 !important;
+}
+.taste-inactive-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #FEF2F2;
+    color: #B91C1C;
+    border: 1px solid #FECACA;
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.taste-table tbody tr.row-customer-inactive td {
+    background: #FFF7F7 !important;
+}
+.taste-table tbody tr.row-customer-inactive:hover td {
+    background: #FEE2E2 !important;
+}
+.taste-table tbody tr.row-customer-inactive .taste-shop-name {
+    color: #64748B;
+    text-decoration: line-through;
+    text-decoration-color: rgba(220, 38, 38, 0.45);
 }
 .taste-city-pill {
     background: #EFF6FF;
@@ -2140,7 +2185,7 @@ if ($active_sales_id > 0) {
     <!-- KPI Status Segment Bar (Linear Style) -->
     <div class="taste-metrics-bar">
         <!-- 1. Total Customer -->
-        <a href="index.php#customer-section" class="taste-metric-item <?php if (empty($filter_fu)) echo 'active-metric'; ?>" title="Klik untuk menampilkan semua customer">
+        <a href="index.php#customer-section" class="taste-metric-item <?php if (empty($filter_fu) && empty($filter_aktif)) echo 'active-metric'; ?>" title="Klik untuk menampilkan semua customer">
             <div class="taste-metric-info">
                 <div class="taste-metric-label"><span class="indicator-dot dot-all"></span> Semua</div>
                 <div class="taste-metric-val"><?php echo number_format($stat_total); ?></div>
@@ -2194,7 +2239,7 @@ if ($active_sales_id > 0) {
             </div>
         </a>
 
-        <!-- 5. Deal -->
+        <!-- 6. Deal -->
         <a href="kandidat_customer.php?filter=acc_boss" class="taste-metric-item" title="Buka Halaman Customer Deal">
             <div class="taste-metric-info">
                 <div class="taste-metric-label" style="color:#059669;"><span class="indicator-dot dot-deal"></span> Deal Closing</div>
@@ -2202,6 +2247,17 @@ if ($active_sales_id > 0) {
             </div>
             <div class="taste-metric-icon" style="background:#ECFDF5; color:#059669;">
                 <i class="bi bi-patch-check-fill"></i>
+            </div>
+        </a>
+
+        <!-- 7. Non-Aktif -->
+        <a href="index.php?filter_aktif=nonaktif<?php echo $filter_sales ? '&filter_sales=' . $filter_sales : ''; ?>#customer-section" class="taste-metric-item <?php if ($filter_aktif === 'nonaktif') echo 'active-metric'; ?>" title="Klik untuk menampilkan customer yang ditandai Tidak Aktif">
+            <div class="taste-metric-info">
+                <div class="taste-metric-label" style="color:#DC2626;"><span class="indicator-dot dot-nonaktif"></span> Non-Aktif</div>
+                <div class="taste-metric-val" id="kpi-nonaktif-val" style="color:#B91C1C;"><?php echo number_format($stat_nonaktif); ?></div>
+            </div>
+            <div class="taste-metric-icon" style="background:#FEF2F2; color:#DC2626;">
+                <i class="bi bi-slash-circle-fill"></i>
             </div>
         </a>
     </div>
@@ -2306,7 +2362,7 @@ if ($active_sales_id > 0) {
             <div class="row g-2.5 align-items-end">
                 <!-- Filter Sales -->
                 <?php if ($_SESSION['role'] !== 'sales'): ?>
-                <div class="col-lg-3 col-md-6 col-12">
+                <div class="col-lg-2 col-md-4 col-12">
                     <label for="filter_sales" class="taste-filter-label">
                         <i class="bi bi-person-badge-fill text-info"></i> Sales PIC
                     </label>
@@ -2322,7 +2378,7 @@ if ($active_sales_id > 0) {
                 <?php endif; ?>
 
                 <!-- Filter Status Follow Up -->
-                <div class="<?php echo ($_SESSION['role'] !== 'sales') ? 'col-lg-3 col-md-6' : 'col-lg-4 col-md-6'; ?> col-12">
+                <div class="<?php echo ($_SESSION['role'] !== 'sales') ? 'col-lg-2 col-md-4' : 'col-lg-3 col-md-4'; ?> col-12">
                     <label for="filter_fu" class="taste-filter-label">
                         <i class="bi bi-telephone-outbound-fill text-success"></i> Status Follow Up
                     </label>
@@ -2333,8 +2389,20 @@ if ($active_sales_id > 0) {
                     </select>
                 </div>
 
+                <!-- Filter Status Aktif / Non-Aktif -->
+                <div class="<?php echo ($_SESSION['role'] !== 'sales') ? 'col-lg-3 col-md-4' : 'col-lg-3 col-md-4'; ?> col-12">
+                    <label for="filter_aktif" class="taste-filter-label">
+                        <i class="bi bi-activity text-danger"></i> Status Customer
+                    </label>
+                    <select name="filter_aktif" id="filter_aktif" class="form-select taste-select">
+                        <option value="">Semua (Aktif &amp; Non-Aktif)</option>
+                        <option value="aktif" <?php if ($filter_aktif === 'aktif') echo 'selected'; ?>>✅ Customer Aktif</option>
+                        <option value="nonaktif" <?php if ($filter_aktif === 'nonaktif') echo 'selected'; ?>>🚫 Tidak Aktif / Tutup</option>
+                    </select>
+                </div>
+
                 <!-- Entri Per Halaman -->
-                <div class="<?php echo ($_SESSION['role'] !== 'sales') ? 'col-lg-2 col-md-6' : 'col-lg-3 col-md-6'; ?> col-12">
+                <div class="<?php echo ($_SESSION['role'] !== 'sales') ? 'col-lg-2 col-md-6' : 'col-lg-2 col-md-4'; ?> col-12">
                     <label for="limit" class="taste-filter-label">
                         <i class="bi bi-layers-fill text-primary"></i> Entri Per Halaman
                     </label>
@@ -2347,11 +2415,11 @@ if ($active_sales_id > 0) {
                 </div>
 
                 <!-- Action Buttons -->
-                <div class="<?php echo ($_SESSION['role'] !== 'sales') ? 'col-lg-4 col-md-12' : 'col-lg-5 col-md-12'; ?> col-12 d-flex gap-2">
+                <div class="<?php echo ($_SESSION['role'] !== 'sales') ? 'col-lg-3 col-md-6' : 'col-lg-4 col-md-12'; ?> col-12 d-flex gap-2">
                     <button type="submit" class="taste-btn-apply flex-grow-1">
                         <i class="bi bi-funnel-fill"></i> Terapkan Filter
                     </button>
-                    <?php if (!empty($search_keyword) || !empty($filter_kota) || !empty($filter_kategori) || !empty($filter_sumber) || $filter_sales > 0 || !empty($filter_fu) || $limit != 25): ?>
+                    <?php if (!empty($search_keyword) || !empty($filter_kota) || !empty($filter_kategori) || !empty($filter_sumber) || !empty($filter_aktif) || $filter_sales > 0 || !empty($filter_fu) || $limit != 25): ?>
                         <a href="index.php#customer-section" class="taste-btn-reset" title="Reset Filter">
                             <i class="bi bi-arrow-counterclockwise"></i> Reset
                         </a>
@@ -2382,6 +2450,7 @@ if ($active_sales_id > 0) {
                         <th class="text-center" style="width: 52px;">FU</th>
                         <th class="text-center" style="width: 72px;">KANDIDAT</th>
                         <th class="text-center" style="width: 60px;">DEAL</th>
+                        <th class="text-center" style="width: 78px;" title="Tandai jika customer sudah tidak aktif / tutup">NON-AKTIF</th>
                         <th class="text-center" style="width: 52px;">MAPS</th>
                         <th class="text-center" style="width: 146px;">AKSI</th>
                     </tr>
@@ -2407,8 +2476,9 @@ if ($active_sales_id > 0) {
                         if (empty($primary_pic) && !empty($pics)) $primary_pic = $pics[0];
                         if (empty($primary_phone) && !empty($phones)) $primary_phone = preg_replace('/[^0-9]/', '', $phones[0]);
                         $city_val = trim($customer['all_cities'] ?? '-');
+                        $is_inactive = (($customer['tidak_aktif'] ?? 'N') === 'Y');
                         ?>
-                        <tr id="customer-row-<?php echo $customer['id']; ?>">
+                        <tr id="customer-row-<?php echo $customer['id']; ?>" class="<?php echo $is_inactive ? 'row-customer-inactive' : ''; ?>">
                             <td class="td-col-check text-center">
                                 <input type="checkbox" class="form-check-input row-broadcast-check"
                                        value="<?php echo $customer['id']; ?>"
@@ -2425,7 +2495,10 @@ if ($active_sales_id > 0) {
                             <td>
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="taste-shop-icon"><i class="bi bi-shop"></i></div>
-                                    <div class="taste-shop-name"><?php echo htmlspecialchars($customer['nama_toko']); ?></div>
+                                    <div class="d-flex align-items-center flex-wrap gap-1">
+                                        <div class="taste-shop-name"><?php echo htmlspecialchars($customer['nama_toko']); ?></div>
+                                        <span class="taste-inactive-tag <?php echo $is_inactive ? '' : 'd-none'; ?>">NON-AKTIF</span>
+                                    </div>
                                 </div>
                             </td>
                             <td>
@@ -2526,6 +2599,11 @@ if ($active_sales_id > 0) {
                                <div class="form-check form-switch d-flex justify-content-center mb-0"><input class="form-check-input status-checkbox" type="checkbox" role="switch" data-type="deal" data-customer-id="<?php echo $customer['id']; ?>" <?php if ($customer['deal'] == 'Y') echo 'checked'; ?>></div>
                             </td>
                             <td class="text-center">
+                                <div class="form-check form-switch d-flex justify-content-center mb-0">
+                                    <input class="form-check-input status-checkbox switch-inactive" type="checkbox" role="switch" data-type="tidak_aktif" data-customer-id="<?php echo $customer['id']; ?>" title="Tandai jika customer sudah tidak aktif / tutup" <?php if ($is_inactive) echo 'checked'; ?>>
+                                </div>
+                            </td>
+                            <td class="text-center">
                                 <?php if (!empty($customer['primary_map_link'])): ?>
                                     <a href="<?php echo htmlspecialchars($customer['primary_map_link']); ?>" target="_blank" class="taste-icon-btn map" title="Buka di Google Maps"><i class="bi bi-geo-alt-fill"></i></a>
                                 <?php else: ?>
@@ -2548,7 +2626,7 @@ if ($active_sales_id > 0) {
                         </tr>
                         <?php endforeach; ?>
                         <?php else: ?>
-                            <tr><td colspan="13" class="text-center p-4 text-muted">Belum ada data customer yang sesuai dengan filter ini.</td></tr>
+                            <tr><td colspan="14" class="text-center p-4 text-muted">Belum ada data customer yang sesuai dengan filter ini.</td></tr>
                         <?php endif; ?>
                 </tbody>
             </table>
@@ -2566,6 +2644,7 @@ if ($active_sales_id > 0) {
                         'filter_kota' => $filter_kota,
                         'filter_kategori' => $filter_kategori,
                         'filter_sumber' => $filter_sumber,
+                        'filter_aktif' => $filter_aktif,
                         'filter_sales' => $filter_sales,
                         'filter_fu' => $filter_fu,
                         'search' => $search_keyword,
@@ -3467,6 +3546,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 .then(data => {
                     if (data.success) {
                         showNotification(data.message, true);
+                        if (statusType === 'tidak_aktif') {
+                            const rowEl = document.getElementById('customer-row-' + customerId);
+                            if (rowEl) {
+                                rowEl.classList.toggle('row-customer-inactive', checkbox.checked);
+                                const tagEl = rowEl.querySelector('.taste-inactive-tag');
+                                if (tagEl) tagEl.classList.toggle('d-none', !checkbox.checked);
+                            }
+                            const kpiEl = document.getElementById('kpi-nonaktif-val');
+                            if (kpiEl) {
+                                const cur = parseInt((kpiEl.textContent || '0').replace(/[^0-9]/g, ''), 10) || 0;
+                                const next = Math.max(0, cur + (checkbox.checked ? 1 : -1));
+                                kpiEl.textContent = next.toLocaleString('en-US');
+                            }
+                        }
                     } else {
                         showNotification(data.message, false);
                         checkbox.checked = !checkbox.checked;
@@ -3560,7 +3653,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     if ($.fn.select2) {
-        $('#filter_kota, #filter_kategori, #filter_sumber, #filter_sales, #filter_fu, #limit').select2({
+        $('#filter_kota, #filter_kategori, #filter_sumber, #filter_aktif, #filter_sales, #filter_fu, #limit').select2({
             theme: 'bootstrap-5',
             width: '100%',
             dropdownAutoWidth: true
@@ -4315,6 +4408,7 @@ async function handleTargetModeChange() {
             filter_kota: urlParams.get('filter_kota') || '',
             filter_kategori: urlParams.get('filter_kategori') || '',
             filter_sumber: urlParams.get('filter_sumber') || '',
+            filter_aktif: urlParams.get('filter_aktif') || '',
             filter_sales: urlParams.get('filter_sales') || '',
             filter_fu: urlParams.get('filter_fu') || '',
             search: urlParams.get('search') || '',

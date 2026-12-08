@@ -931,6 +931,7 @@ if ($action === 'get_filter_targets') {
     $filter_kota = trim($_POST['filter_kota'] ?? '');
     $filter_kategori = trim($_POST['filter_kategori'] ?? '');
     $filter_sumber = trim($_POST['filter_sumber'] ?? '');
+    $filter_aktif = trim($_POST['filter_aktif'] ?? '');
     $filter_sales = intval($_POST['filter_sales'] ?? 0);
     $filter_fu = trim($_POST['filter_fu'] ?? '');
     $search_keyword = trim($_POST['search'] ?? '');
@@ -971,6 +972,13 @@ if ($action === 'get_filter_targets') {
         $sql_where_conditions[] = "c.sumber_leads = ?";
         $params[] = $filter_sumber;
         $types .= 's';
+    }
+
+    if ($filter_aktif === 'nonaktif') {
+        $sql_where_conditions[] = "c.tidak_aktif = 'Y'";
+    } else {
+        // Default: kecualikan customer Non-Aktif dari target WhatsApp Broadcast
+        $sql_where_conditions[] = "(c.tidak_aktif IS NULL OR c.tidak_aktif != 'Y')";
     }
 
     if ($filter_fu === 'sudah') {

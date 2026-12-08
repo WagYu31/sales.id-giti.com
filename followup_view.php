@@ -27,7 +27,7 @@ if (!isset($_GET['customer_id']) || !is_numeric($_GET['customer_id'])) {
 $customer_id = (int)$_GET['customer_id'];
 
 // 1. Ambil Data utama customer
-$stmt_cust = $conn->prepare("SELECT c.nama_toko, c.tgl_input, c.kategori, c.sumber_leads, c.foto_toko, c.sales_id, s.nama_lengkap as nama_sales FROM customers c LEFT JOIN sales s ON c.sales_id = s.id WHERE c.id = ? AND c.deleted_at IS NULL");
+$stmt_cust = $conn->prepare("SELECT c.nama_toko, c.tgl_input, c.kategori, c.sumber_leads, c.tidak_aktif, c.foto_toko, c.sales_id, s.nama_lengkap as nama_sales FROM customers c LEFT JOIN sales s ON c.sales_id = s.id WHERE c.id = ? AND c.deleted_at IS NULL");
 $stmt_cust->bind_param("i", $customer_id);
 $stmt_cust->execute();
 $customer_result = $stmt_cust->get_result();
@@ -82,6 +82,15 @@ $followups_result = $stmt_fu->get_result();
                     <span class="badge border" style="font-size: 11.5px; background: <?php echo $detSrcMeta['bg']; ?>; color: <?php echo $detSrcMeta['color']; ?>; border-color: <?php echo $detSrcMeta['border']; ?> !important;">
                         <i class="bi <?php echo $detSrcMeta['icon']; ?> me-1"></i> Sumber Leads: <?php echo htmlspecialchars($detSrcVal !== '' ? $detSrcVal : 'Belum Diisi'); ?>
                     </span>
+                    <?php if (($customer['tidak_aktif'] ?? 'N') === 'Y'): ?>
+                        <span class="badge border" style="font-size: 11.5px; background: #FEF2F2; color: #B91C1C; border-color: #FECACA !important;">
+                            <i class="bi bi-slash-circle-fill me-1"></i> Status: NON-AKTIF
+                        </span>
+                    <?php else: ?>
+                        <span class="badge border" style="font-size: 11.5px; background: #ECFDF5; color: #047857; border-color: #A7F3D0 !important;">
+                            <i class="bi bi-check-circle-fill me-1"></i> Status: Aktif
+                        </span>
+                    <?php endif; ?>
                 </div>
                 <hr>
                 <div class="row">
