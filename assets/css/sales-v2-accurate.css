@@ -380,6 +380,7 @@ html[data-sales-version="v2"] .role-hero-banner,
 html[data-sales-version="v2"] .hero-banner-tiptok,
 html[data-sales-version="v2"] .hero-banner-invoice,
 html[data-sales-version="v2"] .audit-summary-hero,
+html[data-sales-version="v2"] .cust-add-hero,
 html[data-sales-version="v2"] .detail-store-banner {
     background: #FFFFFF !important;
     background-image: none !important;
@@ -413,6 +414,7 @@ html[data-sales-version="v2"] .hero-banner-tiptok::before,
 html[data-sales-version="v2"] .hero-banner-tiptok::after,
 html[data-sales-version="v2"] .hero-banner-invoice::before,
 html[data-sales-version="v2"] .hero-banner-invoice::after,
+html[data-sales-version="v2"] .cust-add-hero::before,
 html[data-sales-version="v2"] .kpi-deco-circle {
     display: none !important;
 }
@@ -424,6 +426,7 @@ html[data-sales-version="v2"] .ads-hero-title,
 html[data-sales-version="v2"] .kandidat-hero-title,
 html[data-sales-version="v2"] .maint-hero-title,
 html[data-sales-version="v2"] .role-hero-title,
+html[data-sales-version="v2"] .cust-add-title,
 html[data-sales-version="v2"] .hero-title,
 html[data-sales-version="v2"] .hero-banner-tiptok h1,
 html[data-sales-version="v2"] .hero-banner-tiptok h2,
@@ -446,6 +449,7 @@ html[data-sales-version="v2"] .ads-hero-subtitle,
 html[data-sales-version="v2"] .kandidat-hero-subtitle,
 html[data-sales-version="v2"] .maint-hero-subtitle,
 html[data-sales-version="v2"] .role-hero-sub,
+html[data-sales-version="v2"] .cust-add-subtitle,
 html[data-sales-version="v2"] .hero-subtitle,
 html[data-sales-version="v2"] .hero-desc,
 html[data-sales-version="v2"] .hero-banner-tiptok p,
@@ -474,6 +478,7 @@ html[data-sales-version="v2"] .ads-hero .d-flex.align-items-center.gap-2.mb-2 {
     color: #2563EB !important;
 }
 html[data-sales-version="v2"] .hero-tag,
+html[data-sales-version="v2"] .cust-add-breadcrumb,
 html[data-sales-version="v2"] .role-hero-badge {
     background: #EFF6FF !important;
     color: #1D4ED8 !important;
@@ -856,11 +861,19 @@ html[data-sales-version="v2"] .taste-sales-badge {
 }
 html[data-sales-version="v2"] .taste-wa-pill,
 html[data-sales-version="v2"] .taste-category-pill,
+html[data-sales-version="v2"] .taste-source-pill,
 html[data-sales-version="v2"] .taste-city-pill,
 html[data-sales-version="v2"] .taste-fu-pill {
     border-radius: 3px !important;
     padding: 1px 6px !important;
     font-size: 11px !important;
+}
+html[data-sales-version="v2"] .taste-source-select {
+    border-radius: 3px !important;
+    padding: 2px 22px 2px 7px !important;
+    font-size: 11px !important;
+    min-width: 122px !important;
+    height: 26px !important;
 }
 html[data-sales-version="v2"] .btn-quick-fu,
 html[data-sales-version="v2"] .taste-icon-btn {

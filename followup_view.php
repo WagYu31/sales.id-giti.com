@@ -2,6 +2,8 @@
 // followup_view.php
 $page_title = "Detail Follow Up";
 require_once 'includes/db.php';
+require_once 'includes/lead_source_helper.php';
+loewix_ensure_sumber_leads_column($conn);
 require_once 'includes/header.php';
 
 // Fungsi helper untuk ikon file (tidak berubah)
@@ -25,7 +27,7 @@ if (!isset($_GET['customer_id']) || !is_numeric($_GET['customer_id'])) {
 $customer_id = (int)$_GET['customer_id'];
 
 // 1. Ambil Data utama customer
-$stmt_cust = $conn->prepare("SELECT c.nama_toko, c.tgl_input, c.foto_toko, c.sales_id, s.nama_lengkap as nama_sales FROM customers c LEFT JOIN sales s ON c.sales_id = s.id WHERE c.id = ? AND c.deleted_at IS NULL");
+$stmt_cust = $conn->prepare("SELECT c.nama_toko, c.tgl_input, c.kategori, c.sumber_leads, c.foto_toko, c.sales_id, s.nama_lengkap as nama_sales FROM customers c LEFT JOIN sales s ON c.sales_id = s.id WHERE c.id = ? AND c.deleted_at IS NULL");
 $stmt_cust->bind_param("i", $customer_id);
 $stmt_cust->execute();
 $customer_result = $stmt_cust->get_result();
@@ -65,10 +67,22 @@ $followups_result = $stmt_fu->get_result();
             </div>
             <div class="col-md-9">
                 <h3 class="text-capitalize"><?php echo htmlspecialchars($customer['nama_toko']); ?></h3>
-                <p class="text-muted">
+                <p class="text-muted mb-2">
                     Sales Penanggung Jawab: <strong><?php echo htmlspecialchars($customer['nama_sales'] ?? 'N/A'); ?></strong> | 
                     Tanggal Input: <strong><?php echo date('d M Y', strtotime($customer['tgl_input'])); ?></strong>
                 </p>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="badge bg-light text-dark border" style="font-size: 11.5px;">
+                        <i class="bi bi-tag-fill text-primary me-1"></i> Kategori: <?php echo htmlspecialchars($customer['kategori'] ?: '-'); ?>
+                    </span>
+                    <?php
+                    $detSrcVal = trim((string)($customer['sumber_leads'] ?? ''));
+                    $detSrcMeta = loewix_lead_source_style($detSrcVal);
+                    ?>
+                    <span class="badge border" style="font-size: 11.5px; background: <?php echo $detSrcMeta['bg']; ?>; color: <?php echo $detSrcMeta['color']; ?>; border-color: <?php echo $detSrcMeta['border']; ?> !important;">
+                        <i class="bi <?php echo $detSrcMeta['icon']; ?> me-1"></i> Sumber Leads: <?php echo htmlspecialchars($detSrcVal !== '' ? $detSrcVal : 'Belum Diisi'); ?>
+                    </span>
+                </div>
                 <hr>
                 <div class="row">
                     <div class="col-lg-6">

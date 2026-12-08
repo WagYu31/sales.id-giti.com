@@ -2,6 +2,8 @@
 // customer_edit.php
 $page_title = 'Edit Customer';
 require_once 'includes/db.php';
+require_once 'includes/lead_source_helper.php';
+loewix_ensure_sumber_leads_column($conn);
 
 if (!isset($_SESSION['user_id']) || !isset($_GET['id']) || !is_numeric($_GET['id'])) {
     header('Location: login.php');
@@ -24,6 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $nama_toko = $_POST['nama_toko'];
         $tgl_input = $_POST['tgl_input'];
         $kategori = $_POST['kategori'];
+        $sumber_leads = loewix_normalize_sumber_leads($_POST['sumber_leads'] ?? '', $_POST['sumber_leads_custom'] ?? '');
         $sales_id = ($_SESSION['role'] == 'superadmin') ? ($_POST['sales_id'] ?: null) : $customer_fallback['sales_id'];
 
         $foto_toko = $customer_fallback['foto_toko'];
@@ -35,8 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             if (!move_uploaded_file($_FILES["foto_toko"]["tmp_name"], $target_file)) throw new Exception("Gagal mengunggah file baru.");
         }
 
-        $stmt_update_customer = $conn->prepare("UPDATE customers SET sales_id=?, tgl_input=?, nama_toko=?, kategori=?, foto_toko=? WHERE id=?");
-        $stmt_update_customer->bind_param("issssi", $sales_id, $tgl_input, $nama_toko, $kategori, $foto_toko, $customer_id);
+        $stmt_update_customer = $conn->prepare("UPDATE customers SET sales_id=?, tgl_input=?, nama_toko=?, kategori=?, sumber_leads=?, foto_toko=? WHERE id=?");
+        $stmt_update_customer->bind_param("isssssi", $sales_id, $tgl_input, $nama_toko, $kategori, $sumber_leads, $foto_toko, $customer_id);
         if (!$stmt_update_customer->execute()) throw new Exception("Gagal update data utama: " . $stmt_update_customer->error);
         $stmt_update_customer->close();
         
@@ -205,6 +208,34 @@ $page_title = 'Edit Customer: ' . htmlspecialchars($customer['nama_toko']);
                     <!--</div>-->
                 </div>
             </div>
+            <?php
+            $curSumber = trim((string)($customer['sumber_leads'] ?? ''));
+            $sumberPresets = loewix_lead_source_flat();
+            $isCustomSumber = ($curSumber !== '' && !in_array($curSumber, $sumberPresets, true));
+            ?>
+            <div class="mb-3">
+                <label for="sumber_leads" class="form-label">Sumber / Asal Leads (Sosial Media / Web Event)</label>
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <select class="form-select" id="sumber_leads" name="sumber_leads">
+                            <option value="">-- Pilih Sumber Leads --</option>
+                            <?php foreach (loewix_lead_source_groups() as $grpName => $grpOpts): ?>
+                                <optgroup label="<?php echo htmlspecialchars($grpName); ?>">
+                                    <?php foreach ($grpOpts as $opt): ?>
+                                        <option value="<?php echo htmlspecialchars($opt); ?>" <?php if (!$isCustomSumber && $curSumber === $opt) echo 'selected'; ?>>
+                                            <?php echo htmlspecialchars($opt); ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </optgroup>
+                            <?php endforeach; ?>
+                            <option value="__CUSTOM__" <?php if ($isCustomSumber) echo 'selected'; ?>>✏️ Lainnya / Tulis Manual (Nama Event / Sosmed)...</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6" id="sumber_leads_custom_wrap" style="display: <?php echo $isCustomSumber ? 'block' : 'none'; ?>;">
+                        <input type="text" class="form-control" id="sumber_leads_custom" name="sumber_leads_custom" maxlength="100" value="<?php echo $isCustomSumber ? htmlspecialchars($curSumber) : ''; ?>" placeholder="Contoh: Web Event IndoSecurity 2026 / IG Ads">
+                    </div>
+                </div>
+            </div>
             <?php if ($_SESSION['role'] == 'superadmin'): ?>
             <div class="mb-3">
                 <label for="sales_id" class="form-label">Assign ke Sales</label>
@@ -318,6 +349,18 @@ document.addEventListener('DOMContentLoaded', function() {
             </div>
         </div>`;
     document.getElementById('add-address-btn').addEventListener('click', () => addDynamicItem('address-container', addressTemplate));
+
+    const srcSelect = document.getElementById('sumber_leads');
+    const srcCustomWrap = document.getElementById('sumber_leads_custom_wrap');
+    const srcCustomInput = document.getElementById('sumber_leads_custom');
+    if (srcSelect && srcCustomWrap) {
+        const syncCustomSource = () => {
+            const isCustom = srcSelect.value === '__CUSTOM__';
+            srcCustomWrap.style.display = isCustom ? 'block' : 'none';
+            if (isCustom && srcCustomInput) srcCustomInput.focus();
+        };
+        srcSelect.addEventListener('change', syncCustomSource);
+    }
 });
 </script>
 

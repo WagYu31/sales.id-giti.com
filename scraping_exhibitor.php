@@ -1218,9 +1218,13 @@ if (isset($_POST['action']) && $_POST['action'] === 'add_to_crm') {
     if (!empty($exhibitor['website'])) $notes_parts[] = "Web: {$exhibitor['website']}";
     $acc_note = $conn->real_escape_string(implode(" | ", $notes_parts));
 
+    require_once __DIR__ . '/includes/lead_source_helper.php';
+    loewix_ensure_sumber_leads_column($conn);
+    $sumber_leads_ev = $conn->real_escape_string('Web Event / Pameran');
+
     $ins_sql = "
-        INSERT INTO customers (sales_id, tgl_input, nama_toko, kategori, deal, kandidat, potensial, acc_boss, acc_boss_note)
-        VALUES ($sales_id, '$tgl_input', '$nama_toko', '$kategori', '$deal', '$kandidat', '$potensial', '$acc_boss', '$acc_note')
+        INSERT INTO customers (sales_id, tgl_input, nama_toko, kategori, sumber_leads, deal, kandidat, potensial, acc_boss, acc_boss_note)
+        VALUES ($sales_id, '$tgl_input', '$nama_toko', '$kategori', '$sumber_leads_ev', '$deal', '$kandidat', '$potensial', '$acc_boss', '$acc_note')
     ";
 
     if ($conn->query($ins_sql)) {

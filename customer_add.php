@@ -5,6 +5,8 @@ ob_start();
 // customer_add.php
 $page_title = 'Tambah Customer Baru';
 require_once 'includes/db.php';
+require_once 'includes/lead_source_helper.php';
+loewix_ensure_sumber_leads_column($conn);
 
 // 1. Cek Sesi (Logika)
 if (!isset($_SESSION['user_id'])) {
@@ -23,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $tgl_input = $_POST['tgl_input'];
         $nama_toko = $_POST['nama_toko'];
         $kategori = $_POST['kategori'];
+        $sumber_leads = loewix_normalize_sumber_leads($_POST['sumber_leads'] ?? '', $_POST['sumber_leads_custom'] ?? '');
         $sales_id = ($_SESSION['role'] == 'superadmin') ? ($_POST['sales_id'] ?: null) : $_SESSION['user_id'];
 
         $foto_toko = null;
@@ -36,8 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             }
         }
 
-        $stmt_customer = $conn->prepare("INSERT INTO customers (sales_id, tgl_input, nama_toko, kategori, foto_toko) VALUES (?, ?, ?, ?, ?)");
-        $stmt_customer->bind_param("issss", $sales_id, $tgl_input, $nama_toko, $kategori, $foto_toko);
+        $stmt_customer = $conn->prepare("INSERT INTO customers (sales_id, tgl_input, nama_toko, kategori, sumber_leads, foto_toko) VALUES (?, ?, ?, ?, ?, ?)");
+        $stmt_customer->bind_param("isssss", $sales_id, $tgl_input, $nama_toko, $kategori, $sumber_leads, $foto_toko);
         if (!$stmt_customer->execute()) throw new Exception("Gagal menyimpan data customer utama: " . $stmt_customer->error);
         
         $customer_id = $conn->insert_id;
@@ -464,6 +467,29 @@ require_once 'includes/header.php';
                 </div>
             </div>
 
+            <div class="mt-4">
+                <label for="sumber_leads" class="form-label-custom">Sumber / Asal Leads (Sosial Media / Web Event)</label>
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <select class="form-select form-select-custom" id="sumber_leads" name="sumber_leads">
+                            <option value="">-- Pilih Sumber Leads (Opsional) --</option>
+                            <?php foreach (loewix_lead_source_groups() as $grpName => $grpOpts): ?>
+                                <optgroup label="<?php echo htmlspecialchars($grpName); ?>">
+                                    <?php foreach ($grpOpts as $opt): ?>
+                                        <option value="<?php echo htmlspecialchars($opt); ?>"><?php echo htmlspecialchars($opt); ?></option>
+                                    <?php endforeach; ?>
+                                </optgroup>
+                            <?php endforeach; ?>
+                            <option value="__CUSTOM__">✏️ Lainnya / Tulis Manual (Nama Event / Sosmed)...</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6" id="sumber_leads_custom_wrap" style="display: none;">
+                        <input type="text" class="form-control form-control-custom" id="sumber_leads_custom" name="sumber_leads_custom" maxlength="100" placeholder="Contoh: Web Event IndoSecurity 2026 / IG Ads">
+                    </div>
+                </div>
+                <small class="text-muted" style="font-size:11.5px;">Catat asal customer (Instagram, Facebook, TikTok, Web Event / Pameran, Google Maps, Sales Canvasing, dll.).</small>
+            </div>
+
             <?php if ($_SESSION['role'] == 'superadmin'): ?>
             <div class="mt-4">
                 <label for="sales_id" class="form-label-custom">Assign ke Sales Representative</label>
@@ -625,6 +651,19 @@ document.addEventListener('DOMContentLoaded', function() {
             </div>
         </div>`;
     document.getElementById('add-address-btn').addEventListener('click', () => addDynamicItem('address-container', addressTemplate));
+
+    const srcSelect = document.getElementById('sumber_leads');
+    const srcCustomWrap = document.getElementById('sumber_leads_custom_wrap');
+    const srcCustomInput = document.getElementById('sumber_leads_custom');
+    if (srcSelect && srcCustomWrap) {
+        const syncCustomSource = () => {
+            const isCustom = srcSelect.value === '__CUSTOM__';
+            srcCustomWrap.style.display = isCustom ? 'block' : 'none';
+            if (isCustom && srcCustomInput) srcCustomInput.focus();
+        };
+        srcSelect.addEventListener('change', syncCustomSource);
+        syncCustomSource();
+    }
 });
 </script>
 

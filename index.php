@@ -1,6 +1,8 @@
 <?php
 $page_title = 'Daftar Customer & Forum Q&A Sales';
 require_once 'includes/db.php';
+require_once 'includes/lead_source_helper.php';
+loewix_ensure_sumber_leads_column($conn);
 require_once 'includes/header.php';
 
 // --- 1. FETCH Q&A DATA FOR FORUM SECTION ---
@@ -48,6 +50,7 @@ if ($result_qa) {
 // --- 2. FETCH CUSTOMER DATA FOR DAFTAR CUSTOMER SECTION ---
 $filter_kota = trim($_GET['filter_kota'] ?? '');
 $filter_kategori = trim($_GET['filter_kategori'] ?? '');
+$filter_sumber = trim($_GET['filter_sumber'] ?? '');
 $filter_sales = intval($_GET['filter_sales'] ?? 0);
 $filter_fu = trim($_GET['filter_fu'] ?? '');
 $search_keyword = trim($_GET['search'] ?? '');
@@ -86,6 +89,14 @@ if (!empty($filter_kategori)) {
     $types .= 's';
 }
 
+if ($filter_sumber === '__EMPTY__') {
+    $sql_where_conditions[] = "(c.sumber_leads IS NULL OR TRIM(c.sumber_leads) = '')";
+} elseif (!empty($filter_sumber)) {
+    $sql_where_conditions[] = "c.sumber_leads = ?";
+    $params[] = $filter_sumber;
+    $types .= 's';
+}
+
 if ($filter_fu === 'sudah') {
     if ($active_sales_id > 0) {
         $sql_where_conditions[] = "c.id IN (SELECT DISTINCT customer_id FROM follow_ups WHERE sales_id = ? AND deleted_at IS NULL)";
@@ -117,22 +128,24 @@ if (!empty($search_keyword)) {
             $word_like = '%' . $word . '%';
             $word_conditions[] = "(
                 c.nama_toko LIKE ? 
+                OR c.sumber_leads LIKE ?
                 OR c.id IN (SELECT customer_id FROM customer_pics WHERE deleted_at IS NULL AND (nama_pic LIKE ? OR tlp_pic LIKE ?))
                 OR c.id IN (SELECT customer_id FROM customer_addresses WHERE deleted_at IS NULL AND (alamat LIKE ? OR kota LIKE ?))
             )";
-            array_push($params, $word_like, $word_like, $word_like, $word_like, $word_like);
-            $types .= 'sssss';
+            array_push($params, $word_like, $word_like, $word_like, $word_like, $word_like, $word_like);
+            $types .= 'ssssss';
         }
         $sql_where_conditions[] = "(" . implode(' AND ', $word_conditions) . ")";
     } else {
         $like_kw = '%' . $search_keyword . '%';
         $sql_where_conditions[] = "(
             c.nama_toko LIKE ? 
+            OR c.sumber_leads LIKE ?
             OR c.id IN (SELECT customer_id FROM customer_pics WHERE deleted_at IS NULL AND (nama_pic LIKE ? OR tlp_pic LIKE ?))
             OR c.id IN (SELECT customer_id FROM customer_addresses WHERE deleted_at IS NULL AND (alamat LIKE ? OR kota LIKE ?))
         )";
-        array_push($params, $like_kw, $like_kw, $like_kw, $like_kw, $like_kw);
-        $types .= 'sssss';
+        array_push($params, $like_kw, $like_kw, $like_kw, $like_kw, $like_kw, $like_kw);
+        $types .= 'ssssss';
     }
 }
 
@@ -155,7 +168,7 @@ $offset = ($page - 1) * $limit;
 // Fetch paginated customer records
 $sql = "
     SELECT 
-        c.id, c.tgl_input, c.nama_toko, c.deal, c.kandidat, c.sales_id, c.kategori,
+        c.id, c.tgl_input, c.nama_toko, c.deal, c.kandidat, c.sales_id, c.kategori, c.sumber_leads,
         COALESCE(s.nama_lengkap, (SELECT s2.nama_lengkap FROM follow_ups fu2 JOIN sales s2 ON fu2.sales_id = s2.id WHERE fu2.customer_id = c.id AND fu2.deleted_at IS NULL ORDER BY fu2.id DESC LIMIT 1)) AS nama_sales,
         (SELECT GROUP_CONCAT(DISTINCT cp.nama_pic ORDER BY cp.id SEPARATOR '||') FROM customer_pics cp WHERE cp.customer_id = c.id AND cp.deleted_at IS NULL) AS all_pics,
         (SELECT GROUP_CONCAT(DISTINCT cp.tlp_pic ORDER BY cp.id SEPARATOR '||') FROM customer_pics cp WHERE cp.customer_id = c.id AND cp.deleted_at IS NULL) AS all_phones,
@@ -219,6 +232,20 @@ if (!isset($_SESSION['categories_cache']) || isset($_GET['refresh_filter'])) {
     $_SESSION['categories_cache'] = $categories;
 } else {
     $categories = $_SESSION['categories_cache'];
+}
+
+// Fetch distinct custom sumber_leads from database (merged with presets for filter dropdown)
+$lead_source_groups = loewix_lead_source_groups();
+$lead_source_presets = loewix_lead_source_flat();
+$custom_sumber_list = [];
+$r_src = @$conn->query("SELECT DISTINCT TRIM(sumber_leads) AS src FROM customers WHERE deleted_at IS NULL AND sumber_leads IS NOT NULL AND TRIM(sumber_leads) != '' ORDER BY TRIM(sumber_leads) ASC");
+if ($r_src) {
+    while ($row = $r_src->fetch_assoc()) {
+        $val = $row['src'];
+        if (!in_array($val, $lead_source_presets, true)) {
+            $custom_sumber_list[] = $val;
+        }
+    }
 }
 
 // Fetch list of sales for filter
@@ -845,6 +872,36 @@ if ($active_sales_id > 0) {
     font-weight: 700;
     white-space: nowrap;
     display: inline-block;
+}
+.taste-source-pill {
+    border-radius: 50px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid #CBD5E1;
+}
+.taste-source-select {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 22px 3px 8px;
+    border-radius: 6px;
+    border: 1px solid #CBD5E1;
+    cursor: pointer;
+    max-width: 160px;
+    min-width: 128px;
+    width: 100%;
+    line-height: 1.35;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    text-overflow: ellipsis;
+}
+.taste-source-select:focus {
+    outline: none;
+    border-color: #2563EB !important;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
 }
 .taste-city-pill {
     background: #EFF6FF;
@@ -2154,18 +2211,18 @@ if ($active_sales_id > 0) {
         <form method="GET" action="index.php#customer-section" id="index-filter-form">
             <div class="row g-2.5 align-items-end mb-2.5">
                 <!-- Search Input -->
-                <div class="col-lg-6 col-md-12 col-12">
+                <div class="col-lg-4 col-md-12 col-12">
                     <label for="search" class="taste-filter-label">
-                        <i class="bi bi-search text-primary"></i> Cari Toko / PIC / No HP
+                        <i class="bi bi-search text-primary"></i> Cari Toko / PIC / No HP / Sumber
                     </label>
                     <div class="taste-input-group">
                         <i class="bi bi-search taste-input-icon"></i>
-                        <input type="text" name="search" id="search" class="taste-input" placeholder="Ketik nama toko, PIC, atau no telp..." value="<?php echo htmlspecialchars($search_keyword); ?>">
+                        <input type="text" name="search" id="search" class="taste-input" placeholder="Ketik nama toko, PIC, no telp, atau sumber..." value="<?php echo htmlspecialchars($search_keyword); ?>">
                     </div>
                 </div>
 
                 <!-- Filter Kota -->
-                <div class="col-lg-3 col-md-6 col-12">
+                <div class="col-lg-3 col-md-4 col-12">
                     <label for="filter_kota" class="taste-filter-label">
                         <i class="bi bi-geo-alt-fill text-danger"></i> Kota / Daerah
                     </label>
@@ -2202,7 +2259,7 @@ if ($active_sales_id > 0) {
                 </div>
 
                 <!-- Filter Kategori -->
-                <div class="col-lg-3 col-md-6 col-12">
+                <div class="col-lg-2 col-md-4 col-12">
                     <label for="filter_kategori" class="taste-filter-label">
                         <i class="bi bi-tags-fill text-primary"></i> Kategori
                     </label>
@@ -2213,6 +2270,35 @@ if ($active_sales_id > 0) {
                                 🏷️ <?php echo htmlspecialchars($cat); ?>
                             </option>
                         <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <!-- Filter Sumber Leads (Sosial Media / Web Event) -->
+                <div class="col-lg-3 col-md-4 col-12">
+                    <label for="filter_sumber" class="taste-filter-label">
+                        <i class="bi bi-broadcast-pin text-purple" style="color:#7C3AED;"></i> Sumber Leads
+                    </label>
+                    <select name="filter_sumber" id="filter_sumber" class="form-select taste-select">
+                        <option value="">Semua Sumber Leads</option>
+                        <option value="__EMPTY__" <?php if ($filter_sumber === '__EMPTY__') echo 'selected'; ?>>— Belum Diisi —</option>
+                        <?php foreach ($lead_source_groups as $grpName => $grpItems): ?>
+                            <optgroup label="<?php echo htmlspecialchars($grpName); ?>">
+                                <?php foreach ($grpItems as $srcItem): ?>
+                                    <option value="<?php echo htmlspecialchars($srcItem); ?>" <?php if ($filter_sumber === $srcItem) echo 'selected'; ?>>
+                                        <?php echo htmlspecialchars($srcItem); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </optgroup>
+                        <?php endforeach; ?>
+                        <?php if (!empty($custom_sumber_list)): ?>
+                            <optgroup label="Sumber Khusus / Event Lain">
+                                <?php foreach ($custom_sumber_list as $cSrc): ?>
+                                    <option value="<?php echo htmlspecialchars($cSrc); ?>" <?php if ($filter_sumber === $cSrc) echo 'selected'; ?>>
+                                        <?php echo htmlspecialchars($cSrc); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </optgroup>
+                        <?php endif; ?>
                     </select>
                 </div>
             </div>
@@ -2265,7 +2351,7 @@ if ($active_sales_id > 0) {
                     <button type="submit" class="taste-btn-apply flex-grow-1">
                         <i class="bi bi-funnel-fill"></i> Terapkan Filter
                     </button>
-                    <?php if (!empty($search_keyword) || !empty($filter_kota) || !empty($filter_kategori) || $filter_sales > 0 || !empty($filter_fu) || $limit != 25): ?>
+                    <?php if (!empty($search_keyword) || !empty($filter_kota) || !empty($filter_kategori) || !empty($filter_sumber) || $filter_sales > 0 || !empty($filter_fu) || $limit != 25): ?>
                         <a href="index.php#customer-section" class="taste-btn-reset" title="Reset Filter">
                             <i class="bi bi-arrow-counterclockwise"></i> Reset
                         </a>
@@ -2290,6 +2376,7 @@ if ($active_sales_id > 0) {
                         <th style="min-width: 195px;">NAMA TOKO</th>
                         <th style="min-width: 185px;">PIC &amp; KONTAK</th>
                         <th style="min-width: 92px;">KATEGORI</th>
+                        <th style="min-width: 145px;">SUMBER LEADS</th>
                         <th style="min-width: 95px;">KOTA</th>
                         <th style="min-width: 120px;">SALES</th>
                         <th class="text-center" style="width: 52px;">FU</th>
@@ -2369,6 +2456,45 @@ if ($active_sales_id > 0) {
                                 <span class="taste-category-pill"><?php echo htmlspecialchars($customer['kategori'] ?? '-'); ?></span>
                             </td>
                             <td>
+                                <?php
+                                $srcVal = trim((string)($customer['sumber_leads'] ?? ''));
+                                $srcMeta = loewix_lead_source_style($srcVal);
+                                $can_edit_source = ($_SESSION['role'] == 'superadmin') || ($_SESSION['role'] == 'sales' && $_SESSION['user_id'] == $customer['sales_id']);
+                                if ($can_edit_source):
+                                    $isCustomSrc = ($srcVal !== '' && !in_array($srcVal, $lead_source_presets, true));
+                                ?>
+                                    <select class="form-select form-select-sm taste-source-select"
+                                            data-customer-id="<?php echo $customer['id']; ?>"
+                                            data-prev="<?php echo htmlspecialchars($srcVal); ?>"
+                                            title="<?php echo $srcVal !== '' ? 'Sumber: ' . htmlspecialchars($srcVal) . ' (klik untuk ubah)' : 'Pilih asal leads (Sosial Media / Web Event)'; ?>"
+                                            style="background-color: <?php echo $srcMeta['bg']; ?>; color: <?php echo $srcMeta['color']; ?>; border-color: <?php echo $srcMeta['border']; ?>;">
+                                        <option value="">-- Pilih Sumber --</option>
+                                        <?php if ($isCustomSrc): ?>
+                                            <option value="<?php echo htmlspecialchars($srcVal); ?>" selected><?php echo htmlspecialchars($srcVal); ?></option>
+                                        <?php endif; ?>
+                                        <?php foreach ($lead_source_groups as $grpLabel => $grpOpts): ?>
+                                            <optgroup label="<?php echo htmlspecialchars($grpLabel); ?>">
+                                                <?php foreach ($grpOpts as $opt): ?>
+                                                    <option value="<?php echo htmlspecialchars($opt); ?>" <?php if ($srcVal === $opt) echo 'selected'; ?>>
+                                                        <?php echo htmlspecialchars($opt); ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            </optgroup>
+                                        <?php endforeach; ?>
+                                        <option value="__CUSTOM__">✏️ Tulis Manual (Event/Sosmed)...</option>
+                                    </select>
+                                <?php else: ?>
+                                    <?php if ($srcVal !== ''): ?>
+                                        <span class="taste-source-pill" style="background: <?php echo $srcMeta['bg']; ?>; color: <?php echo $srcMeta['color']; ?>; border-color: <?php echo $srcMeta['border']; ?>;">
+                                            <i class="bi <?php echo $srcMeta['icon']; ?>"></i>
+                                            <span><?php echo htmlspecialchars($srcVal); ?></span>
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="text-muted">-</span>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            </td>
+                            <td>
                                 <?php 
                                 $city_val = trim($customer['all_cities'] ?? '');
                                 if (!empty($city_val) && $city_val !== '-'): 
@@ -2422,7 +2548,7 @@ if ($active_sales_id > 0) {
                         </tr>
                         <?php endforeach; ?>
                         <?php else: ?>
-                            <tr><td colspan="12" class="text-center p-4 text-muted">Belum ada data customer yang sesuai dengan filter ini.</td></tr>
+                            <tr><td colspan="13" class="text-center p-4 text-muted">Belum ada data customer yang sesuai dengan filter ini.</td></tr>
                         <?php endif; ?>
                 </tbody>
             </table>
@@ -2439,6 +2565,7 @@ if ($active_sales_id > 0) {
                     $link_base_params = [
                         'filter_kota' => $filter_kota,
                         'filter_kategori' => $filter_kategori,
+                        'filter_sumber' => $filter_sumber,
                         'filter_sales' => $filter_sales,
                         'filter_fu' => $filter_fu,
                         'search' => $search_keyword,
@@ -3350,11 +3477,90 @@ document.addEventListener('DOMContentLoaded', function() {
                     checkbox.checked = !checkbox.checked;
                 });
             }
+
+            if (event.target.classList.contains('taste-source-select')) {
+                const selectEl = event.target;
+                const customerId = selectEl.dataset.customerId;
+                const prevVal = selectEl.dataset.prev || '';
+
+                const saveSource = (valToSave) => {
+                    selectEl.disabled = true;
+                    fetch('update_status.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: new URLSearchParams({
+                            'customer_id': customerId,
+                            'status_type': 'sumber_leads',
+                            'status_value': valToSave
+                        })
+                    })
+                    .then(r => r.json())
+                    .then(data => {
+                        selectEl.disabled = false;
+                        if (data.success) {
+                            const savedVal = data.value || '';
+                            if (savedVal && !Array.from(selectEl.options).some(o => o.value === savedVal)) {
+                                const opt = document.createElement('option');
+                                opt.value = savedVal;
+                                opt.textContent = savedVal;
+                                selectEl.insertBefore(opt, selectEl.options[1] || null);
+                            }
+                            selectEl.value = savedVal;
+                            selectEl.dataset.prev = savedVal;
+                            if (data.style) {
+                                selectEl.style.backgroundColor = data.style.bg;
+                                selectEl.style.color = data.style.color;
+                                selectEl.style.borderColor = data.style.border;
+                            }
+                            selectEl.title = savedVal ? ('Sumber: ' + savedVal + ' (klik untuk ubah)') : 'Pilih asal leads (Sosial Media / Web Event)';
+                            showNotification(data.message, true);
+                        } else {
+                            selectEl.value = prevVal;
+                            showNotification(data.message || 'Gagal memperbarui sumber leads.', false);
+                        }
+                    })
+                    .catch(() => {
+                        selectEl.disabled = false;
+                        selectEl.value = prevVal;
+                        showNotification('Terjadi kesalahan jaringan.', false);
+                    });
+                };
+
+                if (selectEl.value === '__CUSTOM__') {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            title: 'Tulis Sumber / Asal Leads',
+                            input: 'text',
+                            inputValue: prevVal,
+                            inputPlaceholder: 'Contoh: Web Event IndoSecurity 2026 / IG Ads',
+                            showCancelButton: true,
+                            confirmButtonText: 'Simpan',
+                            cancelButtonText: 'Batal',
+                            inputValidator: (v) => (!v || !v.trim()) ? 'Masukkan nama sumber atau event.' : null
+                        }).then(res => {
+                            if (res.isConfirmed && res.value) {
+                                saveSource(res.value.trim());
+                            } else {
+                                selectEl.value = prevVal;
+                            }
+                        });
+                    } else {
+                        const manualVal = window.prompt('Masukkan Sumber / Nama Event (contoh: Web Event IndoSecurity 2026 / IG Ads):', prevVal);
+                        if (manualVal !== null && manualVal.trim() !== '') {
+                            saveSource(manualVal.trim());
+                        } else {
+                            selectEl.value = prevVal;
+                        }
+                    }
+                } else {
+                    saveSource(selectEl.value);
+                }
+            }
         });
     }
 
     if ($.fn.select2) {
-        $('#filter_kota, #filter_kategori, #filter_sales, #filter_fu, #limit').select2({
+        $('#filter_kota, #filter_kategori, #filter_sumber, #filter_sales, #filter_fu, #limit').select2({
             theme: 'bootstrap-5',
             width: '100%',
             dropdownAutoWidth: true
@@ -4108,6 +4314,7 @@ async function handleTargetModeChange() {
             action: 'get_filter_targets',
             filter_kota: urlParams.get('filter_kota') || '',
             filter_kategori: urlParams.get('filter_kategori') || '',
+            filter_sumber: urlParams.get('filter_sumber') || '',
             filter_sales: urlParams.get('filter_sales') || '',
             filter_fu: urlParams.get('filter_fu') || '',
             search: urlParams.get('search') || '',

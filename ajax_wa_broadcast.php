@@ -11,6 +11,7 @@
 
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/openwa_helper.php';
+require_once __DIR__ . '/includes/lead_source_helper.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -926,8 +927,10 @@ if ($action === 'send_single') {
 
 // 3. GET FILTER TARGETS (Mengambil semua target customer sesuai filter aktif)
 if ($action === 'get_filter_targets') {
+    loewix_ensure_sumber_leads_column($conn);
     $filter_kota = trim($_POST['filter_kota'] ?? '');
     $filter_kategori = trim($_POST['filter_kategori'] ?? '');
+    $filter_sumber = trim($_POST['filter_sumber'] ?? '');
     $filter_sales = intval($_POST['filter_sales'] ?? 0);
     $filter_fu = trim($_POST['filter_fu'] ?? '');
     $search_keyword = trim($_POST['search'] ?? '');
@@ -959,6 +962,14 @@ if ($action === 'get_filter_targets') {
     if (!empty($filter_kategori)) {
         $sql_where_conditions[] = "c.kategori = ?";
         $params[] = $filter_kategori;
+        $types .= 's';
+    }
+
+    if ($filter_sumber === '__EMPTY__') {
+        $sql_where_conditions[] = "(c.sumber_leads IS NULL OR TRIM(c.sumber_leads) = '')";
+    } elseif (!empty($filter_sumber)) {
+        $sql_where_conditions[] = "c.sumber_leads = ?";
+        $params[] = $filter_sumber;
         $types .= 's';
     }
 
