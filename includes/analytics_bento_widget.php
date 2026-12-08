@@ -1275,22 +1275,22 @@ $total_top_omset = array_sum(array_column($init_top_products, 'omset'));
                         <?php endforeach; ?>
                     </div>
 
-                    <!-- Accurate V2 2x2 Mini-Ledger Summary (Menggantikan Gelombang Sinus Dekoratif) -->
+                    <!-- Accurate V2 Mini-Ledger Summary (Menggantikan Gelombang Sinus Dekoratif) -->
                     <div class="lx-v2-only-block lx-v2-cust-grid">
-                        <a href="index.php?status_fu=Pending" class="lx-v2-cust-cell <?= $pending_fu_val > 0 ? 'is-warn' : 'is-ok' ?>">
-                            <span class="lx-v2-cust-lbl">Pending Follow Up</span>
+                        <a href="index.php?status_fu=Pending" class="lx-v2-cust-cell <?= $pending_fu_val > 0 ? 'is-warn' : 'is-ok' ?>" title="Total Customer Pending Follow Up">
+                            <span class="lx-v2-cust-lbl">Pending FU</span>
                             <span class="lx-v2-cust-val"><?= number_format($pending_fu_val, 0, ',', '.') ?></span>
                         </a>
-                        <a href="index.php?kategori=DEALER" class="lx-v2-cust-cell">
-                            <span class="lx-v2-cust-lbl">Kategori Dealer</span>
+                        <a href="index.php?kategori=DEALER" class="lx-v2-cust-cell" title="Total Customer Kategori Dealer">
+                            <span class="lx-v2-cust-lbl">Dealer</span>
                             <span class="lx-v2-cust-val"><?= number_format($dealer_cnt, 0, ',', '.') ?></span>
                         </a>
-                        <a href="index.php?kategori=USER" class="lx-v2-cust-cell">
-                            <span class="lx-v2-cust-lbl">Kategori User</span>
+                        <a href="index.php?kategori=USER" class="lx-v2-cust-cell" title="Total Customer Kategori User">
+                            <span class="lx-v2-cust-lbl">User</span>
                             <span class="lx-v2-cust-val"><?= number_format($user_cnt, 0, ',', '.') ?></span>
                         </a>
-                        <a href="index.php?kategori=INSTALLER" class="lx-v2-cust-cell">
-                            <span class="lx-v2-cust-lbl">Kategori Installer</span>
+                        <a href="index.php?kategori=INSTALLER" class="lx-v2-cust-cell" title="Total Customer Kategori Installer">
+                            <span class="lx-v2-cust-lbl">Installer</span>
                             <span class="lx-v2-cust-val"><?= number_format($installer_cnt, 0, ',', '.') ?></span>
                         </a>
                     </div>
@@ -1677,9 +1677,14 @@ $total_top_omset = array_sum(array_column($init_top_products, 'omset'));
                       font-size="9.5" font-family="ui-monospace, SFMono-Regular, monospace">${t.label}</text>
             `).join('');
 
-            const xTickIdxs = series.length >= 4
-                ? [0, Math.floor((series.length - 1) / 3), Math.floor(((series.length - 1) * 2) / 3), series.length - 1]
-                : series.map((_, i) => i);
+            let xTickIdxs;
+            if (series.length <= 2 || plotW < 190) {
+                xTickIdxs = [0, series.length - 1];
+            } else if (plotW < 330) {
+                xTickIdxs = [0, Math.floor((series.length - 1) / 2), series.length - 1];
+            } else {
+                xTickIdxs = [0, Math.floor((series.length - 1) / 3), Math.floor(((series.length - 1) * 2) / 3), series.length - 1];
+            }
             const xLabelsSvg = [...new Set(xTickIdxs)].map(idx => {
                 const pt = P[idx];
                 const anchor = idx === 0 ? 'start' : (idx === series.length - 1 ? 'end' : 'middle');
@@ -2188,7 +2193,9 @@ $total_top_omset = array_sum(array_column($init_top_products, 'omset'));
     if (window.ResizeObserver) {
         const ro = new ResizeObserver(handleBentoResize);
         const root = document.querySelector('.bento-root');
+        const revBox = document.getElementById('boxRevenueChart');
         if (root) ro.observe(root);
+        if (revBox) ro.observe(revBox);
     }
 
     if (document.readyState === 'complete' || document.readyState === 'interactive') {

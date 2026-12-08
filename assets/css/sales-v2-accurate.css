@@ -269,8 +269,15 @@ html[data-sales-version="v2"] .topbar {
     border-bottom: 1px solid #CBD5E1 !important;
     border-radius: 0 !important;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
-    padding: 8px 18px !important;
+    padding: 7px 16px !important;
+    height: auto !important;
     min-height: 52px !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+}
+html[data-sales-version="v2"] .topbar-left {
+    min-width: 0;
+    flex-shrink: 1;
 }
 html[data-sales-version="v2"] .topbar .topbar-left > div {
     border-radius: 4px !important;
@@ -278,6 +285,42 @@ html[data-sales-version="v2"] .topbar .topbar-left > div {
     border-color: #CBD5E1 !important;
     font-size: 12px !important;
     padding: 4px 10px !important;
+    white-space: nowrap !important;
+    gap: 6px !important;
+}
+html[data-sales-version="v2"] .topbar-actions {
+    gap: 6px !important;
+    flex-wrap: wrap !important;
+    margin-left: auto;
+}
+@media (max-width: 1240px) {
+    html[data-sales-version="v2"] .topbar #netSpeedContainer,
+    html[data-sales-version="v2"] .topbar .topbar-left > div > span:nth-of-type(4) {
+        display: none !important;
+    }
+    html[data-sales-version="v2"] .topbar .topbar-left > div {
+        font-size: 11.5px !important;
+        padding: 3px 8px !important;
+    }
+    html[data-sales-version="v2"] .lx-ver-switcher {
+        padding: 2px 5px !important;
+        gap: 2px !important;
+    }
+    html[data-sales-version="v2"] .lx-ver-btn {
+        padding: 2px 6px !important;
+        font-size: 10.5px !important;
+    }
+}
+@media (max-width: 991.98px) {
+    html[data-sales-version="v2"] .topbar {
+        padding: 7px 12px !important;
+    }
+    html[data-sales-version="v2"] .topbar-user-name {
+        max-width: 92px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 }
 html[data-sales-version="v2"] .topbar-btn {
     border-radius: 5px !important;
@@ -1095,10 +1138,12 @@ html[data-sales-version="v2"] .ticker-badge-right {
     padding: 4px 10px !important;
 }
 
-/* 7C. Bento Analytics Grid → Accurate ERP Layout (Hanya Grafik Penting + Tabel Padat) */
+/* 7C. Bento Analytics Grid → Accurate ERP Layout (Container-Query Responsive — Kebal Lebar Sidebar!) */
 html[data-sales-version="v2"] .bento-root {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif !important;
     margin-bottom: 18px !important;
+    container-type: inline-size;
+    container-name: bento;
 }
 html[data-sales-version="v2"] .choreo-bento-header,
 html[data-sales-version="v2"] .choreo-card-1,
@@ -1142,20 +1187,35 @@ html[data-sales-version="v2"] .bento-header-badge {
 html[data-sales-version="v2"] .bento-grid {
     gap: 12px !important;
 }
-@media (min-width: 992px) {
+/* Default Mobile / Tablet / Laptop Sempit (konten < 960px): semua panel full-width 12 kolom agar tidak berdesakan */
+html[data-sales-version="v2"] .col-span-top-left,
+html[data-sales-version="v2"] .col-span-top-right,
+html[data-sales-version="v2"] .bento-card-bottom.col-span-bottom-left,
+html[data-sales-version="v2"] .bento-card-bottom.col-span-bottom-right {
+    grid-column: span 12 !important;
+}
+/* Desktop Menengah (konten >= 960px): Top 7+5 & Bottom 6+6 agar kartu Customer tidak terpotong */
+@container bento (min-width: 960px) {
     html[data-sales-version="v2"] .col-span-top-left {
-        grid-column: span 8 !important;
+        grid-column: span 7 !important;
     }
     html[data-sales-version="v2"] .col-span-top-right {
-        grid-column: span 4 !important;
+        grid-column: span 5 !important;
     }
-}
-@media (min-width: 1200px) {
     html[data-sales-version="v2"] .bento-card-bottom.col-span-bottom-left {
         grid-column: span 6 !important;
     }
     html[data-sales-version="v2"] .bento-card-bottom.col-span-bottom-right {
         grid-column: span 6 !important;
+    }
+}
+/* Desktop Lebar (konten >= 1140px): Top 8+4 agar grafik Omset maksimal */
+@container bento (min-width: 1140px) {
+    html[data-sales-version="v2"] .col-span-top-left {
+        grid-column: span 8 !important;
+    }
+    html[data-sales-version="v2"] .col-span-top-right {
+        grid-column: span 4 !important;
     }
 }
 html[data-sales-version="v2"] .bento-card {
@@ -1216,7 +1276,7 @@ html[data-sales-version="v2"] .lx-v2-panel-meta {
     padding: 1px 7px;
 }
 
-/* Card 1 (Omset + Grafik Keuangan 30 Hari) & Card 2 (Ringkasan Customer 2x2 Ledger) */
+/* Card 1 (Omset + Grafik Keuangan 30 Hari) & Card 2 (Ringkasan Customer Mini-Ledger) */
 html[data-sales-version="v2"] .bento-top-row {
     padding: 13px 15px !important;
     height: auto !important;
@@ -1224,14 +1284,17 @@ html[data-sales-version="v2"] .bento-top-row {
     gap: 14px !important;
 }
 html[data-sales-version="v2"] .col-span-top-left .bento-stat-col {
-    min-width: 210px !important;
+    min-width: 215px !important;
     display: flex;
     flex-direction: column;
     justify-content: center;
     border-right: 1px solid #E2E8F0;
     padding-right: 14px;
 }
-@media (max-width: 767.98px) {
+html[data-sales-version="v2"] .bento-stat-col .d-flex {
+    gap: 6px !important;
+}
+@container bento (max-width: 640px) {
     html[data-sales-version="v2"] .bento-top-row {
         flex-direction: column !important;
     }
@@ -1240,6 +1303,19 @@ html[data-sales-version="v2"] .col-span-top-left .bento-stat-col {
         border-bottom: 1px solid #E2E8F0;
         padding-right: 0;
         padding-bottom: 10px;
+        min-width: 0 !important;
+    }
+}
+@media (max-width: 640px) {
+    html[data-sales-version="v2"] .bento-top-row {
+        flex-direction: column !important;
+    }
+    html[data-sales-version="v2"] .col-span-top-left .bento-stat-col {
+        border-right: none;
+        border-bottom: 1px solid #E2E8F0;
+        padding-right: 0;
+        padding-bottom: 10px;
+        min-width: 0 !important;
     }
 }
 html[data-sales-version="v2"] .col-span-top-right .bento-stat-col {
@@ -1265,6 +1341,7 @@ html[data-sales-version="v2"] .bento-aov-pill {
 }
 html[data-sales-version="v2"] #boxRevenueChart {
     height: 150px !important;
+    min-width: 0 !important;
     background: #FFFFFF !important;
     border: 1px solid #E2E8F0 !important;
     border-radius: 4px !important;
@@ -1272,15 +1349,26 @@ html[data-sales-version="v2"] #boxRevenueChart {
 }
 html[data-sales-version="v2"] .lx-v2-only-block.lx-v2-cust-grid {
     display: grid !important;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
     margin-top: 10px;
+}
+@container bento (max-width: 580px) {
+    html[data-sales-version="v2"] .lx-v2-only-block.lx-v2-cust-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+@container bento (min-width: 960px) {
+    html[data-sales-version="v2"] .lx-v2-only-block.lx-v2-cust-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
 }
 html[data-sales-version="v2"] .lx-v2-cust-cell {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
+    min-width: 0;
     padding: 6px 9px;
     background: #F8FAFC;
     border: 1px solid #CBD5E1;
@@ -1304,12 +1392,17 @@ html[data-sales-version="v2"] .lx-v2-cust-lbl {
     color: #475569;
     text-transform: uppercase;
     letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 html[data-sales-version="v2"] .lx-v2-cust-val {
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 800;
     color: #0F172A;
     font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', monospace;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 /* Card 3 (Tabel Kategori & Wilayah) & Card 4 (Produk Terlaris Top 5) */
@@ -1339,7 +1432,7 @@ html[data-sales-version="v2"] .lx-v2-cat-dot {
     flex-shrink: 0;
     display: inline-block;
 }
-html[data-sales-version="v2"] .bento-table td .d-inline-flex {
+html[data-sales-version="v2"] .bento-table td:last-child .d-inline-flex {
     gap: 8px !important;
     align-items: center !important;
     justify-content: flex-end !important;
@@ -1531,6 +1624,16 @@ html[data-sales-version="v2"] .exec-cluster-title {
 html[data-sales-version="v2"] .exec-card-grid {
     gap: 10px !important;
     margin-bottom: 18px !important;
+}
+@media (max-width: 1360px) {
+    html[data-sales-version="v2"] .exec-card-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+@media (max-width: 640px) {
+    html[data-sales-version="v2"] .exec-card-grid {
+        grid-template-columns: 1fr !important;
+    }
 }
 html[data-sales-version="v2"] .exec-card {
     padding: 12px 14px !important;
