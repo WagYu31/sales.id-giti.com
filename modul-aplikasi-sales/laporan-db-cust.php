@@ -6,22 +6,88 @@
 // Filter variables
 $filterSearch    = isset($_GET['q']) ? trim($_GET['q']) : (isset($_GET['search']) ? trim($_GET['search']) : '');
 $filterSales     = isset($_GET['id_sales']) ? intval($_GET['id_sales']) : 0;
-$filterBulan     = isset($_GET['bulan']) ? trim($_GET['bulan']) : date("Y-m");
 $filterTanggal   = isset($_GET['tanggal']) ? trim($_GET['tanggal']) : '';
 $filterStatus    = isset($_GET['status']) ? trim(strtolower($_GET['status'])) : '';
 $filterVisitFreq = isset($_GET['visit_freq']) ? trim(strtolower($_GET['visit_freq'])) : '';
 $filterCustomer  = isset($_GET['id_customer']) ? intval($_GET['id_customer']) : 0;
 
+// Rentang Bulan (Dari Bulan s/d Sampai Bulan) — kompatibel penuh dengan parameter ?bulan= lama
+$hasRangeParam  = isset($_GET['bulan_dari']) || isset($_GET['bulan_sampai']);
+$hasLegacyBulan = isset($_GET['bulan']);
+if ($hasRangeParam) {
+    $filterBulanDari   = isset($_GET['bulan_dari']) ? trim($_GET['bulan_dari']) : '';
+    $filterBulanSampai = isset($_GET['bulan_sampai']) ? trim($_GET['bulan_sampai']) : '';
+} elseif ($hasLegacyBulan) {
+    $legacyB = trim($_GET['bulan']);
+    $filterBulanDari   = $legacyB;
+    $filterBulanSampai = $legacyB;
+} else {
+    $filterBulanDari   = date("Y-m");
+    $filterBulanSampai = date("Y-m");
+}
+
+// Validasi format YYYY-MM
+if ($filterBulanDari !== '' && !preg_match('/^\d{4}-\d{2}$/', $filterBulanDari)) {
+    $filterBulanDari = '';
+}
+if ($filterBulanSampai !== '' && !preg_match('/^\d{4}-\d{2}$/', $filterBulanSampai)) {
+    $filterBulanSampai = '';
+}
+// Tukar otomatis jika bulan awal lebih besar dari bulan akhir
+if ($filterBulanDari !== '' && $filterBulanSampai !== '' && $filterBulanDari > $filterBulanSampai) {
+    $tmpBulan = $filterBulanDari;
+    $filterBulanDari = $filterBulanSampai;
+    $filterBulanSampai = $tmpBulan;
+}
+$filterBulan = $filterBulanDari;
+
+// Label periode aktif & klausa SQL rentang tanggal/bulan (index-friendly)
+$periodWhereSql = '';
 if (!empty($filterTanggal)) {
     $current_date = $filterTanggal;
-    $dateLabel = date('d F Y', strtotime($filterTanggal));
-} elseif (!empty($filterBulan)) {
-    $current_date = $filterBulan . '-01';
-    $dateLabel = date('F Y', strtotime($filterBulan . '-01'));
+    $dateLabel = date('d M Y', strtotime($filterTanggal));
+    $periodWhereSql = "DATE(ks.jadwal) = '" . mysqli_real_escape_string($conn, $filterTanggal) . "'";
 } else {
-    $current_date = date('Y-m-d');
-    $dateLabel = 'Semua Periode';
+    $periodParts = [];
+    if ($filterBulanDari !== '') {
+        $startDt = $filterBulanDari . '-01 00:00:00';
+        $periodParts[] = "ks.jadwal >= '$startDt'";
+    }
+    if ($filterBulanSampai !== '') {
+        $endDt = date('Y-m-t', strtotime($filterBulanSampai . '-01')) . ' 23:59:59';
+        $periodParts[] = "ks.jadwal <= '$endDt'";
+    }
+    if (!empty($periodParts)) {
+        $periodWhereSql = implode(' AND ', $periodParts);
+    }
+
+    if ($filterBulanDari !== '' && $filterBulanSampai !== '') {
+        $current_date = $filterBulanDari . '-01';
+        if ($filterBulanDari === $filterBulanSampai) {
+            $dateLabel = date('F Y', strtotime($filterBulanDari . '-01'));
+        } else {
+            $dateLabel = date('M Y', strtotime($filterBulanDari . '-01')) . ' – ' . date('M Y', strtotime($filterBulanSampai . '-01'));
+        }
+    } elseif ($filterBulanDari !== '') {
+        $current_date = $filterBulanDari . '-01';
+        $dateLabel = 'Mulai ' . date('M Y', strtotime($filterBulanDari . '-01'));
+    } elseif ($filterBulanSampai !== '') {
+        $current_date = $filterBulanSampai . '-01';
+        $dateLabel = 's/d ' . date('M Y', strtotime($filterBulanSampai . '-01'));
+    } else {
+        $current_date = date('Y-m-d');
+        $dateLabel = 'Semua Periode';
+    }
 }
+
+// Preset bulan cepat untuk tombol shortcut
+$presetNowYm = date('Y-m');
+$preset3mYm  = date('Y-m', strtotime('first day of -2 months'));
+$preset6mYm  = date('Y-m', strtotime('first day of -5 months'));
+$isPresetThisMonth = (empty($filterTanggal) && $filterBulanDari === $presetNowYm && $filterBulanSampai === $presetNowYm);
+$isPreset3Months   = (empty($filterTanggal) && $filterBulanDari === $preset3mYm && $filterBulanSampai === $presetNowYm);
+$isPreset6Months   = (empty($filterTanggal) && $filterBulanDari === $preset6mYm && $filterBulanSampai === $presetNowYm);
+$isPresetAll       = (empty($filterTanggal) && $filterBulanDari === '' && $filterBulanSampai === '');
 
 // Fetch sales list for dropdown
 $resSalesList = mysqli_query($conn, "SELECT id, nama FROM sales WHERE deleted_at IS NULL ORDER BY nama ASC");
@@ -108,10 +174,8 @@ if ($filterSales > 0) {
 if ($filterCustomer > 0) {
     $statsWhere[] = "ks.id_customer = $filterCustomer";
 }
-if (!empty($filterTanggal)) {
-    $statsWhere[] = "DATE(ks.jadwal) = '" . mysqli_real_escape_string($conn, $filterTanggal) . "'";
-} else if (!empty($filterBulan)) {
-    $statsWhere[] = "DATE_FORMAT(ks.jadwal, '%Y-%m') = '" . mysqli_real_escape_string($conn, $filterBulan) . "'";
+if ($periodWhereSql !== '') {
+    $statsWhere[] = $periodWhereSql;
 }
 if ($searchClause !== '') {
     $statsWhere[] = $searchClause;
@@ -159,10 +223,8 @@ if ($filterSales > 0) {
 if ($filterCustomer > 0) {
     $whereClauses[] = "ks.id_customer = $filterCustomer";
 }
-if (!empty($filterTanggal)) {
-    $whereClauses[] = "DATE(ks.jadwal) = '" . mysqli_real_escape_string($conn, $filterTanggal) . "'";
-} else if (!empty($filterBulan)) {
-    $whereClauses[] = "DATE_FORMAT(ks.jadwal, '%Y-%m') = '" . mysqli_real_escape_string($conn, $filterBulan) . "'";
+if ($periodWhereSql !== '') {
+    $whereClauses[] = $periodWhereSql;
 }
 if ($searchClause !== '') {
     $whereClauses[] = $searchClause;
@@ -209,6 +271,7 @@ $sql = "SELECT ks.id, ks.id AS kode_transaksi, ks.jadwal AS tgl_visits, ks.statu
         ORDER BY $orderClause";
 
 $result = mysqli_query($conn, $sql);
+$qsPeriodParams = '&bulan_dari=' . urlencode($filterBulanDari) . '&bulan_sampai=' . urlencode($filterBulanSampai) . '&tanggal=' . urlencode($filterTanggal);
 $qsExtraParams = '';
 if ($filterSearch !== '') $qsExtraParams .= '&q=' . urlencode($filterSearch);
 if ($filterVisitFreq !== '') $qsExtraParams .= '&visit_freq=' . urlencode($filterVisitFreq);
@@ -370,36 +433,114 @@ if ($filterCustomer > 0) $qsExtraParams .= '&id_customer=' . $filterCustomer;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 10px 24px -10px rgba(15, 23, 42, 0.07);
   margin-bottom: 18px;
 }
+.lp-filter-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 .lp-filter-flex {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
+.lp-filter-row-period {
+  padding-top: 10px;
+  border-top: 1px solid #F1F5F9;
+}
 .lp-filter-search {
-  flex: 2 1 200px;
-  min-width: 195px;
+  flex: 2.2 1 220px;
+  min-width: 210px;
   position: relative;
 }
 .lp-filter-sales {
-  flex: 1 1 150px;
-  min-width: 145px;
-}
-.lp-filter-status {
-  flex: 0.85 1 132px;
-  min-width: 128px;
-}
-.lp-filter-freq {
-  flex: 0.95 1 148px;
-  min-width: 142px;
-}
-.lp-filter-month {
-  flex: 0 1 158px;
+  flex: 1 1 160px;
   min-width: 150px;
 }
+.lp-filter-status {
+  flex: 0.9 1 140px;
+  min-width: 135px;
+}
+.lp-filter-freq {
+  flex: 1 1 155px;
+  min-width: 148px;
+}
+.lp-month-range-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 12px;
+  padding: 3px 8px 3px 11px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.lp-month-range-group:focus-within {
+  border-color: #2563EB;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.14);
+}
+.lp-range-tag {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748B;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.lp-range-sep {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #94A3B8;
+  padding: 0 2px;
+}
+.lp-input-bare {
+  height: 32px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0F172A;
+  padding: 0 4px;
+  outline: none;
+  width: 142px;
+}
 .lp-filter-date {
-  flex: 0 1 148px;
-  min-width: 142px;
+  flex: 0 1 154px;
+  min-width: 148px;
+}
+.lp-preset-pills {
+  display: inline-flex;
+  align-items: center;
+  background: #F1F5F9;
+  padding: 3px;
+  border-radius: 11px;
+  gap: 3px;
+}
+.lp-preset-btn {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.lp-preset-btn:hover {
+  color: #0F172A;
+  background: rgba(255, 255, 255, 0.7);
+}
+.lp-preset-btn.active {
+  background: #FFFFFF;
+  color: #2563EB;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
 .lp-filter-actions {
   display: inline-flex;
@@ -711,11 +852,11 @@ select.lp-input {
 
 /* ── Clean 5-Column Visit Row (No Repeating Headers!) ── */
 .lp-item-row {
-  padding: 14px 20px 14px 22px;
+  padding: 15px 20px 15px 22px;
   border-bottom: 1px solid #F1F5F9;
   display: grid;
-  grid-template-columns: 132px minmax(145px, 1.05fr) minmax(175px, 1.15fr) minmax(180px, 1.65fr) 114px;
-  align-items: center;
+  grid-template-columns: 126px minmax(140px, 0.95fr) minmax(170px, 1.05fr) minmax(220px, 2fr) 114px;
+  align-items: start;
   gap: 14px;
   transition: background 0.15s ease;
 }
@@ -838,23 +979,59 @@ select.lp-input {
 .lp-gps-live { background: #FEF3C7; color: #B45309; }
 .lp-gps-none { font-size: 11.5px; color: #94A3B8; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
 
-/* Readable Multi-Line Notes */
-.lp-note-clean {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: #1E293B;
-  line-height: 1.48;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  padding: 7px 11px;
+/* Readable Full & Expandable Multi-Line Notes (Zero Half-Cut Clipping) */
+.lp-note-box {
+  padding: 9px 12px;
   background: #F8FAFC;
   border-left: 3px solid #3B82F6;
-  border-radius: 0 9px 9px 0;
+  border-radius: 0 10px 10px 0;
+  color: #1E293B;
 }
-.lp-note-clean.note-selesai  { background: #F0FDF4; border-left-color: #10B981; color: #14532D; }
-.lp-note-clean.note-berjalan { background: #FFFBEB; border-left-color: #F59E0B; color: #78350F; }
+.lp-note-box.note-selesai  { background: #F0FDF4; border-left-color: #10B981; color: #14532D; }
+.lp-note-box.note-berjalan { background: #FFFBEB; border-left-color: #F59E0B; color: #78350F; }
+.lp-note-text {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  white-space: pre-line;
+  word-break: break-word;
+  margin: 0;
+}
+.lp-note-text.is-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lp-note-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 2px 9px;
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #2563EB;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.lp-note-toggle:hover {
+  background: #2563EB;
+  color: #FFFFFF;
+  border-color: #2563EB;
+}
+.note-selesai .lp-note-toggle {
+  color: #047857;
+  border-color: rgba(5, 150, 105, 0.28);
+}
+.note-selesai .lp-note-toggle:hover {
+  background: #059669;
+  color: #FFFFFF;
+  border-color: #059669;
+}
 .lp-note-muted {
   font-size: 12px;
   color: #94A3B8;
@@ -945,7 +1122,7 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
     <!-- ═══════════════════════════════════════════════════════════════════════ -->
     <div class="lp-kpi-grid">
         <!-- Total Visit -->
-        <div class="lp-kpi-card lp-kpi-total <?= (empty($filterStatus)) ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode($filterBulan); ?>&tanggal=<?= urlencode($filterTanggal); ?><?= $qsExtraParams; ?>'" title="Tampilkan semua visit">
+        <div class="lp-kpi-card lp-kpi-total <?= (empty($filterStatus)) ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=&id_sales=<?= $filterSales; ?><?= $qsPeriodParams; ?><?= $qsExtraParams; ?>'" title="Tampilkan semua visit">
             <div class="lp-kpi-top">
                 <div>
                     <div class="lp-kpi-label">Total Visit</div>
@@ -962,7 +1139,7 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
         </div>
 
         <!-- Dijadwalkan -->
-        <div class="lp-kpi-card lp-kpi-dijadwalkan <?= ($filterStatus === 'dijadwalkan') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=dijadwalkan&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode($filterBulan); ?>&tanggal=<?= urlencode($filterTanggal); ?><?= $qsExtraParams; ?>'" title="Filter jadwal mendatang">
+        <div class="lp-kpi-card lp-kpi-dijadwalkan <?= ($filterStatus === 'dijadwalkan') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=dijadwalkan&id_sales=<?= $filterSales; ?><?= $qsPeriodParams; ?><?= $qsExtraParams; ?>'" title="Filter jadwal mendatang">
             <div class="lp-kpi-top">
                 <div>
                     <div class="lp-kpi-label">Dijadwalkan</div>
@@ -979,7 +1156,7 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
         </div>
 
         <!-- Diproses (GPS) -->
-        <div class="lp-kpi-card lp-kpi-diproses <?= ($filterStatus === 'berjalan') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=berjalan&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode($filterBulan); ?>&tanggal=<?= urlencode($filterTanggal); ?><?= $qsExtraParams; ?>'" title="Filter sales sedang di lokasi">
+        <div class="lp-kpi-card lp-kpi-diproses <?= ($filterStatus === 'berjalan') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=berjalan&id_sales=<?= $filterSales; ?><?= $qsPeriodParams; ?><?= $qsExtraParams; ?>'" title="Filter sales sedang di lokasi">
             <div class="lp-kpi-top">
                 <div>
                     <div class="lp-kpi-label">Diproses (GPS)</div>
@@ -996,7 +1173,7 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
         </div>
 
         <!-- Selesai -->
-        <div class="lp-kpi-card lp-kpi-selesai <?= ($filterStatus === 'selesai') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=selesai&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode($filterBulan); ?>&tanggal=<?= urlencode($filterTanggal); ?><?= $qsExtraParams; ?>'" title="Filter kunjungan selesai (Terbaru ke Terlama)">
+        <div class="lp-kpi-card lp-kpi-selesai <?= ($filterStatus === 'selesai') ? 'active-filter' : ''; ?>" onclick="window.location.href='laporan-kegiatan.php?status=selesai&id_sales=<?= $filterSales; ?><?= $qsPeriodParams; ?><?= $qsExtraParams; ?>'" title="Filter kunjungan selesai (Terbaru ke Terlama)">
             <div class="lp-kpi-top">
                 <div>
                     <div class="lp-kpi-label">Selesai</div>
@@ -1014,78 +1191,95 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════════════════ -->
-    <!-- 2. COMMAND & FILTER TOOLBAR                                             -->
+    <!-- 2. COMMAND & FILTER TOOLBAR (2-ROW APPLE LAYOUT + RENTANG BULAN)        -->
     <!-- ═══════════════════════════════════════════════════════════════════════ -->
     <div class="lp-toolbar-card">
-        <form method="GET" action="laporan-kegiatan.php">
-            <div class="lp-filter-flex">
-                <!-- Search -->
-                <div class="lp-filter-search">
-                    <i class="bi bi-search position-absolute text-primary" style="left: 13px; top: 50%; transform: translateY(-50%); font-size: 13px; pointer-events: none;"></i>
-                    <input type="text" name="q" id="liveSearchCustomerInput" value="<?= htmlspecialchars($filterSearch); ?>" class="lp-input" style="padding-left: 35px; padding-right: 34px;" placeholder="Cari nama toko, kode, kota, atau sales..." autocomplete="off">
-                    <span id="clearLiveSearch" class="position-absolute text-muted <?= ($filterSearch === '') ? 'd-none' : ''; ?>" style="right: 11px; top: 50%; transform: translateY(-50%); font-size: 14px; cursor: pointer;" title="Hapus pencarian">
-                        <i class="bi bi-x-circle-fill"></i>
-                    </span>
+        <form method="GET" action="laporan-kegiatan.php" id="lpFilterForm">
+            <div class="lp-filter-stack">
+                <!-- Baris 1: Pencarian, Sales, Status & Jumlah Visit -->
+                <div class="lp-filter-flex">
+                    <!-- Search -->
+                    <div class="lp-filter-search">
+                        <i class="bi bi-search position-absolute text-primary" style="left: 13px; top: 50%; transform: translateY(-50%); font-size: 13px; pointer-events: none;"></i>
+                        <input type="text" name="q" id="liveSearchCustomerInput" value="<?= htmlspecialchars($filterSearch); ?>" class="lp-input" style="padding-left: 35px; padding-right: 34px;" placeholder="Cari nama toko, kode, kota, atau sales..." autocomplete="off">
+                        <span id="clearLiveSearch" class="position-absolute text-muted <?= ($filterSearch === '') ? 'd-none' : ''; ?>" style="right: 11px; top: 50%; transform: translateY(-50%); font-size: 14px; cursor: pointer;" title="Hapus pencarian">
+                            <i class="bi bi-x-circle-fill"></i>
+                        </span>
+                    </div>
+
+                    <!-- Sales Agent -->
+                    <div class="lp-filter-sales">
+                        <select name="id_sales" class="lp-input">
+                            <option value="0">Semua Sales Agent</option>
+                            <?php foreach ($salesOptions as $opt) : ?>
+                                <option value="<?= $opt['id']; ?>" <?= ($filterSales == $opt['id']) ? 'selected' : ''; ?>>
+                                    <?= htmlspecialchars($opt['nama']); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="lp-filter-status">
+                        <select name="status" class="lp-input">
+                            <option value="">Semua Status</option>
+                            <option value="dijadwalkan" <?= ($filterStatus === 'dijadwalkan') ? 'selected' : ''; ?>>Dijadwalkan</option>
+                            <option value="berjalan" <?= ($filterStatus === 'berjalan') ? 'selected' : ''; ?>>Diproses (GPS)</option>
+                            <option value="selesai" <?= ($filterStatus === 'selesai') ? 'selected' : ''; ?>>Selesai</option>
+                        </select>
+                    </div>
+
+                    <!-- Jumlah Visit per 1 Toko -->
+                    <div class="lp-filter-freq">
+                        <select name="visit_freq" id="liveVisitFreqSelect" class="lp-input" title="Filter berdasarkan berapa kali jumlah visit pada 1 toko">
+                            <option value="">Semua Jml Visit</option>
+                            <option value="1" <?= ($filterVisitFreq === '1') ? 'selected' : ''; ?>>1× Visit (Baru)</option>
+                            <option value="2" <?= ($filterVisitFreq === '2') ? 'selected' : ''; ?>>2× Visit / Toko</option>
+                            <option value="3" <?= ($filterVisitFreq === '3') ? 'selected' : ''; ?>>3× Visit / Toko</option>
+                            <option value="2plus" <?= ($filterVisitFreq === '2plus') ? 'selected' : ''; ?>>≥ 2× Visit (Repeat)</option>
+                            <option value="3plus" <?= ($filterVisitFreq === '3plus') ? 'selected' : ''; ?>>≥ 3× Visit (Sering)</option>
+                            <option value="5plus" <?= ($filterVisitFreq === '5plus') ? 'selected' : ''; ?>>≥ 5× Visit (Prioritas)</option>
+                        </select>
+                    </div>
                 </div>
 
-                <!-- Sales Agent -->
-                <div class="lp-filter-sales">
-                    <select name="id_sales" class="lp-input">
-                        <option value="0">Semua Sales Agent</option>
-                        <?php foreach ($salesOptions as $opt) : ?>
-                            <option value="<?= $opt['id']; ?>" <?= ($filterSales == $opt['id']) ? 'selected' : ''; ?>>
-                                <?= htmlspecialchars($opt['nama']); ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
+                <!-- Baris 2: Rentang Bulan (Dari s/d Sampai), Tanggal Spesifik, Preset Cepat & Aksi -->
+                <div class="lp-filter-flex lp-filter-row-period">
+                    <!-- Rentang Bulan -->
+                    <div class="lp-month-range-group" title="Pilih rentang dari bulan berapa sampai bulan berapa">
+                        <span class="lp-range-tag"><i class="bi bi-calendar-range text-primary"></i> Bulan</span>
+                        <input type="month" name="bulan_dari" id="filterBulanDari" value="<?= htmlspecialchars($filterBulanDari); ?>" class="lp-input-bare" title="Dari Bulan">
+                        <span class="lp-range-sep">s/d</span>
+                        <input type="month" name="bulan_sampai" id="filterBulanSampai" value="<?= htmlspecialchars($filterBulanSampai); ?>" class="lp-input-bare" title="Sampai Bulan">
+                    </div>
 
-                <!-- Status -->
-                <div class="lp-filter-status">
-                    <select name="status" class="lp-input">
-                        <option value="">Semua Status</option>
-                        <option value="dijadwalkan" <?= ($filterStatus === 'dijadwalkan') ? 'selected' : ''; ?>>Dijadwalkan</option>
-                        <option value="berjalan" <?= ($filterStatus === 'berjalan') ? 'selected' : ''; ?>>Diproses (GPS)</option>
-                        <option value="selesai" <?= ($filterStatus === 'selesai') ? 'selected' : ''; ?>>Selesai</option>
-                    </select>
-                </div>
+                    <!-- Tanggal Spesifik -->
+                    <div class="lp-filter-date">
+                        <input type="date" name="tanggal" id="filterTanggalInput" value="<?= htmlspecialchars($filterTanggal); ?>" class="lp-input" title="Atau pilih 1 tanggal spesifik (menggantikan rentang bulan)">
+                    </div>
 
-                <!-- Jumlah Visit per 1 Toko -->
-                <div class="lp-filter-freq">
-                    <select name="visit_freq" id="liveVisitFreqSelect" class="lp-input" title="Filter berdasarkan berapa kali jumlah visit pada 1 toko">
-                        <option value="">Semua Jml Visit</option>
-                        <option value="1" <?= ($filterVisitFreq === '1') ? 'selected' : ''; ?>>1× Visit (Baru)</option>
-                        <option value="2" <?= ($filterVisitFreq === '2') ? 'selected' : ''; ?>>2× Visit / Toko</option>
-                        <option value="3" <?= ($filterVisitFreq === '3') ? 'selected' : ''; ?>>3× Visit / Toko</option>
-                        <option value="2plus" <?= ($filterVisitFreq === '2plus') ? 'selected' : ''; ?>>≥ 2× Visit (Repeat)</option>
-                        <option value="3plus" <?= ($filterVisitFreq === '3plus') ? 'selected' : ''; ?>>≥ 3× Visit (Sering)</option>
-                        <option value="5plus" <?= ($filterVisitFreq === '5plus') ? 'selected' : ''; ?>>≥ 5× Visit (Prioritas)</option>
-                    </select>
-                </div>
+                    <!-- Preset Cepat -->
+                    <div class="lp-preset-pills" role="group" aria-label="Preset periode cepat">
+                        <button type="button" class="lp-preset-btn <?= $isPresetThisMonth ? 'active' : ''; ?>" data-preset-from="<?= $presetNowYm; ?>" data-preset-to="<?= $presetNowYm; ?>" title="Bulan berjalan saat ini">Bulan Ini</button>
+                        <button type="button" class="lp-preset-btn <?= $isPreset3Months ? 'active' : ''; ?>" data-preset-from="<?= $preset3mYm; ?>" data-preset-to="<?= $presetNowYm; ?>" title="3 bulan terakhir">3 Bln</button>
+                        <button type="button" class="lp-preset-btn <?= $isPreset6Months ? 'active' : ''; ?>" data-preset-from="<?= $preset6mYm; ?>" data-preset-to="<?= $presetNowYm; ?>" title="6 bulan terakhir">6 Bln</button>
+                        <button type="button" class="lp-preset-btn <?= $isPresetAll ? 'active' : ''; ?>" data-preset-from="" data-preset-to="" title="Tampilkan semua bulan">Semua</button>
+                    </div>
 
-                <!-- Bulan -->
-                <div class="lp-filter-month">
-                    <input type="month" name="bulan" value="<?= htmlspecialchars($filterBulan); ?>" class="lp-input" title="Pilih Bulan">
-                </div>
-
-                <!-- Tanggal Spesifik -->
-                <div class="lp-filter-date">
-                    <input type="date" name="tanggal" value="<?= htmlspecialchars($filterTanggal); ?>" class="lp-input" title="Pilih Tanggal Spesifik">
-                </div>
-
-                <!-- Actions -->
-                <div class="lp-filter-actions">
-                    <button type="submit" class="lp-btn lp-btn-primary" title="Terapkan Filter">
-                        <i class="bi bi-funnel-fill"></i>
-                        <span>Filter</span>
-                    </button>
-                    <a href="laporan-kegiatan.php" class="lp-btn lp-btn-secondary" title="Reset Semua Filter">
-                        <i class="bi bi-arrow-counterclockwise"></i>
-                    </a>
-                    <button type="button" class="lp-btn lp-btn-success" data-bs-toggle="modal" data-bs-target="#syncSheetsModal" title="Sync ke Google Sheets">
-                        <i class="bi bi-file-earmark-spreadsheet-fill"></i>
-                        <span class="d-none d-xxl-inline">Sheets</span>
-                    </button>
+                    <!-- Actions -->
+                    <div class="lp-filter-actions">
+                        <button type="submit" class="lp-btn lp-btn-primary" title="Terapkan Filter">
+                            <i class="bi bi-funnel-fill"></i>
+                            <span>Filter</span>
+                        </button>
+                        <a href="laporan-kegiatan.php" class="lp-btn lp-btn-secondary" title="Reset Semua Filter">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </a>
+                        <button type="button" class="lp-btn lp-btn-success" data-bs-toggle="modal" data-bs-target="#syncSheetsModal" title="Sync ke Google Sheets">
+                            <i class="bi bi-file-earmark-spreadsheet-fill"></i>
+                            <span class="d-none d-sm-inline">Sheets</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </form>
@@ -1107,7 +1301,7 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
                 </span>
             <?php endif; ?>
             <?php if ($filterCustomer > 0 && $selectedCustomerName !== ''): ?>
-                <a href="laporan-kegiatan.php?status=<?= urlencode($filterStatus); ?>&id_sales=<?= $filterSales; ?>&bulan=<?= urlencode(date('Y-m')); ?>" class="lp-active-filter-chip" title="Klik untuk kembali menampilkan semua toko">
+                <a href="laporan-kegiatan.php?status=<?= urlencode($filterStatus); ?>&id_sales=<?= $filterSales; ?>&bulan_dari=<?= urlencode(date('Y-m')); ?>&bulan_sampai=<?= urlencode(date('Y-m')); ?>" class="lp-active-filter-chip" title="Klik untuk kembali menampilkan semua toko">
                     <i class="bi bi-shop"></i> Riwayat: <?= htmlspecialchars($selectedCustomerName); ?> <i class="bi bi-x-circle-fill"></i>
                 </a>
             <?php endif; ?>
@@ -1259,7 +1453,7 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
                     </div>
 
                     <div class="lp-header-badges">
-                        <a href="laporan-kegiatan.php?id_customer=<?= $idCust; ?>&bulan=&tanggal=" class="lp-visit-freq-chip <?= $freqChipClass; ?>" title="<?= htmlspecialchars($freqTooltip); ?>">
+                        <a href="laporan-kegiatan.php?id_customer=<?= $idCust; ?>&bulan_dari=&bulan_sampai=&tanggal=" class="lp-visit-freq-chip <?= $freqChipClass; ?>" title="<?= htmlspecialchars($freqTooltip); ?>">
                             <i class="bi <?= ($totalVisitToko >= 2) ? 'bi-arrow-repeat' : 'bi-pin-angle-fill'; ?>"></i>
                             <span><?= $totalVisitToko; ?>× Visit</span>
                         </a>
@@ -1379,12 +1573,25 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
                                 </div>
                             </div>
 
-                            <!-- 4. Catatan / Hasil Visit (Lega & Mudah Dibaca) -->
+                            <!-- 4. Catatan / Hasil Visit (Utuh & Bisa Expand untuk Catatan Panjang) -->
                             <div class="lp-col-notes-mobile min-w-0">
                                 <span class="lp-col-kicker">Catatan / Hasil Visit</span>
-                                <?php if (!empty($hslVisits)): ?>
-                                    <div class="lp-note-clean <?= ($status === 'selesai') ? 'note-selesai' : (($status === 'berjalan') ? 'note-berjalan' : ''); ?>" title="<?= htmlspecialchars($hslVisits); ?>">
-                                        <?= htmlspecialchars($hslVisits); ?>
+                                <?php if (!empty($hslVisits)):
+                                    $cleanNote   = preg_replace("/\r\n|\r/", "\n", trim($hslVisits));
+                                    $cleanNote   = preg_replace("/\n{3,}/", "\n\n", $cleanNote);
+                                    $noteLen     = function_exists('mb_strlen') ? mb_strlen($cleanNote) : strlen($cleanNote);
+                                    $noteLines   = substr_count($cleanNote, "\n") + 1;
+                                    $isLongNote  = ($noteLen > 280 || $noteLines > 4);
+                                    $noteToneCls = ($status === 'selesai') ? 'note-selesai' : (($status === 'berjalan') ? 'note-berjalan' : '');
+                                ?>
+                                    <div class="lp-note-box <?= $noteToneCls; ?>">
+                                        <div class="lp-note-text <?= $isLongNote ? 'is-clamped' : ''; ?>"><?= htmlspecialchars($cleanNote); ?></div>
+                                        <?php if ($isLongNote): ?>
+                                            <button type="button" class="lp-note-toggle" data-expanded="false">
+                                                <span>Lihat selengkapnya</span>
+                                                <i class="bi bi-chevron-down"></i>
+                                            </button>
+                                        <?php endif; ?>
                                     </div>
                                 <?php elseif ($status === 'selesai'): ?>
                                     <span class="lp-status-badge lp-status-selesai" style="font-size:11px;">
@@ -1481,9 +1688,11 @@ $totalMatchedRows = ($result) ? mysqli_num_rows($result) : 0;
 
                     <div class="row g-2">
                         <div class="col-6">
-                            <label class="form-label text-xs font-weight-bold text-secondary text-uppercase mb-1">Bulan</label>
-                            <input type="text" id="displayBulanInput" class="form-control border p-2 text-xs bg-light" value="<?= !empty($filterBulan) ? date('F Y', strtotime($filterBulan . '-01')) : 'Semua Bulan'; ?>" style="border-radius: 8px;" readonly disabled>
-                            <input type="hidden" id="hiddenBulanInput" name="bulan" value="<?= $filterBulan; ?>">
+                            <label class="form-label text-xs font-weight-bold text-secondary text-uppercase mb-1">Periode Bulan</label>
+                            <input type="text" id="displayBulanInput" class="form-control border p-2 text-xs bg-light" value="<?= htmlspecialchars($dateLabel); ?>" style="border-radius: 8px;" readonly disabled>
+                            <input type="hidden" id="hiddenBulanInput" name="bulan" value="<?= htmlspecialchars($filterBulanDari); ?>">
+                            <input type="hidden" id="hiddenBulanDariInput" name="bulan_dari" value="<?= htmlspecialchars($filterBulanDari); ?>">
+                            <input type="hidden" id="hiddenBulanSampaiInput" name="bulan_sampai" value="<?= htmlspecialchars($filterBulanSampai); ?>">
                         </div>
                         <div class="col-6">
                             <label class="form-label text-xs font-weight-bold text-secondary text-uppercase mb-1">Tanggal</label>
@@ -1709,6 +1918,51 @@ document.addEventListener('DOMContentLoaded', function() {
         visitFreqSelect.addEventListener('change', applyLiveFilter);
     }
 
+    // ── Preset Rentang Bulan Cepat (Bulan Ini / 3 Bln / 6 Bln / Semua) ──
+    const filterForm = document.getElementById('lpFilterForm');
+    const bulanDariInput = document.getElementById('filterBulanDari');
+    const bulanSampaiInput = document.getElementById('filterBulanSampai');
+    const tanggalInput = document.getElementById('filterTanggalInput');
+    document.querySelectorAll('.lp-preset-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (bulanDariInput) bulanDariInput.value = this.getAttribute('data-preset-from') || '';
+            if (bulanSampaiInput) bulanSampaiInput.value = this.getAttribute('data-preset-to') || '';
+            if (tanggalInput) tanggalInput.value = '';
+            if (filterForm) filterForm.submit();
+        });
+    });
+
+    // Jika user mengubah salah satu input bulan, bersihkan tanggal spesifik agar rentang bulan langsung berlaku
+    if (bulanDariInput) {
+        bulanDariInput.addEventListener('change', function() {
+            if (tanggalInput && tanggalInput.value) tanggalInput.value = '';
+        });
+    }
+    if (bulanSampaiInput) {
+        bulanSampaiInput.addEventListener('change', function() {
+            if (tanggalInput && tanggalInput.value) tanggalInput.value = '';
+        });
+    }
+
+    // ── Expand / Collapse Catatan Visit Panjang ──
+    document.addEventListener('click', function(e) {
+        const toggleBtn = e.target.closest('.lp-note-toggle');
+        if (!toggleBtn) return;
+        const box = toggleBtn.closest('.lp-note-box');
+        const noteText = box ? box.querySelector('.lp-note-text') : null;
+        if (!noteText) return;
+        const isExpanded = toggleBtn.getAttribute('data-expanded') === 'true';
+        if (isExpanded) {
+            noteText.classList.add('is-clamped');
+            toggleBtn.setAttribute('data-expanded', 'false');
+            toggleBtn.innerHTML = '<span>Lihat selengkapnya</span> <i class="bi bi-chevron-down"></i>';
+        } else {
+            noteText.classList.remove('is-clamped');
+            toggleBtn.setAttribute('data-expanded', 'true');
+            toggleBtn.innerHTML = '<span>Sembunyikan</span> <i class="bi bi-chevron-up"></i>';
+        }
+    });
+
     // Inisialisasi fitur berbasis jQuery setelah seluruh script (termasuk js-include.php) selesai dimuat
     const $ = window.jQuery;
     if (!$) return;
@@ -1769,21 +2023,35 @@ document.addEventListener('DOMContentLoaded', function() {
     $("#syncSheetsModal").on('show.bs.modal', function() {
         const topSalesSelect = $('select[name="id_sales"]');
         const topStatusSelect = $('select[name="status"]');
-        const topBulanInput = $('input[name="bulan"]');
+        const topBulanDariInput = $('input[name="bulan_dari"]');
+        const topBulanSampaiInput = $('input[name="bulan_sampai"]');
         const topTanggalInput = $('input[name="tanggal"]');
         
         const selectedSalesId = topSalesSelect.val() || '0';
         const selectedSalesName = topSalesSelect.find('option:selected').text().trim() || 'Semua Sales';
         const selectedStatus = topStatusSelect.val() || '';
         const selectedStatusName = topStatusSelect.find('option:selected').text().trim() || 'Semua Status';
-        const selectedBulan = topBulanInput.val() || '';
+        const selectedBulanDari = topBulanDariInput.val() || '';
+        const selectedBulanSampai = topBulanSampaiInput.val() || '';
         const selectedTanggal = topTanggalInput.val() || '';
+        
+        let periodeText = 'Semua Periode';
+        if (selectedBulanDari && selectedBulanSampai) {
+            periodeText = (selectedBulanDari === selectedBulanSampai) ? selectedBulanDari : (selectedBulanDari + ' s/d ' + selectedBulanSampai);
+        } else if (selectedBulanDari) {
+            periodeText = 'Mulai ' + selectedBulanDari;
+        } else if (selectedBulanSampai) {
+            periodeText = 's/d ' + selectedBulanSampai;
+        }
         
         $("#displaySalesInput").val(selectedSalesName);
         $("#hiddenSalesInput").val(selectedSalesId);
         $("#displayStatusInput").val(selectedStatusName);
         $("#hiddenStatusInput").val(selectedStatus);
-        $("#hiddenBulanInput").val(selectedBulan);
+        $("#displayBulanInput").val(periodeText);
+        $("#hiddenBulanInput").val(selectedBulanDari);
+        $("#hiddenBulanDariInput").val(selectedBulanDari);
+        $("#hiddenBulanSampaiInput").val(selectedBulanSampai);
         $("#hiddenTanggalInput").val(selectedTanggal);
     });
 
