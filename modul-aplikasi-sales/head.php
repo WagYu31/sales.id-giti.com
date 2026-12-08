@@ -1,5 +1,12 @@
+<?php
+require_once dirname(__DIR__) . '/includes/ui_version_helper.php';
+$loewixUiVersion = loewix_get_ui_version();
+?>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<script>
+document.documentElement.setAttribute('data-sales-version', '<?php echo htmlspecialchars($loewixUiVersion); ?>');
+</script>
 <!-- Loewix Favicon -->
 <link rel="icon" type="image/png" href="../assets/images/favicon.png?v=2">
 <link rel="shortcut icon" type="image/x-icon" href="../favicon.ico?v=2">
@@ -495,3 +502,7 @@ h1, h2, h3, h4, h5, h6, .card-title, .modal-title {
     vertical-align: middle;
 }
 </style>
+<?php echo loewix_render_version_switcher_assets(); ?>
+<?php if ($loewixUiVersion === 'v2'): ?>
+<link rel="stylesheet" href="../assets/css/sales-v2-accurate.css?v=<?php echo @filemtime(dirname(__DIR__) . '/assets/css/sales-v2-accurate.css') ?: time(); ?>">
+<?php endif; ?>

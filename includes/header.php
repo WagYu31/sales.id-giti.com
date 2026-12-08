@@ -1,5 +1,7 @@
 <?php
 require_once 'auth.php';
+require_once __DIR__ . '/ui_version_helper.php';
+$loewixUiVersion = loewix_get_ui_version();
 $currentPage = basename($_SERVER['PHP_SELF']);
 $userInitials = strtoupper(substr($_SESSION['nama_lengkap'] ?? 'U', 0, 2));
 $userName = htmlspecialchars($_SESSION['nama_lengkap'] ?? 'User');
@@ -49,26 +51,29 @@ if (isset($conn) && isset($_SESSION['user_id'])) {
 $total_notif_count = $notif_pending_fu + $notif_kandidat + $notif_maintenance;
 ?>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-sales-version="<?php echo htmlspecialchars($loewixUiVersion); ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo $page_title ?? 'Dashboard'; ?> — Loewix Sales</title>
+    <title><?php echo $page_title ?? 'Dashboard'; ?> — Loewix Sales <?php echo strtoupper($loewixUiVersion); ?></title>
     <!-- Loewix Favicon -->
     <link rel="icon" type="image/png" href="assets/images/favicon.png?v=2">
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=2">
     <link rel="apple-touch-icon" href="assets/images/favicon.png?v=2">
     <script>
     (function() {
-        var savedTheme = localStorage.getItem('loewix_theme');
-        if (savedTheme && savedTheme !== 'default') {
-            document.documentElement.setAttribute('data-theme', savedTheme);
-        }
-        var savedSidebar = localStorage.getItem('loewix_sidebar');
-        if (savedSidebar && savedSidebar !== 'default') {
-            document.documentElement.setAttribute('data-sidebar', savedSidebar);
-        } else if (savedTheme === 'solar-yellow') {
-            document.documentElement.setAttribute('data-sidebar', 'yellow');
+        var activeVer = document.documentElement.getAttribute('data-sales-version') || 'v2';
+        if (activeVer !== 'v2') {
+            var savedTheme = localStorage.getItem('loewix_theme');
+            if (savedTheme && savedTheme !== 'default') {
+                document.documentElement.setAttribute('data-theme', savedTheme);
+            }
+            var savedSidebar = localStorage.getItem('loewix_sidebar');
+            if (savedSidebar && savedSidebar !== 'default') {
+                document.documentElement.setAttribute('data-sidebar', savedSidebar);
+            } else if (savedTheme === 'solar-yellow') {
+                document.documentElement.setAttribute('data-sidebar', 'yellow');
+            }
         }
         if (localStorage.getItem('loewix_sidebar_collapsed') === 'true') {
             document.documentElement.classList.add('sidebar-collapsed');
@@ -696,11 +701,25 @@ table tr td { font-size: 0.85em; }
     .topbar { padding: 0 12px; }
 }
 </style>
+<?php echo loewix_render_version_switcher_assets(); ?>
+<?php if ($loewixUiVersion === 'v2'): ?>
+<link rel="stylesheet" href="assets/css/sales-v2-accurate.css?v=<?php echo @filemtime(__DIR__ . '/../assets/css/sales-v2-accurate.css') ?: time(); ?>">
+<?php endif; ?>
 </head>
 <body>
 
 <!-- ===== SIDEBAR FROSTED GLASS CAPSULE (MODEL GAMBAR 2) ===== -->
 <aside class="sidebar" id="sidebar">
+    <!-- Accurate ERP V2 Brand Strip (Tampil otomatis saat Sales V2 aktif) -->
+    <div class="lx-acc-brand-bar">
+        <div class="lx-acc-brand-left">
+            <span class="lx-acc-logo-box">V2</span>
+            <div class="lx-acc-brand-text">
+                <div class="lx-acc-brand-title">Loewix Sales V2</div>
+                <div class="lx-acc-brand-sub">Accurate ERP Mode</div>
+            </div>
+        </div>
+    </div>
     <!-- 1. Mac Window Traffic Lights & Collapse Toggle -->
     <div class="sidebar-mac-header">
         <div class="sidebar-mac-dots">
@@ -1165,6 +1184,9 @@ table tr td { font-size: 0.85em; }
             </div>
         </div>
         <div class="topbar-actions">
+            <!-- Global UI Version Switcher (Sales V1 / Sales V2 Accurate — Eksklusif WaGYUA5) -->
+            <?php echo loewix_render_version_switcher('ajax_ui_version.php'); ?>
+
             <!-- Theme Switcher Dropdown -->
             <div class="dropdown position-relative me-1">
                 <button class="topbar-btn border-0 shadow-sm d-flex align-items-center justify-content-center" type="button" id="themeDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Ganti Mode Tema & Warna UI" style="outline:none; position:relative; background:#FFFFFF; border:1px solid #E2E8F0; width:42px; height:42px; border-radius:12px; transition:all 0.2s ease;">

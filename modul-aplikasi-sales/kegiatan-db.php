@@ -984,6 +984,29 @@ if (!empty($allKegiatanIds)) {
   font-weight: 600;
   color: #475569;
 }
+/* Tampilan modern lembut saat Sales V1 aktif (Sales V2 pakai Accurate ERP full grid) */
+html[data-sales-version="v1"] .acc-table thead th {
+  background: #0f172a;
+  color: #f8fafc;
+  border-right: none;
+  border-bottom: none;
+  padding: 11px 12px;
+}
+html[data-sales-version="v1"] .acc-table tbody td {
+  padding: 11px 12px;
+  border-right: none;
+  border-bottom: 1px solid #f1f5f9;
+}
+html[data-sales-version="v1"] .acc-status-tag,
+html[data-sales-version="v1"] .acc-visit-tag {
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+html[data-sales-version="v1"] .acc-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
 
 /* ── 8. Inline Filter Bar ── */
 .inline-search-bar {

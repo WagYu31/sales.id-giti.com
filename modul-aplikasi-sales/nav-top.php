@@ -2,6 +2,7 @@
 /**
  * nav-top.php - Top Bar Navigation Bridge
  */
+require_once dirname(__DIR__) . '/includes/ui_version_helper.php';
 $pageDisplay = $pageNow ?? ($page_title ?? 'Aplikasi Sales');
 ?>
 <nav class="navbar navbar-expand-lg navbar-light bg-white rounded-3 shadow-sm px-3 py-2.5 mb-4 border">
@@ -24,8 +25,10 @@ $pageDisplay = $pageNow ?? ($page_title ?? 'Aplikasi Sales');
             </div>
         </div>
 
-        <!-- Right: Realtime Time & Back to Sales Dashboard -->
-        <div class="d-flex align-items-center gap-2">
+        <!-- Right: Version Switcher, Realtime Time & Back to Sales Dashboard -->
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <?php echo loewix_render_version_switcher('../ajax_ui_version.php'); ?>
+
             <div class="d-none d-md-flex align-items-center gap-2 bg-light border px-3 py-1.5 rounded-pill" style="font-size: 13px;">
                 <i class="bi bi-calendar-event text-primary"></i>
                 <span class="fw-semibold text-dark" id="navTopLiveDate"><?php echo date('d M Y'); ?></span>

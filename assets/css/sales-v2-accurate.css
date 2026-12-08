@@ -1,0 +1,635 @@
+/* ============================================================================
+   LOEWIX SALES V2 — ACCURATE ONLINE ERP DESIGN SYSTEM
+   Aktif secara global ketika <html data-sales-version="v2"> (dikontrol WaGYUA5)
+   Mengubah seluruh menu, sidebar, topbar, KPI, filter, form, dan tabel ke gaya
+   Accurate Online ERP: tajam, padat, bergaris grid penuh, & nyaman di mata owner.
+   ============================================================================ */
+
+html[data-sales-version="v2"],
+html[data-sales-version="v2"] body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif !important;
+    background: #EEF2F6 !important;
+    color: #1E293B !important;
+    font-size: 13px;
+}
+
+html[data-sales-version="v2"] h1,
+html[data-sales-version="v2"] h2,
+html[data-sales-version="v2"] h3,
+html[data-sales-version="v2"] h4,
+html[data-sales-version="v2"] h5,
+html[data-sales-version="v2"] h6,
+html[data-sales-version="v2"] .card-title,
+html[data-sales-version="v2"] .modal-title {
+    font-family: 'Inter', 'Segoe UI', Tahoma, Arial, sans-serif !important;
+    letter-spacing: -0.015em !important;
+}
+
+/* ── 1. DOCKED ACCURATE ERP SIDEBAR (Deep Accounting Navy + Crimson Accent) ── */
+html[data-sales-version="v2"] .sidebar {
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    height: 100vh !important;
+    width: 248px !important;
+    border-radius: 0 !important;
+    background: #1B2738 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: none !important;
+    border-right: 1px solid #0F172A !important;
+    box-shadow: 2px 0 10px rgba(15, 23, 42, 0.12) !important;
+    padding: 0 0 10px 0 !important;
+}
+
+html[data-sales-version="v2"].sidebar-collapsed .sidebar {
+    width: 68px !important;
+    padding: 0 0 10px 0 !important;
+}
+
+/* Accurate Brand Strip di atas Sidebar */
+html[data-sales-version="v2"] .lx-acc-brand-bar {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 14px;
+    background: #131D2B;
+    border-bottom: 2px solid #C62828;
+    color: #FFFFFF;
+}
+html[data-sales-version="v2"].sidebar-collapsed .lx-acc-brand-bar {
+    justify-content: center;
+    padding: 11px 6px;
+}
+html[data-sales-version="v2"] .lx-acc-brand-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+html[data-sales-version="v2"] .lx-acc-logo-box {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    background: #C62828;
+    color: #FFFFFF;
+    font-weight: 900;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: -0.02em;
+}
+html[data-sales-version="v2"] .lx-acc-brand-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #F8FAFC;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+html[data-sales-version="v2"] .lx-acc-brand-sub {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #FCA5A5;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+html[data-sales-version="v2"].sidebar-collapsed .lx-acc-brand-text {
+    display: none !important;
+}
+
+/* Sembunyikan Mac Traffic Dots pada versi Accurate */
+html[data-sales-version="v2"] .sidebar-mac-header {
+    padding: 6px 12px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    margin-bottom: 4px !important;
+    justify-content: flex-end !important;
+}
+html[data-sales-version="v2"] .sidebar-mac-dots {
+    display: none !important;
+}
+html[data-sales-version="v2"] .sidebar-collapse-btn {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #CBD5E1 !important;
+    border-radius: 4px !important;
+}
+html[data-sales-version="v2"] .sidebar-collapse-btn:hover {
+    background: #C62828 !important;
+    color: #FFFFFF !important;
+}
+
+/* Sidebar User Profile */
+html[data-sales-version="v2"] .sidebar-profile-header {
+    padding: 8px 12px 10px !important;
+    margin-bottom: 4px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+html[data-sales-version="v2"] .sidebar-avatar-ring {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 4px !important;
+    background: #C62828 !important;
+    font-size: 12px !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .sidebar-greeting {
+    color: #94A3B8 !important;
+    font-size: 10px !important;
+}
+html[data-sales-version="v2"] .sidebar-user-name {
+    color: #F8FAFC !important;
+    font-size: 12.5px !important;
+}
+html[data-sales-version="v2"] .sidebar-role-pill {
+    border-radius: 3px !important;
+    font-size: 9.5px !important;
+    padding: 1px 6px !important;
+}
+
+/* Sidebar Menu Items */
+html[data-sales-version="v2"] .sidebar-nav {
+    padding: 4px 8px !important;
+}
+html[data-sales-version="v2"] .nav-section-title {
+    color: #94A3B8 !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+    padding: 6px 8px 3px !important;
+}
+html[data-sales-version="v2"] .sidebar-nested-card {
+    background: rgba(15, 23, 42, 0.35) !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    border-radius: 5px !important;
+    padding: 4px !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .sidebar-link {
+    color: #CBD5E1 !important;
+    border-radius: 4px !important;
+    padding: 7px 9px !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    margin-bottom: 2px !important;
+    border: none !important;
+    border-left: 3px solid transparent !important;
+}
+html[data-sales-version="v2"] .sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #FFFFFF !important;
+    transform: none !important;
+    border-color: transparent !important;
+    border-left-color: rgba(239, 68, 68, 0.6) !important;
+}
+html[data-sales-version="v2"] .sidebar-link.active {
+    background: #27374D !important;
+    color: #FFFFFF !important;
+    border-radius: 4px !important;
+    border-left: 3px solid #EF4444 !important;
+    box-shadow: none !important;
+    font-weight: 700 !important;
+}
+html[data-sales-version="v2"] .sidebar-link.active::after {
+    display: none !important;
+}
+html[data-sales-version="v2"] .nav-icon-badge {
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 4px !important;
+    font-size: 12.5px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #E2E8F0 !important;
+}
+html[data-sales-version="v2"] .sidebar-link.active .nav-icon-badge {
+    background: #C62828 !important;
+    color: #FFFFFF !important;
+}
+html[data-sales-version="v2"] .sidebar-link-logout {
+    color: #FCA5A5 !important;
+}
+html[data-sales-version="v2"] .sidebar-action-card {
+    background: rgba(15, 23, 42, 0.45) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 5px !important;
+    margin: 6px 8px 2px !important;
+    padding: 8px !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .sidebar-action-btn {
+    background: #C62828 !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    padding: 7px 10px !important;
+    font-size: 12px !important;
+}
+html[data-sales-version="v2"] .sidebar-action-btn:hover {
+    background: #B71C1C !important;
+    transform: none !important;
+}
+html[data-sales-version="v2"] .sidebar-action-sub {
+    color: #94A3B8 !important;
+}
+html[data-sales-version="v2"] .sidebar-action-sub a {
+    color: #93C5FD !important;
+}
+
+/* ── 2. MAIN WORKSPACE & ACCURATE TOPBAR ── */
+html[data-sales-version="v2"] .main-wrapper,
+html[data-sales-version="v2"] .main-content {
+    margin-left: 248px !important;
+    max-width: calc(100vw - 248px) !important;
+    padding: 0 !important;
+    background: #EEF2F6 !important;
+}
+html[data-sales-version="v2"].sidebar-collapsed .main-wrapper,
+html[data-sales-version="v2"].sidebar-collapsed .main-content {
+    margin-left: 68px !important;
+    max-width: calc(100vw - 68px) !important;
+}
+@media (max-width: 991.98px) {
+    html[data-sales-version="v2"] .main-wrapper,
+    html[data-sales-version="v2"] .main-content,
+    html[data-sales-version="v2"].sidebar-collapsed .main-wrapper,
+    html[data-sales-version="v2"].sidebar-collapsed .main-content {
+        margin-left: 0 !important;
+        max-width: 100vw !important;
+    }
+}
+
+/* Root CRM Topbar */
+html[data-sales-version="v2"] .topbar {
+    background: #FFFFFF !important;
+    border-top: 3px solid #C62828 !important;
+    border-bottom: 1px solid #CBD5E1 !important;
+    border-radius: 0 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+    padding: 8px 18px !important;
+    min-height: 52px !important;
+}
+html[data-sales-version="v2"] .topbar .topbar-left > div {
+    border-radius: 4px !important;
+    background: #F8FAFC !important;
+    border-color: #CBD5E1 !important;
+    font-size: 12px !important;
+    padding: 4px 10px !important;
+}
+html[data-sales-version="v2"] .topbar-btn {
+    border-radius: 5px !important;
+    border: 1px solid #CBD5E1 !important;
+    box-shadow: none !important;
+    width: 34px !important;
+    height: 34px !important;
+}
+html[data-sales-version="v2"] .topbar-user {
+    border-radius: 5px !important;
+    padding: 3px 8px !important;
+    border: 1px solid #CBD5E1 !important;
+    background: #F8FAFC !important;
+}
+html[data-sales-version="v2"] .topbar-user-avatar {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 4px !important;
+    background: #1B2738 !important;
+    font-size: 11px !important;
+}
+/* Sembunyikan palette tema personal saat Accurate V2 aktif agar konsisten seluruh user */
+html[data-sales-version="v2"] #themeDropdown,
+html[data-sales-version="v2"] #themeDropdown + .dropdown-menu {
+    display: none !important;
+}
+html[data-sales-version="v2"] .content-area {
+    padding: 16px 20px !important;
+}
+
+/* Canvas Mobile Topbar (modul-aplikasi-sales/nav-top.php) */
+html[data-sales-version="v2"] .main-content > nav.navbar {
+    border-radius: 0 !important;
+    border: none !important;
+    border-top: 3px solid #C62828 !important;
+    border-bottom: 1px solid #CBD5E1 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+    margin-bottom: 14px !important;
+    padding: 8px 18px !important;
+    background: #FFFFFF !important;
+}
+html[data-sales-version="v2"] .main-content > .container-fluid {
+    padding: 0 18px 18px !important;
+}
+
+/* ── 3. ACCURATE ERP FLAT CARDS, BANNERS, KPI & FILTER BARS (SEMUA MENU) ── */
+html[data-sales-version="v2"] .card,
+html[data-sales-version="v2"] .card-premium,
+html[data-sales-version="v2"] .taste-card,
+html[data-sales-version="v2"] .taste-hero,
+html[data-sales-version="v2"] .taste-filter-card,
+html[data-sales-version="v2"] .taste-kpi-card,
+html[data-sales-version="v2"] .taste-table-card,
+html[data-sales-version="v2"] .lp-kpi-card,
+html[data-sales-version="v2"] .lp-toolbar-card,
+html[data-sales-version="v2"] .hero-welcome-card,
+html[data-sales-version="v2"] .filter-card,
+html[data-sales-version="v2"] .filter-card-so,
+html[data-sales-version="v2"] .filter-card-modern,
+html[data-sales-version="v2"] .stat-card-vibrant,
+html[data-sales-version="v2"] .stat-card-premium,
+html[data-sales-version="v2"] .bento-stat-card,
+html[data-sales-version="v2"] .chart-card-premium,
+html[data-sales-version="v2"] .exec-card,
+html[data-sales-version="v2"] .data-card-vibrant,
+html[data-sales-version="v2"] .so-hero-card,
+html[data-sales-version="v2"] .kpi-card-so {
+    border-radius: 6px !important;
+    border: 1px solid #CBD5E1 !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
+html[data-sales-version="v2"] .card:hover,
+html[data-sales-version="v2"] .taste-kpi-card:hover,
+html[data-sales-version="v2"] .lp-kpi-card:hover,
+html[data-sales-version="v2"] .stat-card-vibrant:hover,
+html[data-sales-version="v2"] .stat-card-premium:hover,
+html[data-sales-version="v2"] .exec-card:hover {
+    transform: none !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* KPI Strip lebih rapat & bernuansa akuntansi Accurate */
+html[data-sales-version="v2"] .lp-kpi-card,
+html[data-sales-version="v2"] .taste-kpi-card {
+    padding: 12px 14px !important;
+    gap: 6px !important;
+}
+html[data-sales-version="v2"] .lp-apple-scope .lp-kpi-value,
+html[data-sales-version="v2"] .stat-theme-count {
+    font-size: 24px !important;
+    font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Inter', monospace !important;
+}
+html[data-sales-version="v2"] .lp-kpi-icon-box,
+html[data-sales-version="v2"] .stat-theme-icon {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 5px !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .hero-welcome-card {
+    background: #FFFFFF !important;
+    border-left: 4px solid #C62828 !important;
+    padding: 14px 18px !important;
+}
+html[data-sales-version="v2"] .section-header-modern {
+    background: #1B2738 !important;
+    border-radius: 6px 6px 0 0 !important;
+    padding: 9px 14px !important;
+    border-bottom: 2px solid #C62828 !important;
+}
+
+/* Accurate Folder-Style Tabs */
+html[data-sales-version="v2"] .tab-pills-wrapper {
+    background: transparent !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin-bottom: -1px !important;
+}
+html[data-sales-version="v2"] .tab-pill {
+    border-radius: 5px 5px 0 0 !important;
+    border: 1px solid #CBD5E1 !important;
+    border-bottom: none !important;
+    background: #E2E8F0 !important;
+    color: #334155 !important;
+    padding: 7px 14px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .tab-pill.active {
+    background: #1B2738 !important;
+    color: #FFFFFF !important;
+    border-color: #1B2738 !important;
+}
+html[data-sales-version="v2"] .tab-badge {
+    border-radius: 3px !important;
+    padding: 1px 6px !important;
+    font-size: 10.5px !important;
+}
+
+/* ── 4. UNIVERSAL ACCURATE ERP DENSE GRID TABLES (BERLAKU DI SEMUA MENU!) ── */
+html[data-sales-version="v2"] table.table,
+html[data-sales-version="v2"] table.dataTable,
+html[data-sales-version="v2"] table.taste-table,
+html[data-sales-version="v2"] table.acc-table {
+    border-collapse: collapse !important;
+    border-spacing: 0 !important;
+    width: 100%;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif !important;
+    font-size: 12.5px !important;
+}
+
+html[data-sales-version="v2"] table.table thead th,
+html[data-sales-version="v2"] table.dataTable thead th,
+html[data-sales-version="v2"] table.taste-table thead th,
+html[data-sales-version="v2"] table.acc-table thead th {
+    background: #E9EFF5 !important;
+    color: #1E293B !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.03em !important;
+    padding: 8px 10px !important;
+    border-top: 1px solid #CBD5E1 !important;
+    border-right: 1px solid #CBD5E1 !important;
+    border-bottom: 2px solid #94A3B8 !important;
+    white-space: nowrap !important;
+}
+html[data-sales-version="v2"] table.table thead th:last-child,
+html[data-sales-version="v2"] table.dataTable thead th:last-child,
+html[data-sales-version="v2"] table.taste-table thead th:last-child,
+html[data-sales-version="v2"] table.acc-table thead th:last-child {
+    border-right: none !important;
+}
+
+html[data-sales-version="v2"] table.table tbody td,
+html[data-sales-version="v2"] table.dataTable tbody td,
+html[data-sales-version="v2"] table.taste-table tbody td,
+html[data-sales-version="v2"] table.acc-table tbody td {
+    padding: 6px 10px !important;
+    border-right: 1px solid #E2E8F0 !important;
+    border-bottom: 1px solid #CBD5E1 !important;
+    vertical-align: middle !important;
+    font-size: 12.5px !important;
+    color: #1E293B !important;
+    background: #FFFFFF !important;
+    line-height: 1.38 !important;
+}
+html[data-sales-version="v2"] table.table tbody td:last-child,
+html[data-sales-version="v2"] table.dataTable tbody td:last-child,
+html[data-sales-version="v2"] table.taste-table tbody td:last-child,
+html[data-sales-version="v2"] table.acc-table tbody td:last-child {
+    border-right: none !important;
+}
+html[data-sales-version="v2"] table.table tbody tr:nth-child(even) td,
+html[data-sales-version="v2"] table.dataTable tbody tr:nth-child(even) td,
+html[data-sales-version="v2"] table.taste-table tbody tr:nth-child(even) td,
+html[data-sales-version="v2"] table.acc-table tbody tr:nth-child(even) td {
+    background: #F8FAFC !important;
+}
+html[data-sales-version="v2"] table.table tbody tr:hover td,
+html[data-sales-version="v2"] table.dataTable tbody tr:hover td,
+html[data-sales-version="v2"] table.taste-table tbody tr:hover td,
+html[data-sales-version="v2"] table.acc-table tbody tr:hover td {
+    background: #EBF5FF !important;
+}
+
+/* Database Customer V2 overrides (tampilkan kolom NO., sticky header, pipihkan kapsul) */
+html[data-sales-version="v2"] .taste-table-responsive {
+    max-height: 72vh;
+    overflow-y: auto;
+}
+html[data-sales-version="v2"] .taste-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+}
+html[data-sales-version="v2"] .taste-table .th-col-no,
+html[data-sales-version="v2"] .taste-table .td-col-no {
+    display: table-cell !important;
+}
+html[data-sales-version="v2"] .taste-shop-icon,
+html[data-sales-version="v2"] .taste-sales-badge {
+    display: none !important;
+}
+html[data-sales-version="v2"] .taste-wa-pill,
+html[data-sales-version="v2"] .taste-category-pill,
+html[data-sales-version="v2"] .taste-city-pill,
+html[data-sales-version="v2"] .taste-fu-pill {
+    border-radius: 3px !important;
+    padding: 1px 6px !important;
+    font-size: 11px !important;
+}
+html[data-sales-version="v2"] .btn-quick-fu,
+html[data-sales-version="v2"] .taste-icon-btn {
+    border-radius: 4px !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .taste-table-card .card-footer {
+    background: #F1F5F9 !important;
+    border-top: 1px solid #CBD5E1 !important;
+    padding: 7px 12px !important;
+}
+
+/* ── 5. LAPORAN VISIT (GPS) DALAM MODE ACCURATE V2 (Ledger Grid Rapat) ── */
+html[data-sales-version="v2"] .lp-cust-card {
+    border-radius: 4px !important;
+    border: 1px solid #CBD5E1 !important;
+    box-shadow: none !important;
+    margin-bottom: 8px !important;
+}
+html[data-sales-version="v2"] .lp-cust-card::before {
+    width: 3px !important;
+}
+html[data-sales-version="v2"] .lp-cust-header {
+    background: #E9EFF5 !important;
+    border-bottom: 1px solid #CBD5E1 !important;
+    padding: 7px 14px !important;
+}
+html[data-sales-version="v2"] .lp-cust-icon {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 4px !important;
+    font-size: 13px !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .lp-cust-name {
+    font-size: 13px !important;
+}
+html[data-sales-version="v2"] .lp-code-chip,
+html[data-sales-version="v2"] .lp-city-chip,
+html[data-sales-version="v2"] .lp-visit-freq-chip,
+html[data-sales-version="v2"] .lp-assign-chip,
+html[data-sales-version="v2"] .lp-status-badge,
+html[data-sales-version="v2"] .lp-gps-chip,
+html[data-sales-version="v2"] .lp-kpi-pill,
+html[data-sales-version="v2"] .lp-sort-pill,
+html[data-sales-version="v2"] .lp-active-filter-chip {
+    border-radius: 3px !important;
+    padding: 2px 7px !important;
+    font-size: 11px !important;
+}
+html[data-sales-version="v2"] .lp-item-row {
+    padding: 0 !important;
+    gap: 0 !important;
+    border-bottom: 1px solid #CBD5E1 !important;
+}
+html[data-sales-version="v2"] .lp-item-row > div {
+    padding: 8px 12px !important;
+    border-right: 1px solid #E2E8F0 !important;
+    height: 100%;
+}
+html[data-sales-version="v2"] .lp-item-row > div:last-child {
+    border-right: none !important;
+}
+@media (max-width: 991.98px) {
+    html[data-sales-version="v2"] .lp-item-row > div {
+        border-right: none !important;
+        border-bottom: 1px solid #F1F5F9 !important;
+    }
+}
+html[data-sales-version="v2"] .lp-item-row:hover {
+    background: #EBF5FF !important;
+}
+html[data-sales-version="v2"] .lp-sales-avatar {
+    display: none !important;
+}
+html[data-sales-version="v2"] .lp-note-box {
+    border-radius: 3px !important;
+    padding: 6px 9px !important;
+}
+html[data-sales-version="v2"] .lp-action-btn {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 4px !important;
+}
+
+/* ── 6. FORMS, INPUTS, SELECTS, BUTTONS & MODALS (ACCURATE FLAT ERP) ── */
+html[data-sales-version="v2"] .form-control,
+html[data-sales-version="v2"] .form-select,
+html[data-sales-version="v2"] .lp-input,
+html[data-sales-version="v2"] .filter-select,
+html[data-sales-version="v2"] .filter-input,
+html[data-sales-version="v2"] .inline-search-input,
+html[data-sales-version="v2"] .inline-date-input,
+html[data-sales-version="v2"] .inline-visit-select,
+html[data-sales-version="v2"] .lp-month-range-group {
+    border-radius: 4px !important;
+    border-color: #CBD5E1 !important;
+    font-size: 12.5px !important;
+}
+html[data-sales-version="v2"] .lp-input,
+html[data-sales-version="v2"] .lp-btn {
+    height: 36px !important;
+}
+html[data-sales-version="v2"] .btn,
+html[data-sales-version="v2"] .lp-btn,
+html[data-sales-version="v2"] .lp-preset-btn,
+html[data-sales-version="v2"] .lp-preset-pills,
+html[data-sales-version="v2"] .taste-btn-whatsapp,
+html[data-sales-version="v2"] .hero-btn-add,
+html[data-sales-version="v2"] .btn-filter-search,
+html[data-sales-version="v2"] .btn-filter-reset {
+    border-radius: 4px !important;
+    box-shadow: none !important;
+}
+html[data-sales-version="v2"] .badge {
+    border-radius: 3px !important;
+}
+html[data-sales-version="v2"] .modal-content {
+    border-radius: 6px !important;
+    border: 1px solid #CBD5E1 !important;
+}
+html[data-sales-version="v2"] .modal-header {
+    border-bottom: 2px solid #C62828 !important;
+}

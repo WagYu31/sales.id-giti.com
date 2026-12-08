@@ -713,101 +713,80 @@ if ($active_sales_id > 0) {
     flex-shrink: 0;
 }
 
-/* Accurate Online Style Dense ERP Grid Table */
+/* Linear-Grade Customer Table (Sales V1 Default — Otomatis jadi Accurate ERP saat Sales V2 aktif) */
 .taste-table-card {
     background: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    border-radius: 8px;
+    border: 1px solid var(--taste-border);
+    border-radius: 16px;
     overflow: hidden;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 16px -4px rgba(15, 23, 42, 0.04);
     margin-bottom: 24px;
 }
 .taste-table-responsive {
     width: 100%;
     overflow-x: auto;
-    max-height: 72vh;
-    overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     scroll-behavior: smooth;
     position: relative;
 }
 .taste-table-responsive::-webkit-scrollbar {
-    height: 8px;
-    width: 8px;
+    height: 7px;
+    width: 7px;
 }
 .taste-table-responsive::-webkit-scrollbar-track {
     background: #F1F5F9;
+    border-radius: 4px;
 }
 .taste-table-responsive::-webkit-scrollbar-thumb {
     background: #94A3B8;
-    border-radius: 4px;
+    border-radius: 10px;
 }
 .taste-table-responsive::-webkit-scrollbar-thumb:hover {
     background: #64748B;
 }
 .taste-table {
     width: 100%;
-    min-width: 1080px;
-    border-collapse: collapse;
+    min-width: 1060px;
+    border-collapse: separate;
     border-spacing: 0;
     margin-bottom: 0;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;
 }
 .taste-table thead th {
-    background: #E9EFF5 !important;
-    color: #1E293B !important;
+    background: #0F172A !important;
+    color: #F8FAFC !important;
     font-size: 11px !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.03em !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.06em !important;
     text-transform: uppercase !important;
-    padding: 8px 9px !important;
-    border-top: none !important;
-    border-right: 1px solid #CBD5E1 !important;
-    border-bottom: 2px solid #94A3B8 !important;
+    padding: 12px 10px !important;
+    border: none !important;
     white-space: nowrap !important;
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    user-select: none;
-}
-.taste-table thead th:last-child {
-    border-right: none !important;
 }
 .taste-table tbody td {
-    padding: 6px 9px !important;
-    border-right: 1px solid #E2E8F0 !important;
-    border-bottom: 1px solid #CBD5E1 !important;
+    padding: 10px 10px !important;
+    border-bottom: 1px solid #F1F5F9 !important;
     vertical-align: middle !important;
     background: #FFFFFF;
-    font-size: 12.5px;
+    font-size: 13px;
     color: #1E293B;
-    line-height: 1.38;
-}
-.taste-table tbody td:last-child {
-    border-right: none !important;
-}
-.taste-table tbody tr:nth-child(even) td {
-    background: #F8FAFC;
 }
 .taste-table tbody tr:hover td {
-    background: #EBF5FF !important;
-}
-.taste-table tbody tr:has(.row-broadcast-check:checked) td {
-    background: #EFF6FF !important;
+    background: #F8FAFC !important;
 }
 
-/* Compact Checkbox & Row Number Columns */
+/* Compact Checkbox & Row Number Columns (NO. tampil di Sales V2 Accurate) */
 .taste-table .th-col-check,
 .taste-table .td-col-check {
-    width: 36px;
-    min-width: 36px;
-    max-width: 40px;
+    width: 38px;
+    min-width: 38px;
+    max-width: 42px;
     text-align: center;
-    padding-left: 6px !important;
+    padding-left: 10px !important;
     padding-right: 6px !important;
 }
 .taste-table .th-col-no,
 .taste-table .td-col-no {
+    display: none;
     width: 44px;
     min-width: 44px;
     text-align: center;
@@ -817,39 +796,51 @@ if ($active_sales_id > 0) {
     color: #64748B;
 }
 
-/* Compact Accurate ERP Tags & Cells */
+/* Shop Avatar & Badges (V1 Modern, otomatis dipipihkan di V2 Accurate) */
+.taste-shop-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #EFF6FF;
+    color: #2563EB;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+}
 .taste-shop-name {
     font-weight: 700;
     color: #0F172A;
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 1.35;
 }
 .taste-wa-pill {
     background: #ECFDF5;
     color: #047857 !important;
     border: 1px solid #A7F3D0;
-    border-radius: 3px;
-    padding: 1px 6px;
+    border-radius: 50px;
+    padding: 3px 10px;
     font-weight: 700;
     font-size: 11px;
-    font-family: ui-monospace, 'SF Mono', monospace;
     display: inline-flex;
     align-items: center;
     gap: 4px;
     text-decoration: none !important;
-    transition: background-color 0.12s ease;
+    transition: all 0.2s ease;
     white-space: nowrap;
 }
 .taste-wa-pill:hover {
     background: #D1FAE5;
-    color: #065F46 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
 }
 .taste-category-pill {
-    background: #F1F5F9;
+    background: #F8FAFC;
     color: #334155;
-    border: 1px solid #CBD5E1;
-    border-radius: 3px;
-    padding: 2px 7px;
+    border: 1px solid #E2E8F0;
+    border-radius: 50px;
+    padding: 3px 9px;
     font-size: 11px;
     font-weight: 700;
     white-space: nowrap;
@@ -859,30 +850,43 @@ if ($active_sales_id > 0) {
     background: #EFF6FF;
     color: #1E40AF;
     border: 1px solid #BFDBFE;
-    border-radius: 3px;
-    padding: 2px 7px;
+    border-radius: 50px;
+    padding: 3px 9px;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     white-space: nowrap;
     display: inline-block;
 }
-.taste-fu-pill {
-    background: #1D4ED8;
+.taste-sales-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #2563EB, #1D4ED8);
     color: #FFFFFF;
-    border: 1px solid #1D4ED8;
-    border-radius: 3px;
-    padding: 1px 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    font-weight: 800;
+    font-family: 'Outfit', sans-serif;
+    flex-shrink: 0;
+}
+.taste-fu-pill {
+    background: #2563EB;
+    color: #FFFFFF;
+    border-radius: 50px;
+    padding: 2px 8px;
     min-width: 26px;
     font-size: 11.5px;
-    font-weight: 700;
-    font-family: ui-monospace, 'SF Mono', monospace;
+    font-weight: 800;
+    font-family: 'Outfit', sans-serif;
     display: inline-block;
     text-align: center;
     text-decoration: none;
-    transition: background-color 0.12s ease;
+    transition: all 0.2s ease;
 }
 .taste-fu-pill:hover {
-    background: #1E40AF;
+    background: #1D4ED8;
     color: #FFFFFF;
 }
 .taste-fu-pill.empty {
@@ -891,35 +895,36 @@ if ($active_sales_id > 0) {
     border: 1px solid #CBD5E1;
 }
 
-/* Accurate Flat Square Action Controls */
+/* Action Icons */
 .btn-quick-fu {
-    background: #059669;
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
     color: #FFFFFF !important;
-    font-weight: 700;
+    font-weight: 800;
     font-size: 11px;
-    border: 1px solid #047857;
-    border-radius: 4px;
-    padding: 3px 8px;
+    border: none;
+    border-radius: 8px;
+    padding: 4px 9px;
     display: inline-flex;
     align-items: center;
     gap: 3px;
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
     text-decoration: none !important;
-    transition: background-color 0.12s ease;
+    transition: all 0.2s ease;
     white-space: nowrap;
 }
 .btn-quick-fu:hover {
     background: #047857;
 }
 .taste-icon-btn {
-    width: 26px;
-    height: 26px;
-    border-radius: 4px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 11.5px;
-    border: 1px solid #CBD5E1;
-    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
     text-decoration: none;
     flex-shrink: 0;
 }
@@ -2331,7 +2336,10 @@ if ($active_sales_id > 0) {
                             </td>
                             <td class="td-col-no"><?php echo number_format($offset + $rowIdx); ?></td>
                             <td>
-                                <div class="taste-shop-name"><?php echo htmlspecialchars($customer['nama_toko']); ?></div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="taste-shop-icon"><i class="bi bi-shop"></i></div>
+                                    <div class="taste-shop-name"><?php echo htmlspecialchars($customer['nama_toko']); ?></div>
+                                </div>
                             </td>
                             <td>
                                 <?php
@@ -2372,7 +2380,10 @@ if ($active_sales_id > 0) {
                             </td>
                             <td style="white-space:nowrap;">
                                 <?php if ($customer['nama_sales']): ?>
-                                    <span class="fw-semibold text-dark" style="font-size:12px;"><?php echo htmlspecialchars($customer['nama_sales']); ?></span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="taste-sales-badge"><?php echo strtoupper(substr($customer['nama_sales'], 0, 1)); ?></div>
+                                        <span class="fw-semibold text-dark" style="font-size:12px;"><?php echo htmlspecialchars($customer['nama_sales']); ?></span>
+                                    </div>
                                 <?php else: ?>
                                     <span class="badge bg-warning text-dark fw-bold" style="font-size:10.5px; border-radius:3px;">Belum Di-assign</span>
                                 <?php endif; ?>

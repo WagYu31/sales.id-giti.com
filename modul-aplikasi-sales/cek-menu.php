@@ -20,7 +20,17 @@ $roleBadgeBg = match($userRole) {
 
 <!-- ===== SIDEBAR FROSTED GLASS CAPSULE (MODEL GAMBAR 2) ===== -->
 <aside class="sidebar" id="sidebar">
-    
+    <!-- Accurate ERP V2 Brand Strip (Tampil otomatis saat Sales V2 aktif) -->
+    <div class="lx-acc-brand-bar">
+        <div class="lx-acc-brand-left">
+            <span class="lx-acc-logo-box">V2</span>
+            <div class="lx-acc-brand-text">
+                <div class="lx-acc-brand-title">Loewix Sales V2</div>
+                <div class="lx-acc-brand-sub">Accurate ERP Mode</div>
+            </div>
+        </div>
+    </div>
+
     <!-- 1. Mac Window Traffic Lights & Collapse Toggle -->
     <div class="sidebar-mac-header">
         <div class="sidebar-mac-dots">
