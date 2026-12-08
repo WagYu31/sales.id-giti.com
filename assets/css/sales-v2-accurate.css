@@ -25,8 +25,8 @@ html[data-sales-version="v2"] .modal-title {
     letter-spacing: -0.015em !important;
 }
 
-/* ── 1. DOCKED ACCURATE ERP SIDEBAR (Deep Accounting Navy + Crimson Accent) ── */
-html[data-sales-version="v2"] .sidebar {
+/* ── 1. DOCKED ACCURATE ERP SIDEBAR (Aktif saat data-navbar-version="v2") ── */
+html[data-navbar-version="v2"] .sidebar {
     top: 0 !important;
     left: 0 !important;
     bottom: 0 !important;
@@ -42,13 +42,13 @@ html[data-sales-version="v2"] .sidebar {
     padding: 0 0 10px 0 !important;
 }
 
-html[data-sales-version="v2"].sidebar-collapsed .sidebar {
+html[data-navbar-version="v2"].sidebar-collapsed .sidebar {
     width: 68px !important;
     padding: 0 0 10px 0 !important;
 }
 
 /* Accurate Brand Strip di atas Sidebar */
-html[data-sales-version="v2"] .lx-acc-brand-bar {
+html[data-navbar-version="v2"] .lx-acc-brand-bar {
     display: flex !important;
     align-items: center;
     justify-content: space-between;
@@ -58,17 +58,17 @@ html[data-sales-version="v2"] .lx-acc-brand-bar {
     border-bottom: 2px solid #C62828;
     color: #FFFFFF;
 }
-html[data-sales-version="v2"].sidebar-collapsed .lx-acc-brand-bar {
+html[data-navbar-version="v2"].sidebar-collapsed .lx-acc-brand-bar {
     justify-content: center;
     padding: 11px 6px;
 }
-html[data-sales-version="v2"] .lx-acc-brand-left {
+html[data-navbar-version="v2"] .lx-acc-brand-left {
     display: flex;
     align-items: center;
     gap: 8px;
     min-width: 0;
 }
-html[data-sales-version="v2"] .lx-acc-logo-box {
+html[data-navbar-version="v2"] .lx-acc-logo-box {
     width: 28px;
     height: 28px;
     border-radius: 4px;
@@ -82,51 +82,51 @@ html[data-sales-version="v2"] .lx-acc-logo-box {
     flex-shrink: 0;
     letter-spacing: -0.02em;
 }
-html[data-sales-version="v2"] .lx-acc-brand-title {
+html[data-navbar-version="v2"] .lx-acc-brand-title {
     font-size: 13px;
     font-weight: 800;
     color: #F8FAFC;
     line-height: 1.15;
     white-space: nowrap;
 }
-html[data-sales-version="v2"] .lx-acc-brand-sub {
+html[data-navbar-version="v2"] .lx-acc-brand-sub {
     font-size: 9.5px;
     font-weight: 700;
     color: #FCA5A5;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
-html[data-sales-version="v2"].sidebar-collapsed .lx-acc-brand-text {
+html[data-navbar-version="v2"].sidebar-collapsed .lx-acc-brand-text {
     display: none !important;
 }
 
-/* Sembunyikan Mac Traffic Dots pada versi Accurate */
-html[data-sales-version="v2"] .sidebar-mac-header {
+/* Sembunyikan Mac Traffic Dots pada versi Navbar Accurate V2 */
+html[data-navbar-version="v2"] .sidebar-mac-header {
     padding: 6px 12px !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
     margin-bottom: 4px !important;
     justify-content: flex-end !important;
 }
-html[data-sales-version="v2"] .sidebar-mac-dots {
+html[data-navbar-version="v2"] .sidebar-mac-dots {
     display: none !important;
 }
-html[data-sales-version="v2"] .sidebar-collapse-btn {
+html[data-navbar-version="v2"] .sidebar-collapse-btn {
     background: rgba(255, 255, 255, 0.08) !important;
     color: #CBD5E1 !important;
     border-radius: 4px !important;
 }
-html[data-sales-version="v2"] .sidebar-collapse-btn:hover {
+html[data-navbar-version="v2"] .sidebar-collapse-btn:hover {
     background: #C62828 !important;
     color: #FFFFFF !important;
 }
 
 /* Sidebar User Profile */
-html[data-sales-version="v2"] .sidebar-profile-header {
+html[data-navbar-version="v2"] .sidebar-profile-header {
     padding: 8px 12px 10px !important;
     margin-bottom: 4px !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
-html[data-sales-version="v2"] .sidebar-avatar-ring {
+html[data-navbar-version="v2"] .sidebar-avatar-ring {
     width: 34px !important;
     height: 34px !important;
     border-radius: 4px !important;
@@ -134,25 +134,25 @@ html[data-sales-version="v2"] .sidebar-avatar-ring {
     font-size: 12px !important;
     box-shadow: none !important;
 }
-html[data-sales-version="v2"] .sidebar-greeting {
+html[data-navbar-version="v2"] .sidebar-greeting {
     color: #94A3B8 !important;
     font-size: 10px !important;
 }
-html[data-sales-version="v2"] .sidebar-user-name {
+html[data-navbar-version="v2"] .sidebar-user-name {
     color: #F8FAFC !important;
     font-size: 12.5px !important;
 }
-html[data-sales-version="v2"] .sidebar-role-pill {
+html[data-navbar-version="v2"] .sidebar-role-pill {
     border-radius: 3px !important;
     font-size: 9.5px !important;
     padding: 1px 6px !important;
 }
 
 /* Sidebar Menu Items */
-html[data-sales-version="v2"] .sidebar-nav {
+html[data-navbar-version="v2"] .sidebar-nav {
     padding: 4px 8px !important;
 }
-html[data-sales-version="v2"] .nav-section-title {
+html[data-navbar-version="v2"] .nav-section-title {
     color: #94A3B8 !important;
     font-size: 10px !important;
     font-weight: 700 !important;
@@ -160,14 +160,14 @@ html[data-sales-version="v2"] .nav-section-title {
     text-transform: uppercase !important;
     padding: 6px 8px 3px !important;
 }
-html[data-sales-version="v2"] .sidebar-nested-card {
+html[data-navbar-version="v2"] .sidebar-nested-card {
     background: rgba(15, 23, 42, 0.35) !important;
     border: 1px solid rgba(255, 255, 255, 0.07) !important;
     border-radius: 5px !important;
     padding: 4px !important;
     box-shadow: none !important;
 }
-html[data-sales-version="v2"] .sidebar-link {
+html[data-navbar-version="v2"] .sidebar-link {
     color: #CBD5E1 !important;
     border-radius: 4px !important;
     padding: 7px 9px !important;
@@ -177,14 +177,14 @@ html[data-sales-version="v2"] .sidebar-link {
     border: none !important;
     border-left: 3px solid transparent !important;
 }
-html[data-sales-version="v2"] .sidebar-link:hover {
+html[data-navbar-version="v2"] .sidebar-link:hover {
     background: rgba(255, 255, 255, 0.08) !important;
     color: #FFFFFF !important;
     transform: none !important;
     border-color: transparent !important;
     border-left-color: rgba(239, 68, 68, 0.6) !important;
 }
-html[data-sales-version="v2"] .sidebar-link.active {
+html[data-navbar-version="v2"] .sidebar-link.active {
     background: #27374D !important;
     color: #FFFFFF !important;
     border-radius: 4px !important;
@@ -192,10 +192,10 @@ html[data-sales-version="v2"] .sidebar-link.active {
     box-shadow: none !important;
     font-weight: 700 !important;
 }
-html[data-sales-version="v2"] .sidebar-link.active::after {
+html[data-navbar-version="v2"] .sidebar-link.active::after {
     display: none !important;
 }
-html[data-sales-version="v2"] .nav-icon-badge {
+html[data-navbar-version="v2"] .nav-icon-badge {
     width: 24px !important;
     height: 24px !important;
     border-radius: 4px !important;
@@ -203,14 +203,14 @@ html[data-sales-version="v2"] .nav-icon-badge {
     background: rgba(255, 255, 255, 0.08) !important;
     color: #E2E8F0 !important;
 }
-html[data-sales-version="v2"] .sidebar-link.active .nav-icon-badge {
+html[data-navbar-version="v2"] .sidebar-link.active .nav-icon-badge {
     background: #C62828 !important;
     color: #FFFFFF !important;
 }
-html[data-sales-version="v2"] .sidebar-link-logout {
+html[data-navbar-version="v2"] .sidebar-link-logout {
     color: #FCA5A5 !important;
 }
-html[data-sales-version="v2"] .sidebar-action-card {
+html[data-navbar-version="v2"] .sidebar-action-card {
     background: rgba(15, 23, 42, 0.45) !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-radius: 5px !important;
@@ -218,45 +218,48 @@ html[data-sales-version="v2"] .sidebar-action-card {
     padding: 8px !important;
     box-shadow: none !important;
 }
-html[data-sales-version="v2"] .sidebar-action-btn {
+html[data-navbar-version="v2"] .sidebar-action-btn {
     background: #C62828 !important;
     border-radius: 4px !important;
     box-shadow: none !important;
     padding: 7px 10px !important;
     font-size: 12px !important;
 }
-html[data-sales-version="v2"] .sidebar-action-btn:hover {
+html[data-navbar-version="v2"] .sidebar-action-btn:hover {
     background: #B71C1C !important;
     transform: none !important;
 }
-html[data-sales-version="v2"] .sidebar-action-sub {
+html[data-navbar-version="v2"] .sidebar-action-sub {
     color: #94A3B8 !important;
 }
-html[data-sales-version="v2"] .sidebar-action-sub a {
+html[data-navbar-version="v2"] .sidebar-action-sub a {
     color: #93C5FD !important;
 }
 
-/* ── 2. MAIN WORKSPACE & ACCURATE TOPBAR ── */
-html[data-sales-version="v2"] .main-wrapper,
-html[data-sales-version="v2"] .main-content {
+/* ── 2. MAIN WORKSPACE OFFSET (Ikut Navbar V2) & ACCURATE TOPBAR (Ikut Sales V2) ── */
+html[data-navbar-version="v2"] .main-wrapper,
+html[data-navbar-version="v2"] .main-content {
     margin-left: 248px !important;
     max-width: calc(100vw - 248px) !important;
     padding: 0 !important;
-    background: #EEF2F6 !important;
 }
-html[data-sales-version="v2"].sidebar-collapsed .main-wrapper,
-html[data-sales-version="v2"].sidebar-collapsed .main-content {
+html[data-navbar-version="v2"].sidebar-collapsed .main-wrapper,
+html[data-navbar-version="v2"].sidebar-collapsed .main-content {
     margin-left: 68px !important;
     max-width: calc(100vw - 68px) !important;
 }
 @media (max-width: 991.98px) {
-    html[data-sales-version="v2"] .main-wrapper,
-    html[data-sales-version="v2"] .main-content,
-    html[data-sales-version="v2"].sidebar-collapsed .main-wrapper,
-    html[data-sales-version="v2"].sidebar-collapsed .main-content {
+    html[data-navbar-version="v2"] .main-wrapper,
+    html[data-navbar-version="v2"] .main-content,
+    html[data-navbar-version="v2"].sidebar-collapsed .main-wrapper,
+    html[data-navbar-version="v2"].sidebar-collapsed .main-content {
         margin-left: 0 !important;
         max-width: 100vw !important;
     }
+}
+html[data-sales-version="v2"] .main-wrapper,
+html[data-sales-version="v2"] .main-content {
+    background: #EEF2F6 !important;
 }
 
 /* Root CRM Topbar */

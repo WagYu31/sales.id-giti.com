@@ -1,7 +1,8 @@
 <?php
 require_once 'auth.php';
 require_once __DIR__ . '/ui_version_helper.php';
-$loewixUiVersion = loewix_get_ui_version();
+$loewixUiVersion     = loewix_get_ui_version();
+$loewixNavbarVersion = loewix_get_navbar_version();
 $currentPage = basename($_SERVER['PHP_SELF']);
 $userInitials = strtoupper(substr($_SESSION['nama_lengkap'] ?? 'U', 0, 2));
 $userName = htmlspecialchars($_SESSION['nama_lengkap'] ?? 'User');
@@ -51,7 +52,7 @@ if (isset($conn) && isset($_SESSION['user_id'])) {
 $total_notif_count = $notif_pending_fu + $notif_kandidat + $notif_maintenance;
 ?>
 <!DOCTYPE html>
-<html lang="id" data-sales-version="<?php echo htmlspecialchars($loewixUiVersion); ?>">
+<html lang="id" data-sales-version="<?php echo htmlspecialchars($loewixUiVersion); ?>" data-navbar-version="<?php echo htmlspecialchars($loewixNavbarVersion); ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -63,15 +64,18 @@ $total_notif_count = $notif_pending_fu + $notif_kandidat + $notif_maintenance;
     <script>
     (function() {
         var activeVer = document.documentElement.getAttribute('data-sales-version') || 'v2';
+        var activeNav = document.documentElement.getAttribute('data-navbar-version') || 'v2';
         if (activeVer !== 'v2') {
             var savedTheme = localStorage.getItem('loewix_theme');
             if (savedTheme && savedTheme !== 'default') {
                 document.documentElement.setAttribute('data-theme', savedTheme);
             }
+        }
+        if (activeNav !== 'v2') {
             var savedSidebar = localStorage.getItem('loewix_sidebar');
             if (savedSidebar && savedSidebar !== 'default') {
                 document.documentElement.setAttribute('data-sidebar', savedSidebar);
-            } else if (savedTheme === 'solar-yellow') {
+            } else if (activeVer !== 'v2' && localStorage.getItem('loewix_theme') === 'solar-yellow') {
                 document.documentElement.setAttribute('data-sidebar', 'yellow');
             }
         }
@@ -702,7 +706,7 @@ table tr td { font-size: 0.85em; }
 }
 </style>
 <?php echo loewix_render_version_switcher_assets(); ?>
-<?php if ($loewixUiVersion === 'v2'): ?>
+<?php if ($loewixUiVersion === 'v2' || $loewixNavbarVersion === 'v2'): ?>
 <link rel="stylesheet" href="assets/css/sales-v2-accurate.css?v=<?php echo @filemtime(__DIR__ . '/../assets/css/sales-v2-accurate.css') ?: time(); ?>">
 <?php endif; ?>
 </head>
