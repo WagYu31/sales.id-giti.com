@@ -713,159 +713,176 @@ if ($active_sales_id > 0) {
     flex-shrink: 0;
 }
 
-/* Linear-Grade Customer Table */
+/* Accurate Online Style Dense ERP Grid Table */
 .taste-table-card {
     background: #FFFFFF;
-    border: 1px solid var(--taste-border);
-    border-radius: 16px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
     overflow: hidden;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 16px -4px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
     margin-bottom: 24px;
 }
 .taste-table-responsive {
     width: 100%;
     overflow-x: auto;
+    max-height: 72vh;
+    overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     scroll-behavior: smooth;
     position: relative;
 }
 .taste-table-responsive::-webkit-scrollbar {
-    height: 7px;
+    height: 8px;
+    width: 8px;
 }
 .taste-table-responsive::-webkit-scrollbar-track {
     background: #F1F5F9;
-    border-radius: 4px;
 }
 .taste-table-responsive::-webkit-scrollbar-thumb {
     background: #94A3B8;
-    border-radius: 10px;
+    border-radius: 4px;
 }
 .taste-table-responsive::-webkit-scrollbar-thumb:hover {
     background: #64748B;
 }
 .taste-table {
     width: 100%;
-    min-width: 1060px;
-    border-collapse: separate;
+    min-width: 1080px;
+    border-collapse: collapse;
     border-spacing: 0;
     margin-bottom: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;
 }
 .taste-table thead th {
-    background: #0F172A !important;
-    color: #F8FAFC !important;
+    background: #E9EFF5 !important;
+    color: #1E293B !important;
     font-size: 11px !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.06em !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.03em !important;
     text-transform: uppercase !important;
-    padding: 12px 10px !important;
-    border: none !important;
+    padding: 8px 9px !important;
+    border-top: none !important;
+    border-right: 1px solid #CBD5E1 !important;
+    border-bottom: 2px solid #94A3B8 !important;
     white-space: nowrap !important;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    user-select: none;
+}
+.taste-table thead th:last-child {
+    border-right: none !important;
 }
 .taste-table tbody td {
-    padding: 10px 10px !important;
-    border-bottom: 1px solid #F1F5F9 !important;
+    padding: 6px 9px !important;
+    border-right: 1px solid #E2E8F0 !important;
+    border-bottom: 1px solid #CBD5E1 !important;
     vertical-align: middle !important;
     background: #FFFFFF;
-    font-size: 13px;
+    font-size: 12.5px;
     color: #1E293B;
+    line-height: 1.38;
+}
+.taste-table tbody td:last-child {
+    border-right: none !important;
+}
+.taste-table tbody tr:nth-child(even) td {
+    background: #F8FAFC;
 }
 .taste-table tbody tr:hover td {
-    background: #F8FAFC !important;
+    background: #EBF5FF !important;
+}
+.taste-table tbody tr:has(.row-broadcast-check:checked) td {
+    background: #EFF6FF !important;
 }
 
-/* Compact Checkbox Column */
+/* Compact Checkbox & Row Number Columns */
 .taste-table .th-col-check,
 .taste-table .td-col-check {
-    width: 38px;
-    min-width: 38px;
-    max-width: 42px;
+    width: 36px;
+    min-width: 36px;
+    max-width: 40px;
     text-align: center;
-    padding-left: 10px !important;
+    padding-left: 6px !important;
     padding-right: 6px !important;
 }
+.taste-table .th-col-no,
+.taste-table .td-col-no {
+    width: 44px;
+    min-width: 44px;
+    text-align: center;
+    font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #64748B;
+}
 
-/* Shop Avatar & Badges */
-.taste-shop-icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    background: #EFF6FF;
-    color: #2563EB;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    flex-shrink: 0;
+/* Compact Accurate ERP Tags & Cells */
+.taste-shop-name {
+    font-weight: 700;
+    color: #0F172A;
+    font-size: 12.5px;
+    line-height: 1.35;
 }
 .taste-wa-pill {
     background: #ECFDF5;
     color: #047857 !important;
     border: 1px solid #A7F3D0;
-    border-radius: 50px;
-    padding: 3px 10px;
+    border-radius: 3px;
+    padding: 1px 6px;
     font-weight: 700;
     font-size: 11px;
+    font-family: ui-monospace, 'SF Mono', monospace;
     display: inline-flex;
     align-items: center;
     gap: 4px;
     text-decoration: none !important;
-    transition: all 0.2s ease;
+    transition: background-color 0.12s ease;
     white-space: nowrap;
 }
 .taste-wa-pill:hover {
     background: #D1FAE5;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+    color: #065F46 !important;
 }
 .taste-category-pill {
-    background: #F8FAFC;
+    background: #F1F5F9;
     color: #334155;
-    border: 1px solid #E2E8F0;
-    border-radius: 50px;
-    padding: 3px 9px;
+    border: 1px solid #CBD5E1;
+    border-radius: 3px;
+    padding: 2px 7px;
     font-size: 11px;
     font-weight: 700;
     white-space: nowrap;
+    display: inline-block;
 }
 .taste-city-pill {
     background: #EFF6FF;
     color: #1E40AF;
     border: 1px solid #BFDBFE;
-    border-radius: 50px;
-    padding: 3px 9px;
+    border-radius: 3px;
+    padding: 2px 7px;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     white-space: nowrap;
-}
-.taste-sales-badge {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-    background: linear-gradient(135deg, #2563EB, #1D4ED8);
-    color: #FFFFFF;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10.5px;
-    font-weight: 800;
-    font-family: 'Outfit', sans-serif;
-    flex-shrink: 0;
+    display: inline-block;
 }
 .taste-fu-pill {
-    background: #2563EB;
+    background: #1D4ED8;
     color: #FFFFFF;
-    border-radius: 50px;
-    padding: 2px 8px;
+    border: 1px solid #1D4ED8;
+    border-radius: 3px;
+    padding: 1px 7px;
+    min-width: 26px;
     font-size: 11.5px;
-    font-weight: 800;
-    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-family: ui-monospace, 'SF Mono', monospace;
     display: inline-block;
+    text-align: center;
     text-decoration: none;
-    transition: all 0.2s ease;
+    transition: background-color 0.12s ease;
 }
 .taste-fu-pill:hover {
-    background: #1D4ED8;
-    transform: scale(1.08);
+    background: #1E40AF;
     color: #FFFFFF;
 }
 .taste-fu-pill.empty {
@@ -874,51 +891,46 @@ if ($active_sales_id > 0) {
     border: 1px solid #CBD5E1;
 }
 
-/* Action Icons */
+/* Accurate Flat Square Action Controls */
 .btn-quick-fu {
-    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    background: #059669;
     color: #FFFFFF !important;
-    font-weight: 800;
+    font-weight: 700;
     font-size: 11px;
-    border: none;
-    border-radius: 8px;
-    padding: 4px 9px;
+    border: 1px solid #047857;
+    border-radius: 4px;
+    padding: 3px 8px;
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
     text-decoration: none !important;
-    transition: all 0.2s ease;
+    transition: background-color 0.12s ease;
     white-space: nowrap;
 }
 .btn-quick-fu:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.35);
+    background: #047857;
 }
 .taste-icon-btn {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 11.5px;
-    border: 1px solid transparent;
-    transition: all 0.2s ease;
+    border: 1px solid #CBD5E1;
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
     text-decoration: none;
     flex-shrink: 0;
 }
-.taste-icon-btn:hover {
-    transform: translateY(-1px);
-}
-.taste-icon-btn.view { background: #EFF6FF; color: #2563EB; border-color: #BFDBFE; }
-.taste-icon-btn.view:hover { background: #DBEAFE; color: #1D4ED8; }
-.taste-icon-btn.edit { background: #F8FAFC; color: #475569; border-color: #CBD5E1; }
-.taste-icon-btn.edit:hover { background: #E2E8F0; color: #0F172A; }
-.taste-icon-btn.delete { background: #FEF2F2; color: #DC2626; border-color: #FECACA; }
-.taste-icon-btn.delete:hover { background: #FEE2E2; color: #B91C1C; }
-.taste-icon-btn.map { background: #ECFDF5; color: #059669; border-color: #A7F3D0; }
-.taste-icon-btn.map:hover { background: #D1FAE5; color: #047857; }
+.taste-icon-btn.view { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
+.taste-icon-btn.view:hover { background: #1D4ED8; color: #FFFFFF; border-color: #1D4ED8; }
+.taste-icon-btn.edit { background: #F8FAFC; color: #334155; border-color: #CBD5E1; }
+.taste-icon-btn.edit:hover { background: #334155; color: #FFFFFF; border-color: #334155; }
+.taste-icon-btn.delete { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+.taste-icon-btn.delete:hover { background: #B91C1C; color: #FFFFFF; border-color: #B91C1C; }
+.taste-icon-btn.map { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+.taste-icon-btn.map:hover { background: #047857; color: #FFFFFF; border-color: #047857; }
 .taste-icon-btn.map-disabled { background: #F8FAFC; color: #CBD5E1; border-color: #E2E8F0; cursor: not-allowed; }
 
 .answer-card {
@@ -2267,23 +2279,24 @@ if ($active_sales_id > 0) {
                 <thead>
                     <tr>
                         <th class="th-col-check">
-                            <input type="checkbox" class="form-check-input" id="checkAllBroadcast" title="Pilih Semua di Halaman Ini" style="cursor: pointer; width: 17px; height: 17px;">
+                            <input type="checkbox" class="form-check-input" id="checkAllBroadcast" title="Pilih Semua di Halaman Ini" style="cursor: pointer; width: 15px; height: 15px;">
                         </th>
-                        <th style="min-width: 180px;">NAMA TOKO</th>
-                        <th style="min-width: 180px;">PIC & KONTAK</th>
-                        <th style="min-width: 90px;">KATEGORI</th>
+                        <th class="th-col-no">NO.</th>
+                        <th style="min-width: 195px;">NAMA TOKO</th>
+                        <th style="min-width: 185px;">PIC &amp; KONTAK</th>
+                        <th style="min-width: 92px;">KATEGORI</th>
                         <th style="min-width: 95px;">KOTA</th>
                         <th style="min-width: 120px;">SALES</th>
-                        <th class="text-center" style="min-width: 50px;">FU</th>
-                        <th class="text-center" style="min-width: 70px;">KANDIDAT</th>
-                        <th class="text-center" style="min-width: 60px;">DEAL</th>
-                        <th class="text-center" style="min-width: 50px;">MAPS</th>
-                        <th class="text-center" style="min-width: 135px;">AKSI</th>
+                        <th class="text-center" style="width: 52px;">FU</th>
+                        <th class="text-center" style="width: 72px;">KANDIDAT</th>
+                        <th class="text-center" style="width: 60px;">DEAL</th>
+                        <th class="text-center" style="width: 52px;">MAPS</th>
+                        <th class="text-center" style="width: 146px;">AKSI</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (!empty($customers)): ?>
-                        <?php foreach ($customers as $customer): ?>
+                        <?php $rowIdx = 0; foreach ($customers as $customer): $rowIdx++; ?>
                         <?php
                         $pics = !empty($customer['all_pics']) ? explode('||', $customer['all_pics']) : [];
                         $phones = !empty($customer['all_phones']) ? explode('||', $customer['all_phones']) : [];
@@ -2313,20 +2326,12 @@ if ($active_sales_id > 0) {
                                        data-phone="<?php echo htmlspecialchars($primary_phone); ?>"
                                        data-city="<?php echo htmlspecialchars($city_val); ?>"
                                        data-sales="<?php echo htmlspecialchars($customer['nama_sales'] ?? 'Sales Loewix'); ?>"
-                                       style="cursor: pointer; width: 17px; height: 17px;"
+                                       style="cursor: pointer; width: 15px; height: 15px;"
                                        <?php echo empty($primary_phone) ? 'disabled title="Customer ini tidak memiliki nomor WhatsApp"' : 'title="Pilih untuk WhatsApp Broadcast"'; ?>>
                             </td>
+                            <td class="td-col-no"><?php echo number_format($offset + $rowIdx); ?></td>
                             <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="taste-shop-icon">
-                                        <i class="bi bi-shop"></i>
-                                    </div>
-                                    <div>
-                                        <div class="fw-bold text-dark" style="font-size:13.5px; line-height:1.35;">
-                                            <?php echo htmlspecialchars($customer['nama_toko']); ?>
-                                        </div>
-                                    </div>
-                                </div>
+                                <div class="taste-shop-name"><?php echo htmlspecialchars($customer['nama_toko']); ?></div>
                             </td>
                             <td>
                                 <?php
@@ -2338,9 +2343,9 @@ if ($active_sales_id > 0) {
                                         $display_pic = trim($pic_name);
                                         $show_name = ($display_pic !== '' && strtolower($display_pic) !== 'unknown' && strtolower($display_pic) !== strtolower(trim($customer['nama_toko'])));
                                         
-                                        echo '<div class="d-flex align-items-center flex-wrap gap-1.5 small fw-semibold text-dark my-1">';
+                                        echo '<div class="d-flex align-items-center flex-wrap gap-1" style="margin: 1px 0;">';
                                         if ($show_name) {
-                                            echo '<span class="d-inline-flex align-items-center text-muted" style="font-size:11.5px;"><i class="bi bi-person-fill me-1 text-primary"></i>' . htmlspecialchars($display_pic) . '</span>';
+                                            echo '<span class="fw-semibold text-dark" style="font-size:11.5px;">' . htmlspecialchars($display_pic) . '</span>';
                                         }
                                         if (!empty($phone_number)) {
                                             $cleaned_tel = preg_replace('/[^0-9]/', '', $phone_number);
@@ -2349,7 +2354,7 @@ if ($active_sales_id > 0) {
                                         }
                                         echo '</div>';
                                     }
-                                } else { echo '<span class="text-muted small">-</span>'; }
+                                } else { echo '<span class="text-muted">-</span>'; }
                                 ?>
                             </td>
                             <td>
@@ -2360,23 +2365,16 @@ if ($active_sales_id > 0) {
                                 $city_val = trim($customer['all_cities'] ?? '');
                                 if (!empty($city_val) && $city_val !== '-'): 
                                 ?>
-                                    <span class="taste-city-pill">
-                                        📍 <?php echo htmlspecialchars($city_val); ?>
-                                    </span>
+                                    <span class="taste-city-pill"><?php echo htmlspecialchars($city_val); ?></span>
                                 <?php else: ?>
-                                    <span class="text-muted small">-</span>
+                                    <span class="text-muted">-</span>
                                 <?php endif; ?>
                             </td>
-                            <td>
+                            <td style="white-space:nowrap;">
                                 <?php if ($customer['nama_sales']): ?>
-                                    <div class="d-flex align-items-center gap-2" style="white-space:nowrap;">
-                                        <div class="taste-sales-badge">
-                                            <?php echo strtoupper(substr($customer['nama_sales'], 0, 1)); ?>
-                                        </div>
-                                        <span class="fw-semibold text-dark" style="font-size:12.5px;"><?php echo htmlspecialchars($customer['nama_sales']); ?></span>
-                                    </div>
+                                    <span class="fw-semibold text-dark" style="font-size:12px;"><?php echo htmlspecialchars($customer['nama_sales']); ?></span>
                                 <?php else: ?>
-                                    <span class="badge bg-warning text-dark fw-bold rounded-pill px-2.5 py-1" style="font-size:11px;"><i class="bi bi-exclamation-triangle-fill me-1"></i>Belum Di-assign</span>
+                                    <span class="badge bg-warning text-dark fw-bold" style="font-size:10.5px; border-radius:3px;">Belum Di-assign</span>
                                 <?php endif; ?>
                             </td>
                             <td class="text-center">
@@ -2398,10 +2396,8 @@ if ($active_sales_id > 0) {
                                 <?php endif; ?>
                             </td>
                             <td class="text-center">
-                                <div class="d-flex justify-content-center align-items-center gap-1.5" style="white-space:nowrap;">
-                                    <a href="followup_add.php?customer_id=<?php echo $customer['id']; ?>" class="btn-quick-fu" title="Tambah Follow Up Baru">
-                                        <i class="bi bi-plus-circle-fill"></i> + FU
-                                    </a>
+                                <div class="d-flex justify-content-center align-items-center gap-1" style="white-space:nowrap;">
+                                    <a href="followup_add.php?customer_id=<?php echo $customer['id']; ?>" class="btn-quick-fu" title="Tambah Follow Up Baru">+ FU</a>
                                     <a href="followup_view.php?customer_id=<?php echo $customer['id']; ?>" class="taste-icon-btn view" title="Lihat Riwayat Follow Up"><i class="bi bi-eye-fill"></i></a>
                                     <?php 
                                     $can_edit_delete = ($_SESSION['role'] == 'superadmin') || ($_SESSION['role'] == 'sales' && $_SESSION['user_id'] == $customer['sales_id']);
@@ -2415,13 +2411,13 @@ if ($active_sales_id > 0) {
                         </tr>
                         <?php endforeach; ?>
                         <?php else: ?>
-                            <tr><td colspan="11" class="text-center p-5 text-muted">Belum ada data customer yang sesuai dengan filter ini.</td></tr>
+                            <tr><td colspan="12" class="text-center p-4 text-muted">Belum ada data customer yang sesuai dengan filter ini.</td></tr>
                         <?php endif; ?>
                 </tbody>
             </table>
         </div>
-        <!-- Pagination Footer -->
-        <div class="card-footer bg-white py-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <!-- Pagination Footer (Accurate Status Bar Style) -->
+        <div class="card-footer py-2 px-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2" style="background: #F1F5F9; border-top-color: #CBD5E1 !important;">
             <div class="small text-muted fw-semibold">
                 Menampilkan <span class="text-dark fw-bold"><?php echo number_format($offset + 1); ?> - <?php echo number_format(min($offset + $limit, $total_records)); ?></span> dari <span class="text-primary fw-bold"><?php echo number_format($total_records); ?></span> customer
             </div>
