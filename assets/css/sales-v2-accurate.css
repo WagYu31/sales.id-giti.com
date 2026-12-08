@@ -324,7 +324,7 @@ html[data-sales-version="v2"] .main-content > .container-fluid {
 }
 
 /* ── 3. ACCURATE ERP FLAT HERO BANNERS, CARDS, KPI & FILTER BARS (SEMUA MENU) ── */
-/* 3A. Seluruh Hero Banner Gelap di Semua Menu → Accurate Compact Navy Strip */
+/* 3A. Seluruh Hero Banner di Semua Menu → Accurate Clean White Header Strip (Bukan Hitam) */
 html[data-sales-version="v2"] .workplan-hero,
 html[data-sales-version="v2"] .so-hero-minimal,
 html[data-sales-version="v2"] .sales-hero,
@@ -338,14 +338,15 @@ html[data-sales-version="v2"] .hero-banner-tiptok,
 html[data-sales-version="v2"] .hero-banner-invoice,
 html[data-sales-version="v2"] .audit-summary-hero,
 html[data-sales-version="v2"] .detail-store-banner {
-    background: #1B2738 !important;
+    background: #FFFFFF !important;
     background-image: none !important;
+    color: #0F172A !important;
     border-radius: 5px !important;
-    border: 1px solid #0F172A !important;
+    border: 1px solid #CBD5E1 !important;
     border-left: 4px solid #C62828 !important;
-    padding: 12px 18px !important;
+    padding: 13px 18px !important;
     margin-bottom: 12px !important;
-    box-shadow: none !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
 }
 html[data-sales-version="v2"] .workplan-hero::before,
 html[data-sales-version="v2"] .workplan-hero::after,
@@ -380,11 +381,19 @@ html[data-sales-version="v2"] .ads-hero-title,
 html[data-sales-version="v2"] .kandidat-hero-title,
 html[data-sales-version="v2"] .maint-hero-title,
 html[data-sales-version="v2"] .role-hero-title,
-html[data-sales-version="v2"] .hero-title {
+html[data-sales-version="v2"] .hero-title,
+html[data-sales-version="v2"] .hero-banner-tiptok h1,
+html[data-sales-version="v2"] .hero-banner-tiptok h2,
+html[data-sales-version="v2"] .hero-banner-tiptok h3,
+html[data-sales-version="v2"] .hero-banner-invoice h1,
+html[data-sales-version="v2"] .hero-banner-invoice h2,
+html[data-sales-version="v2"] .hero-banner-invoice h3 {
+    color: #0F172A !important;
     font-size: 18px !important;
     font-weight: 800 !important;
     margin-bottom: 2px !important;
     letter-spacing: -0.015em !important;
+    text-shadow: none !important;
 }
 html[data-sales-version="v2"] .workplan-hero-subtitle,
 html[data-sales-version="v2"] .sales-hero-subtitle,
@@ -395,9 +404,73 @@ html[data-sales-version="v2"] .kandidat-hero-subtitle,
 html[data-sales-version="v2"] .maint-hero-subtitle,
 html[data-sales-version="v2"] .role-hero-sub,
 html[data-sales-version="v2"] .hero-subtitle,
-html[data-sales-version="v2"] .hero-desc {
+html[data-sales-version="v2"] .hero-desc,
+html[data-sales-version="v2"] .hero-banner-tiptok p,
+html[data-sales-version="v2"] .hero-banner-invoice p {
+    color: #475569 !important;
     font-size: 12px !important;
     line-height: 1.4 !important;
+}
+/* Breadcrumb, tag & tombol outline di dalam hero terang agar kontras tetap tajam */
+html[data-sales-version="v2"] .workplan-hero a:not(.btn),
+html[data-sales-version="v2"] .sales-hero a:not(.btn),
+html[data-sales-version="v2"] .assign-hero a:not(.btn),
+html[data-sales-version="v2"] .promo-hero a:not(.btn),
+html[data-sales-version="v2"] .ads-hero a:not(.btn),
+html[data-sales-version="v2"] .kandidat-hero a:not(.btn),
+html[data-sales-version="v2"] .maint-hero a:not(.btn) {
+    color: #2563EB !important;
+}
+html[data-sales-version="v2"] .workplan-hero .d-flex.align-items-center.gap-2.mb-2,
+html[data-sales-version="v2"] .assign-hero .d-flex.align-items-center.gap-2.mb-2,
+html[data-sales-version="v2"] .promo-hero .d-flex.align-items-center.gap-2.mb-2,
+html[data-sales-version="v2"] .sales-hero .d-flex.align-items-center.gap-2.mb-2,
+html[data-sales-version="v2"] .kandidat-hero .d-flex.align-items-center.gap-2.mb-2,
+html[data-sales-version="v2"] .maint-hero .d-flex.align-items-center.gap-2.mb-2,
+html[data-sales-version="v2"] .ads-hero .d-flex.align-items-center.gap-2.mb-2 {
+    color: #2563EB !important;
+}
+html[data-sales-version="v2"] .hero-tag,
+html[data-sales-version="v2"] .role-hero-badge {
+    background: #EFF6FF !important;
+    color: #1D4ED8 !important;
+    border: 1px solid #BFDBFE !important;
+    border-radius: 3px !important;
+}
+html[data-sales-version="v2"] .btn-hero-outline,
+html[data-sales-version="v2"] .btn-hero-invoice,
+html[data-sales-version="v2"] .btn-hero-claim,
+html[data-sales-version="v2"] .so-hero-minimal .btn-hero-so:not(.btn-hero-primary),
+html[data-sales-version="v2"] .hero-banner-tiptok .btn-outline-light,
+html[data-sales-version="v2"] .hero-banner-invoice .btn-outline-light {
+    background: #F8FAFC !important;
+    color: #1E293B !important;
+    border: 1px solid #CBD5E1 !important;
+}
+html[data-sales-version="v2"] .btn-hero-outline:hover,
+html[data-sales-version="v2"] .btn-hero-invoice:hover,
+html[data-sales-version="v2"] .btn-hero-claim:hover {
+    background: #E9EFF5 !important;
+    color: #0F172A !important;
+    border-color: #94A3B8 !important;
+}
+html[data-sales-version="v2"] .assign-hero .rounded-4,
+html[data-sales-version="v2"] .promo-hero .rounded-4,
+html[data-sales-version="v2"] .sales-hero .rounded-4,
+html[data-sales-version="v2"] .kandidat-hero .rounded-4,
+html[data-sales-version="v2"] .maint-hero .rounded-4 {
+    background: #F8FAFC !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 5px !important;
+    color: #0F172A !important;
+}
+html[data-sales-version="v2"] .assign-hero .rounded-4 *,
+html[data-sales-version="v2"] .promo-hero .rounded-4 *,
+html[data-sales-version="v2"] .sales-hero .rounded-4 *,
+html[data-sales-version="v2"] .kandidat-hero .rounded-4 *,
+html[data-sales-version="v2"] .maint-hero .rounded-4 * {
+    color: #0F172A !important;
+    text-shadow: none !important;
 }
 
 /* 3B. Seluruh Panel, Card, Filter, Wrapper → Accurate Sharp Bordered Panels */
@@ -578,19 +651,23 @@ html[data-sales-version="v2"] .section-header-modern,
 html[data-sales-version="v2"] .section-header-premium,
 html[data-sales-version="v2"] .taste-card-header,
 html[data-sales-version="v2"] .module-card-header {
-    background: #1B2738 !important;
-    color: #FFFFFF !important;
+    background: #E9EFF5 !important;
+    background-image: none !important;
+    color: #0F172A !important;
     border-radius: 5px 5px 0 0 !important;
     padding: 8px 14px !important;
-    border-bottom: 2px solid #C62828 !important;
+    border: 1px solid #CBD5E1 !important;
+    border-bottom: 2px solid #94A3B8 !important;
 }
+html[data-sales-version="v2"] .section-header-modern h6,
+html[data-sales-version="v2"] .section-header-premium h6,
 html[data-sales-version="v2"] .taste-card-title,
 html[data-sales-version="v2"] .module-card-title {
-    color: #FFFFFF !important;
+    color: #0F172A !important;
     font-size: 13px !important;
 }
 
-/* Accurate Folder-Style Tabs */
+/* Accurate Folder-Style Tabs (Putih Cerah Beraksen Merah Atas — Bukan Hitam) */
 html[data-sales-version="v2"] .tab-pills-wrapper {
     background: transparent !important;
     padding: 0 !important;
@@ -603,16 +680,17 @@ html[data-sales-version="v2"] .tab-pill {
     border: 1px solid #CBD5E1 !important;
     border-bottom: none !important;
     background: #E2E8F0 !important;
-    color: #334155 !important;
+    color: #475569 !important;
     padding: 7px 14px !important;
     font-size: 12px !important;
     font-weight: 700 !important;
     box-shadow: none !important;
 }
 html[data-sales-version="v2"] .tab-pill.active {
-    background: #1B2738 !important;
-    color: #FFFFFF !important;
-    border-color: #1B2738 !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border-color: #CBD5E1 !important;
+    border-top: 2.5px solid #C62828 !important;
 }
 html[data-sales-version="v2"] .tab-badge {
     border-radius: 3px !important;
