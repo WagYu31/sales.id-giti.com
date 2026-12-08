@@ -26,14 +26,24 @@ $conn->begin_transaction();
 try {
     // 1. Soft delete kegiatan_sales
     $stmtKs = $conn->prepare("UPDATE kegiatan_sales SET deleted_at = NOW() WHERE id = ?");
+    if (!$stmtKs) {
+        throw new Exception("Prepare kegiatan_sales gagal: " . $conn->error);
+    }
     $stmtKs->bind_param("i", $id);
-    $stmtKs->execute();
+    if (!$stmtKs->execute()) {
+        throw new Exception("Update kegiatan_sales gagal: " . $stmtKs->error);
+    }
     $stmtKs->close();
 
     // 2. Soft delete team_kegiatan_sales
     $stmtTeam = $conn->prepare("UPDATE team_kegiatan_sales SET deleted_at = NOW() WHERE id_kegiatan_sales = ?");
+    if (!$stmtTeam) {
+        throw new Exception("Prepare team_kegiatan_sales gagal: " . $conn->error);
+    }
     $stmtTeam->bind_param("i", $id);
-    $stmtTeam->execute();
+    if (!$stmtTeam->execute()) {
+        throw new Exception("Update team_kegiatan_sales gagal: " . $stmtTeam->error);
+    }
     $stmtTeam->close();
 
     $conn->commit();

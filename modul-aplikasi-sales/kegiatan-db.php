@@ -166,20 +166,27 @@ function getSalesGradient($name) {
     return $gradients[$idx];
 }
 
-// ── 2. Data Trend Kunjungan (7 Hari Terakhir) ──────────────────────────────
+// ── 2. Data Trend Kunjungan (7 Hari Terakhir — 1 Query Cepat) ──────────────
 $dates7 = [];
 $counts7 = [];
+$start7 = date('Y-m-d', strtotime('-6 days'));
+$end7   = date('Y-m-d');
+$trendMap7 = [];
+$qTrend7 = mysqli_query($conn, "
+    SELECT DATE(ks.jadwal) AS tgl, COUNT(DISTINCT ks.id) AS total
+    FROM kegiatan_sales ks
+    WHERE ks.deleted_at IS NULL AND ks.jadwal >= '$start7 00:00:00' AND ks.jadwal <= '$end7 23:59:59'
+    GROUP BY DATE(ks.jadwal)
+");
+if ($qTrend7) {
+    while ($rt7 = mysqli_fetch_assoc($qTrend7)) {
+        $trendMap7[$rt7['tgl']] = (int)$rt7['total'];
+    }
+}
 for ($i = 6; $i >= 0; $i--) {
     $dStr = date('Y-m-d', strtotime("-$i days"));
-    $dLabel = date('d M', strtotime("-$i days"));
-    $dates7[] = $dLabel;
-    
-    $q7 = mysqli_query($conn, "
-        SELECT COUNT(DISTINCT ks.id) AS total 
-        FROM kegiatan_sales ks 
-        WHERE ks.deleted_at IS NULL AND DATE(ks.jadwal) = '$dStr'
-    ");
-    $counts7[] = ($q7 && ($r7 = mysqli_fetch_assoc($q7))) ? (int)$r7['total'] : 0;
+    $dates7[]  = date('d M', strtotime("-$i days"));
+    $counts7[] = $trendMap7[$dStr] ?? 0;
 }
 
 // ── 3. Data Performa Kunjungan Sales ───────────────────────────────────────
@@ -206,656 +213,108 @@ if (empty($salesNames)) {
     $salesNames = ['Edi Suprianto', 'Ecell Imoet'];
     $salesVisits = [171, 3];
 }
-?>
 
-<!-- ── 1. HERO GREETING BANNER (Ultra Modern & Berwarna) ──────────────────────────── -->
-<div class="col-12 mb-4">
-  <div class="hero-welcome-card">
-    <div class="hero-welcome-body d-flex flex-wrap align-items-center justify-content-between gap-3">
-      
-      <!-- Greeting & User Info -->
-      <div class="d-flex align-items-center gap-3">
-        <div class="hero-avatar-badge d-none d-sm-flex">
-          <span class="material-symbols-outlined" style="font-size: 28px;">account_circle</span>
-        </div>
-        <div>
-          <div class="hero-greeting-pill">
-            <span><?= $greeting; ?></span>
-          </div>
-          <h3 class="hero-user-name">
-            <?= htmlspecialchars($nmUser ?? 'Super Admin'); ?>
-          </h3>
-          <div class="d-flex align-items-center gap-2 flex-wrap text-secondary" style="font-size: 12.5px;">
-            <span class="hero-date-pill">
-              <i class="fa-regular fa-calendar text-primary me-1"></i>
-              <?= formatTanggal('EEEE, d MMMM yyyy', date('Y-m-d')); ?> • <span id="heroLiveClock" class="fw-bold text-dark font-monospace"><?= date('H:i:s'); ?></span>
-            </span>
-            <span class="hero-live-badge">
-              <span class="hero-live-dot"></span>
-              LIVE
-            </span>
-          </div>
-        </div>
-      </div>
+// ── 4. Pre-Fetch Semua Tab + Batch Query Team/Pelaksanaan (Zero N+1!) ─────
+$tabRows = [];
+$allKegiatanIds = [];
+foreach ($tab_meta as $k => $m) {
+    $extraSelect = ($k === 'selesai') ? ", COALESCE(ps_ord.latest_co_at, ps_ord.latest_ci_at, ks.jadwal) AS sort_exec_at" : "";
+    $sql = "SELECT DISTINCT ks.*, c.nama AS nama_customer, c.telp_pribadi AS cust_nomor, c.alamat, c.id AS customer_id{$extraSelect}
+            FROM kegiatan_sales ks
+            LEFT JOIN sales_customer c ON ks.id_customer = c.id ";
 
-      <!-- Right Controls: Progress & Action -->
-      <div class="d-flex align-items-center gap-3 flex-wrap">
-        <!-- Progress Box -->
-        <div class="hero-progress-box">
-          <div class="hero-progress-info">
-            <div class="hero-progress-label">Progress Hari Ini •</div>
-            <div class="hero-progress-val">
-              <strong><?= $selesaiHariIni; ?></strong> / <?= $totalHariIni; ?> Selesai
-              <span class="hero-progress-percent">(<?= $progressPercent; ?>%)</span>
-            </div>
-          </div>
-          <div class="hero-progress-icon-wrapper">
-            <span class="material-symbols-outlined" style="font-size: 18px;">check</span>
-          </div>
-        </div>
+    if ($selectedSales !== 'all') {
+        $sql .= "INNER JOIN team_kegiatan_sales tks ON ks.id = tks.id_kegiatan_sales ";
+    }
+    if ($visitFreqWhereSql !== '') {
+        $sql .= $visitFreqAggJoin;
+    }
+    if ($k === 'selesai') {
+        $sql .= "LEFT JOIN (
+            SELECT kegiatan_id,
+                   MAX(CASE WHEN co_at IS NOT NULL AND YEAR(co_at) > 2000 THEN co_at ELSE NULL END) AS latest_co_at,
+                   MAX(CASE WHEN ci_at IS NOT NULL AND YEAR(ci_at) > 2000 THEN ci_at ELSE NULL END) AS latest_ci_at
+            FROM pelaksanaan_sales
+            GROUP BY kegiatan_id
+        ) ps_ord ON ps_ord.kegiatan_id = ks.id ";
+    }
 
-        <!-- Tombol Tambah Kegiatan -->
-        <a href="kegiatan-baru.php" class="hero-btn-add">
-          <span class="material-symbols-outlined" style="font-size: 18px;">add_circle</span>
-          <span>Tambah Kegiatan</span>
-        </a>
-      </div>
+    $sql .= "WHERE ks.deleted_at IS NULL AND {$m['condition']} ";
 
-    </div>
-  </div>
-</div>
+    if ($selectedWilayah !== 'all') {
+        $sql .= "AND c.id_wilayah = '$selectedWilayah' ";
+    }
+    if ($selectedSales !== 'all') {
+        $sql .= "AND tks.id_sales = '$selectedSales' AND tks.deleted_at IS NULL ";
+    }
+    if (!empty($searchCustomer)) {
+        $safeSearch = mysqli_real_escape_string($conn, $searchCustomer);
+        $sql .= "AND c.nama LIKE '%$safeSearch%' ";
+    }
+    if ($visitFreqWhereSql !== '') {
+        $sql .= $visitFreqWhereSql;
+    }
 
-<!-- ── 2. FILTER BAR (Vibrant Category Badges) ──────────────────────────────────── -->
-<div class="col-12 mb-4">
-  <div class="filter-card-modern">
-    <div class="card-body p-3 p-md-3.5">
-      <form method="GET" action="kegiatan.php" class="row g-2.5 align-items-end">
-        
-        <!-- Filter Wilayah -->
-        <div class="col-12 col-md-2">
-          <label class="filter-label">
-            <span class="filter-icon-pill" style="background:#e0f2fe; color:#0284c7;">
-              <i class="fa-solid fa-map-location-dot"></i>
-            </span>
-            Filter Wilayah
-          </label>
-          <select name="filter_wilayah" class="form-select filter-select">
-            <option value="all" <?= ($selectedWilayah === 'all') ? 'selected' : ''; ?>>Semua Wilayah</option>
-            <?php
-            $qWil = mysqli_query($conn, "SELECT * FROM wilayah WHERE deleted_at IS NULL ORDER BY nama ASC");
-            if ($qWil && mysqli_num_rows($qWil) > 0) {
-              while ($w = mysqli_fetch_assoc($qWil)) {
-                $sel = ($selectedWilayah == $w['id']) ? 'selected' : '';
-                echo "<option value='{$w['id']}' $sel>" . htmlspecialchars($w['nama']) . "</option>";
-              }
+    if ($k === 'selesai') {
+        $sql .= "ORDER BY sort_exec_at DESC, ks.jadwal DESC, ks.id DESC";
+    } else {
+        $sql .= "ORDER BY ks.jadwal ASC, ks.id DESC";
+    }
+
+    $tabRows[$k] = [];
+    $resTab = mysqli_query($conn, $sql);
+    if ($resTab) {
+        while ($rTab = mysqli_fetch_assoc($resTab)) {
+            $tabRows[$k][] = $rTab;
+            $kidInt = (int)$rTab['id'];
+            if ($kidInt > 0) {
+                $allKegiatanIds[$kidInt] = $kidInt;
             }
-            ?>
-          </select>
-        </div>
+        }
+    }
+}
 
-        <!-- Filter Sales -->
-        <div class="col-12 col-md-2">
-          <label class="filter-label">
-            <span class="filter-icon-pill" style="background:#e0e7ff; color:#4f46e5;">
-              <i class="fa-solid fa-user-tie"></i>
-            </span>
-            Filter Sales
-          </label>
-          <select name="filter_sales" class="form-select filter-select">
-            <option value="all" <?= ($selectedSales === 'all') ? 'selected' : ''; ?>>Semua Sales</option>
-            <?php
-            $qSal = mysqli_query($conn, "SELECT id, nama_lengkap FROM sales WHERE deleted_at IS NULL ORDER BY nama_lengkap ASC");
-            if ($qSal && mysqli_num_rows($qSal) > 0) {
-              while ($s = mysqli_fetch_assoc($qSal)) {
-                $sel = ($selectedSales == $s['id']) ? 'selected' : '';
-                echo "<option value='{$s['id']}' $sel>" . htmlspecialchars($s['nama_lengkap']) . "</option>";
-              }
-            }
-            ?>
-          </select>
-        </div>
+// 1 query batch untuk seluruh tim sales & pelaksanaan di semua tab (menggantikan 300+ query N+1)
+$salesByKegiatan = [];
+if (!empty($allKegiatanIds)) {
+    $idListSql = implode(',', array_values($allKegiatanIds));
+    $sqlBatchSales = "
+        SELECT tks.id_kegiatan_sales, s.nama AS nama_sales, s.foto AS foto_sales,
+               ps.status AS status_pelaksanaan, ps.ci_at, ps.co_at,
+               ps.lat_ci, ps.lon_ci, ps.lat_co, ps.lon_co, ps.tipe_prospek, ps.no_invoice
+        FROM team_kegiatan_sales tks
+        LEFT JOIN sales s ON tks.id_sales = s.id
+        LEFT JOIN pelaksanaan_sales ps ON ps.kegiatan_id = tks.id_kegiatan_sales AND ps.sales_id = tks.id_sales
+        WHERE tks.id_kegiatan_sales IN ($idListSql) AND tks.deleted_at IS NULL
+    ";
+    $resBatchSales = mysqli_query($conn, $sqlBatchSales);
+    if ($resBatchSales) {
+        while ($s = mysqli_fetch_assoc($resBatchSales)) {
+            $kidKey = (int)$s['id_kegiatan_sales'];
+            $st   = strtolower($s['status_pelaksanaan'] ?? 'dijadwalkan');
+            $cls  = match($st) { 'berjalan'=>'status-running','selesai'=>'status-done','dibatalkan'=>'status-cancelled', default=>'status-scheduled' };
+            $lbl  = match($st) { 'berjalan'=>'Berjalan','selesai'=>'Selesai','dibatalkan'=>'Dibatalkan', default=>'Dijadwalkan' };
+            $ci_time = (!empty($s['ci_at']) && $s['ci_at'] !== '0000-00-00 00:00:00') ? date('H:i', strtotime($s['ci_at'])) : '';
+            $co_time = (!empty($s['co_at']) && $s['co_at'] !== '0000-00-00 00:00:00') ? date('H:i', strtotime($s['co_at'])) : '';
 
-        <!-- Filter Jumlah Visit / Toko -->
-        <div class="col-12 col-md-2">
-          <label class="filter-label">
-            <span class="filter-icon-pill" style="background:#f3e8ff; color:#7e22ce;">
-              <i class="fa-solid fa-repeat"></i>
-            </span>
-            Jml Visit / Toko
-          </label>
-          <select name="filter_visit_freq" class="form-select filter-select">
-            <option value="all" <?= ($selectedVisitFreq === 'all' || $selectedVisitFreq === '') ? 'selected' : ''; ?>>Semua Jml Visit</option>
-            <option value="1" <?= ($selectedVisitFreq === '1') ? 'selected' : ''; ?>>1× Visit (Baru)</option>
-            <option value="2" <?= ($selectedVisitFreq === '2') ? 'selected' : ''; ?>>2× Visit / Toko</option>
-            <option value="3" <?= ($selectedVisitFreq === '3') ? 'selected' : ''; ?>>3× Visit / Toko</option>
-            <option value="2plus" <?= ($selectedVisitFreq === '2plus') ? 'selected' : ''; ?>>≥ 2× Visit (Repeat)</option>
-            <option value="3plus" <?= ($selectedVisitFreq === '3plus') ? 'selected' : ''; ?>>≥ 3× Visit (Sering)</option>
-            <option value="5plus" <?= ($selectedVisitFreq === '5plus') ? 'selected' : ''; ?>>≥ 5× Visit (Prioritas)</option>
-          </select>
-        </div>
-
-        <!-- Nama Customer -->
-        <div class="col-12 col-md-4">
-          <label class="filter-label">
-            <span class="filter-icon-pill" style="background:#d1fae5; color:#059669;">
-              <i class="fa-solid fa-store"></i>
-            </span>
-            Nama Customer
-          </label>
-          <div class="input-group">
-            <input type="text" name="search_customer" class="form-control filter-input" placeholder="Ketik nama customer..." value="<?= htmlspecialchars($searchCustomer); ?>">
-          </div>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="col-12 col-md-2 d-flex gap-2">
-          <button type="submit" class="btn-filter-search">
-            <i class="fa-solid fa-magnifying-glass"></i> Cari
-          </button>
-          <a href="kegiatan.php?reset_filter=1" class="btn-filter-reset" title="Reset Semua Filter">
-            <i class="fa-solid fa-rotate-right"></i> Reset
-          </a>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-<!-- ── 3. ANALYTICS CHARTS (Vibrant Gradient Area & Bars) ────────────────────────── -->
-<div class="col-12 mb-4">
-  <div class="row g-3">
-    <!-- Chart 1: Trend Kunjungan (7 Hari Terakhir) -->
-    <div class="col-12 col-lg-7">
-      <div class="chart-card-premium h-100">
-        <div class="chart-card-header d-flex align-items-center justify-content-between">
-          <div class="chart-title-badge trend-badge">
-            <span class="material-symbols-outlined">trending_up</span>
-            <span>Trend Kunjungan (7 Hari Terakhir)</span>
-          </div>
-          <span class="badge bg-light text-primary fw-bold" style="font-size: 11px; border: 1px solid #bfdbfe;">
-            7 Hari
-          </span>
-        </div>
-        <div class="card-body px-2 pb-2 pt-1">
-          <div id="trendKunjunganChart" style="min-height: 220px;"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Chart 2: Performa Kunjungan Sales -->
-    <div class="col-12 col-lg-5">
-      <div class="chart-card-premium h-100">
-        <div class="chart-card-header d-flex align-items-center justify-content-between">
-          <div class="chart-title-badge performa-badge">
-            <span class="material-symbols-outlined">leaderboard</span>
-            <span>Performa Kunjungan Sales</span>
-          </div>
-          <span class="badge bg-light text-purple fw-bold" style="font-size: 11px; border: 1px solid #e9d5ff; color: #9333ea;">
-            Top Sales
-          </span>
-        </div>
-        <div class="card-body px-2 pb-2 pt-1">
-          <div id="performaSalesChart" style="min-height: 220px;"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ── 4. SUMMARY STAT CARDS (Ultra Colorful & Interactive) ──────────────────────── -->
-<div class="col-12 mb-4">
-  <div class="row g-3">
-    
-    <!-- Card 1: Hari Ini -->
-    <div class="col-6 col-md-3">
-      <div class="stat-card-vibrant stat-theme-blue" onclick="document.getElementById('tab-hari-ini').click()">
-        <div class="stat-card-top d-flex justify-content-between align-items-start">
-          <div>
-            <div class="stat-theme-label">Hari Ini</div>
-            <h3 class="stat-theme-count"><?php echo $counts['hari-ini']; ?></h3>
-          </div>
-          <div class="stat-theme-icon">
-            <span class="material-symbols-outlined">today</span>
-          </div>
-        </div>
-        <div class="stat-theme-footer">
-          <span class="stat-theme-dot"></span>
-          <span><?php echo formatTanggal('d MMMM yyyy', date('Y-m-d')); ?></span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Card 2: Akan Datang -->
-    <div class="col-6 col-md-3">
-      <div class="stat-card-vibrant stat-theme-cyan" onclick="document.getElementById('tab-akan-datang').click()">
-        <div class="stat-card-top d-flex justify-content-between align-items-start">
-          <div>
-            <div class="stat-theme-label">Akan Datang</div>
-            <h3 class="stat-theme-count"><?php echo $counts['akan-datang']; ?></h3>
-          </div>
-          <div class="stat-theme-icon">
-            <span class="material-symbols-outlined">event</span>
-          </div>
-        </div>
-        <div class="stat-theme-footer">
-          <span class="stat-theme-dot"></span>
-          <span>Jadwal Mendatang</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Card 3: Terlewat -->
-    <div class="col-6 col-md-3">
-      <div class="stat-card-vibrant stat-theme-rose" onclick="document.getElementById('tab-terlewat').click()">
-        <div class="stat-card-top d-flex justify-content-between align-items-start">
-          <div>
-            <div class="stat-theme-label">Terlewat</div>
-            <h3 class="stat-theme-count"><?php echo $counts['terlewat']; ?></h3>
-          </div>
-          <div class="stat-theme-icon">
-            <span class="material-symbols-outlined">warning_amber</span>
-          </div>
-        </div>
-        <div class="stat-theme-footer">
-          <span class="stat-theme-dot"></span>
-          <span>Perlu Tindak Lanjut</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Card 4: Selesai -->
-    <div class="col-6 col-md-3">
-      <div class="stat-card-vibrant stat-theme-emerald" onclick="document.getElementById('tab-selesai').click()">
-        <div class="stat-card-top d-flex justify-content-between align-items-start">
-          <div>
-            <div class="stat-theme-label">Selesai</div>
-            <h3 class="stat-theme-count"><?php echo $counts['selesai']; ?></h3>
-          </div>
-          <div class="stat-theme-icon">
-            <span class="material-symbols-outlined">task_alt</span>
-          </div>
-        </div>
-        <div class="stat-theme-footer">
-          <span class="stat-theme-dot"></span>
-          <span>Kunjungan Selesai</span>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-<!-- ── 5. TAB NAVIGATION (Vibrant Segments) ─────────────────────────────────────── -->
-<div class="col-12 mb-0">
-  <div class="tab-pills-wrapper">
-    <ul class="nav tab-pills" id="kegiatanTab" role="tablist">
-      <?php $first = true; foreach ($tab_meta as $k => $m): ?>
-      <li class="nav-item" role="presentation">
-        <button class="tab-pill tab-pill-<?= $k; ?> <?php echo $first ? 'active' : ''; ?>"
-                id="tab-<?php echo $k; ?>"
-                data-bs-toggle="tab"
-                data-bs-target="#pane-<?php echo $k; ?>"
-                type="button" role="tab"
-                style="--accent:<?php echo $m['color']; ?>; --soft:<?php echo $m['bg_soft']; ?>; --badge-bg:<?php echo $m['badge_bg']; ?>; --badge-txt:<?php echo $m['badge_text']; ?>;">
-          <span class="material-symbols-outlined tab-icon"><?php echo $m['icon']; ?></span>
-          <span class="tab-label"><?php echo $m['label']; ?></span>
-          <span class="tab-badge" style="background:<?php echo $m['color']; ?>; color:#fff;"><?php echo $counts[$k]; ?></span>
-        </button>
-      </li>
-      <?php $first = false; endforeach; ?>
-    </ul>
-  </div>
-</div>
-
-<!-- ── 6. TAB CONTENT (List Kunjungan) ─────────────────────────────────────────── -->
-<div class="col-12">
-  <div class="tab-content" id="kegiatanTabContent">
-    <?php $first = true; foreach ($tab_meta as $k => $m):
-      $extraSelect = ($k === 'selesai') ? ", COALESCE(ps_ord.latest_co_at, ps_ord.latest_ci_at, ks.jadwal) AS sort_exec_at" : "";
-      $sql = "SELECT DISTINCT ks.*, c.nama AS nama_customer, c.telp_pribadi AS cust_nomor, c.alamat, c.id AS customer_id{$extraSelect}
-              FROM kegiatan_sales ks
-              LEFT JOIN sales_customer c ON ks.id_customer = c.id ";
-      
-      if ($selectedSales !== 'all') {
-          $sql .= "INNER JOIN team_kegiatan_sales tks ON ks.id = tks.id_kegiatan_sales ";
-      }
-      if ($visitFreqWhereSql !== '') {
-          $sql .= $visitFreqAggJoin;
-      }
-      if ($k === 'selesai') {
-          $sql .= "LEFT JOIN (
-              SELECT kegiatan_id,
-                     MAX(CASE WHEN co_at IS NOT NULL AND YEAR(co_at) > 2000 THEN co_at ELSE NULL END) AS latest_co_at,
-                     MAX(CASE WHEN ci_at IS NOT NULL AND YEAR(ci_at) > 2000 THEN ci_at ELSE NULL END) AS latest_ci_at
-              FROM pelaksanaan_sales
-              GROUP BY kegiatan_id
-          ) ps_ord ON ps_ord.kegiatan_id = ks.id ";
-      }
-      
-      $sql .= "WHERE ks.deleted_at IS NULL AND {$m['condition']} ";
-      
-      if ($selectedWilayah !== 'all') {
-          $sql .= "AND c.id_wilayah = '$selectedWilayah' ";
-      }
-      
-      if ($selectedSales !== 'all') {
-          $sql .= "AND tks.id_sales = '$selectedSales' AND tks.deleted_at IS NULL ";
-      }
-      
-      if (!empty($searchCustomer)) {
-          $safeSearch = mysqli_real_escape_string($conn, $searchCustomer);
-          $sql .= "AND c.nama LIKE '%$safeSearch%' ";
-      }
-      
-      if ($visitFreqWhereSql !== '') {
-          $sql .= $visitFreqWhereSql;
-      }
-      
-      if ($k === 'selesai') {
-          $sql .= "ORDER BY sort_exec_at DESC, ks.jadwal DESC, ks.id DESC";
-      } else {
-          $sql .= "ORDER BY ks.jadwal ASC, ks.id DESC";
-      }
-      $result = mysqli_query($conn, $sql);
-      $borderColor = $m['color'];
-    ?>
-    <div class="tab-pane fade <?php echo $first ? 'show active' : ''; ?>"
-         id="pane-<?php echo $k; ?>" role="tabpanel">
-
-      <!-- Section Header (Rich Dark Slate Banner with Gradient Glow) -->
-      <div class="section-header-modern">
-        <div class="d-flex align-items-center gap-2">
-          <span class="section-header-icon-pill" style="background: <?php echo $m['color']; ?>22; color: <?php echo $m['color']; ?>;">
-            <span class="material-symbols-outlined" style="font-size: 18px;"><?php echo $m['icon']; ?></span>
-          </span>
-          <h6>Kegiatan <?php echo $m['label']; ?></h6>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-          <?php if ($k === 'selesai'): ?>
-          <span class="badge rounded-pill px-2 py-1 fw-bold" style="background: rgba(16,185,129,0.2); color: #6ee7b7; font-size: 11px; border: 1px solid rgba(16,185,129,0.4);">
-            <i class="fa-solid fa-arrow-down-wide-short me-1"></i> Terbaru → Terlama
-          </span>
-          <?php endif; ?>
-          <span class="badge rounded-pill px-3 py-1 font-monospace fw-bold" style="background: #334155; color: #f8fafc; font-size: 11.5px; border: 1px solid #475569;">
-            <?php echo $counts[$k]; ?> Kunjungan
-          </span>
-        </div>
-      </div>
-
-      <!-- Inline Filter Bar (Customer + Tanggal) -->
-      <div class="inline-search-bar">
-        <div class="inline-filter-row">
-          <!-- Search Customer -->
-          <div class="inline-search-wrapper">
-            <span class="material-symbols-outlined inline-search-icon">search</span>
-            <input type="text" class="inline-search-input" placeholder="Cari customer di tab ini..." data-tab="<?php echo $k; ?>" oninput="applyInlineFilters('<?php echo $k; ?>')">
-            <button type="button" class="inline-search-clear" data-clear="name" data-tab="<?php echo $k; ?>" onclick="clearField(this, 'name')" style="display:none;">
-              <span class="material-symbols-outlined" style="font-size:16px;">close</span>
-            </button>
-          </div>
-          <!-- Filter Tanggal (tidak untuk tab Hari Ini) -->
-          <?php if ($k !== 'hari-ini'): ?>
-          <div class="inline-date-wrapper">
-            <span class="material-symbols-outlined inline-date-icon">calendar_month</span>
-            <input type="date" class="inline-date-input" data-tab="<?php echo $k; ?>" onchange="applyInlineFilters('<?php echo $k; ?>')">
-            <button type="button" class="inline-search-clear" data-clear="date" data-tab="<?php echo $k; ?>" onclick="clearField(this, 'date')" style="display:none;">
-              <span class="material-symbols-outlined" style="font-size:16px;">close</span>
-            </button>
-          </div>
-          <?php endif; ?>
-          <!-- Filter Jumlah Visit per 1 Toko -->
-          <div class="inline-visit-wrapper">
-            <span class="material-symbols-outlined inline-date-icon">repeat</span>
-            <select class="inline-visit-select" data-tab="<?php echo $k; ?>" onchange="applyInlineFilters('<?php echo $k; ?>')" title="Filter berdasarkan jumlah visit pada 1 toko">
-              <option value="">Semua Jml Visit</option>
-              <option value="1">1× Visit (Baru)</option>
-              <option value="2">2× Visit / Toko</option>
-              <option value="3">3× Visit / Toko</option>
-              <option value="2plus">≥ 2× Visit (Repeat)</option>
-              <option value="3plus">≥ 3× Visit (Sering)</option>
-              <option value="5plus">≥ 5× Visit (Prioritas)</option>
-            </select>
-          </div>
-          <!-- Result Count Badge -->
-          <span class="inline-search-count" data-tab-count="<?php echo $k; ?>"></span>
-        </div>
-      </div>
-
-      <!-- Container List Rows -->
-      <div class="keg-list-container">
-        <?php if (mysqli_num_rows($result) > 0): ?>
-
-          <!-- Desktop Table Header -->
-          <div class="keg-header d-none d-md-grid">
-            <div><i class="fa-regular fa-clock me-1 text-primary"></i> Jadwal</div>
-            <div><i class="fa-solid fa-store me-1 text-success"></i> Customer</div>
-            <div><i class="fa-solid fa-user-check me-1 text-purple" style="color:#8b5cf6;"></i> Sales &amp; Status</div>
-            <div><i class="fa-solid fa-location-dot me-1 text-danger"></i> Alamat</div>
-            <div class="text-center"><i class="fa-solid fa-sliders me-1 text-secondary"></i> Aksi</div>
-          </div>
-
-          <?php while ($row = mysqli_fetch_assoc($result)):
-            $kegiatanId = $row['id'];
-            $jadwal     = date("d M Y H:i", strtotime($row['jadwal']));
-            $telp       = $row['cust_nomor'] ?? '';
-            if ($telp && substr($telp, 0, 1) === '0') $telp = '62' . substr($telp, 1);
-
-            // Ambil team & pelaksanaan sales
-            $salesList = [];
-            $sqlSales  = "SELECT s.nama AS nama_sales, s.foto AS foto_sales, ps.status AS status_pelaksanaan, ps.ci_at, ps.co_at, ps.lat_ci, ps.lon_ci, ps.lat_co, ps.lon_co, ps.tipe_prospek, ps.no_invoice
-                          FROM team_kegiatan_sales tks
-                          LEFT JOIN sales s ON tks.id_sales = s.id
-                          LEFT JOIN pelaksanaan_sales ps ON ps.kegiatan_id = tks.id_kegiatan_sales AND ps.sales_id = tks.id_sales
-                          WHERE tks.id_kegiatan_sales = '$kegiatanId' AND tks.deleted_at IS NULL";
-            $resSales  = mysqli_query($conn, $sqlSales);
-            while ($s = mysqli_fetch_assoc($resSales)) {
-              $st   = strtolower($s['status_pelaksanaan'] ?? 'dijadwalkan');
-              $cls  = match($st) { 'berjalan'=>'status-running','selesai'=>'status-done','dibatalkan'=>'status-cancelled', default=>'status-scheduled' };
-              $lbl  = match($st) { 'berjalan'=>'Berjalan','selesai'=>'Selesai','dibatalkan'=>'Dibatalkan', default=>'Dijadwalkan' };
-              $ci_time = !empty($s['ci_at']) ? date('H:i', strtotime($s['ci_at'])) : '';
-              $co_time = !empty($s['co_at']) ? date('H:i', strtotime($s['co_at'])) : '';
-              
-              $salesList[] = [
-                'nama' => $s['nama_sales'],
-                'foto' => $s['foto_sales'],
-                'cls' => $cls,
-                'lbl' => $lbl,
-                'ci_time' => $ci_time,
-                'co_time' => $co_time,
-                'lat_ci' => $s['lat_ci'] ?? '',
-                'lon_ci' => $s['lon_ci'] ?? '',
-                'lat_co' => $s['lat_co'] ?? '',
-                'lon_co' => $s['lon_co'] ?? '',
+            $salesByKegiatan[$kidKey][] = [
+                'nama'         => $s['nama_sales'],
+                'foto'         => $s['foto_sales'],
+                'cls'          => $cls,
+                'lbl'          => $lbl,
+                'ci_time'      => $ci_time,
+                'co_time'      => $co_time,
+                'lat_ci'       => $s['lat_ci'] ?? '',
+                'lon_ci'       => $s['lon_ci'] ?? '',
+                'lat_co'       => $s['lat_co'] ?? '',
+                'lon_co'       => $s['lon_co'] ?? '',
                 'tipe_prospek' => $s['tipe_prospek'] ?? 'Biasa',
-                'no_invoice' => $s['no_invoice'] ?? ''
-              ];
-            }
-            $kegStatus = strtolower($row['status'] ?? 'dijadwalkan');
-            $rowAccent = ($kegStatus === 'dibatalkan') ? '#ef4444' : $borderColor;
-            $custIdInt = (int)($row['customer_id'] ?? $row['id_customer'] ?? 0);
-            $custTotalVisit   = max(1, $custVisitMap[$custIdInt]['all'] ?? 1);
-            $custTotalSelesai = $custVisitMap[$custIdInt]['selesai'] ?? 0;
-            $visitPillCls     = ($custTotalVisit >= 3) ? 'keg-visit-3plus' : (($custTotalVisit === 2) ? 'keg-visit-2' : 'keg-visit-1');
-            $visitPillTitle   = "Total {$custTotalVisit}× visit pada toko ini ({$custTotalSelesai} selesai) • Klik untuk filter toko ini di tab ini";
-          ?>
-
-          <div class="keg-row" style="--row-accent:<?php echo $rowAccent; ?>" data-customer="<?php echo strtolower(htmlspecialchars($row['nama_customer'] ?? '')); ?>" data-date="<?php echo date('Y-m-d', strtotime($row['jadwal'])); ?>" data-visit-count="<?php echo $custTotalVisit; ?>">
-            
-            <!-- 1. Jadwal -->
-            <div class="keg-cell">
-              <span class="cell-label d-md-none">Jadwal</span>
-              <div class="jadwal-badge">
-                <span class="material-symbols-outlined" style="font-size:16px;color:<?php echo $borderColor;?>">schedule</span>
-                <span><?php echo $jadwal; ?> WIB</span>
-              </div>
-            </div>
-
-            <!-- 2. Customer -->
-            <div class="keg-cell">
-              <span class="cell-label d-md-none">Customer</span>
-              <div class="customer-name d-flex align-items-center flex-wrap gap-1">
-                <a href="customer-detail.php?id_cust=<?php echo $row['customer_id']; ?>" class="cust-link">
-                  <?php echo htmlspecialchars($row['nama_customer'] ?? '-'); ?>
-                </a>
-                <button type="button" class="keg-visit-count-pill <?php echo $visitPillCls; ?>" title="<?php echo htmlspecialchars($visitPillTitle); ?>" onclick="filterByCustomerInTab('<?php echo $k; ?>', <?php echo htmlspecialchars(json_encode($row['nama_customer'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>)">
-                  <i class="fa-solid <?php echo ($custTotalVisit >= 2) ? 'fa-repeat' : 'fa-location-dot'; ?>" style="font-size: 9.5px;"></i>
-                  <?php echo $custTotalVisit; ?>× Visit
-                </button>
-              </div>
-              <?php if ($telp): ?>
-              <a href="https://api.whatsapp.com/send?phone=<?php echo $telp;?>" target="_blank" class="wa-badge-pill">
-                <i class="fab fa-whatsapp" style="font-size: 13px;"></i>
-                <span><?php echo $row['cust_nomor']; ?></span>
-              </a>
-              <?php endif; ?>
-              <?php if ($kegStatus === 'dibatalkan' && !empty($row['reschedule_reason'])): ?>
-                <div class="reschedule-callout">
-                  🔁 Dijadwalkan Ulang: "<?php echo htmlspecialchars($row['reschedule_reason']); ?>"
-                </div>
-              <?php endif; ?>
-            </div>
-
-            <!-- 3. Sales & Status -->
-            <div class="keg-cell">
-              <span class="cell-label d-md-none">Sales &amp; Status</span>
-              <?php if (count($salesList) > 0): ?>
-                <?php foreach ($salesList as $sl): ?>
-                <div class="sales-item d-flex align-items-center gap-2 mb-2">
-                  <?php if (!empty($sl['foto'])): ?>
-                    <img src="https://api-teknisi.id-giti.com/storage/profile/<?php echo htmlspecialchars($sl['foto']); ?>" class="sales-avatar-img" style="border: 2px solid <?php echo $borderColor; ?>;">
-                  <?php else: ?>
-                    <div class="avatar-initials-gradient" style="background: <?php echo getSalesGradient($sl['nama']); ?>;">
-                      <?php 
-                        $words = explode(' ', trim($sl['nama'] ?? 'Sales'));
-                        echo strtoupper(substr($words[0], 0, 1) . (isset($words[1]) ? substr($words[1], 0, 1) : ''));
-                      ?>
-                    </div>
-                  <?php endif; ?>
-                  
-                  <div class="d-flex flex-column" style="min-width: 0;">
-                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                      <span class="sales-name-text">
-                        <?php echo htmlspecialchars($sl['nama'] ?? 'Sales'); ?>
-                      </span>
-                      
-                      <!-- Prospek Pill -->
-                      <?php if (!empty($sl['tipe_prospek']) && $sl['tipe_prospek'] !== 'Biasa'): 
-                        $pColor = match($sl['tipe_prospek']) { 'Peluang'=>'#059669', 'Menengah'=>'#d97706', 'Rumit'=>'#dc2626', default=>'#475569' };
-                        $pBg = match($sl['tipe_prospek']) { 'Peluang'=>'#d1fae5', 'Menengah'=>'#fef3c7', 'Rumit'=>'#fee2e2', default=>'#f1f5f9' };
-                      ?>
-                        <span class="prospek-badge" style="color:<?php echo $pColor; ?>; background:<?php echo $pBg; ?>; border: 1px solid <?php echo $pColor; ?>33;">
-                          <i class="fa-solid fa-sparkles me-0.5"></i> <?php echo $sl['tipe_prospek']; ?>
-                        </span>
-                      <?php endif; ?>
-                    </div>
-
-                    <div class="d-flex align-items-center gap-1.5 flex-wrap mt-1">
-                      <!-- Status Pill -->
-                      <span class="sales-status-badge <?php echo $sl['cls']; ?>">
-                        <?php if ($sl['cls'] === 'status-running'): ?>
-                          <span class="pulse-dot-running"></span>
-                        <?php elseif ($sl['cls'] === 'status-done'): ?>
-                          <i class="fa-solid fa-check me-0.5"></i>
-                        <?php endif; ?>
-                        <?php echo $sl['lbl']; ?>
-                      </span>
-                      
-                      <!-- Clock In Badge -->
-                      <span class="clock-badge <?= !empty($sl['ci_time']) ? 'clock-in-active' : 'clock-empty'; ?>" title="Jam Clock In">
-                        📥 IN: <?= !empty($sl['ci_time']) ? $sl['ci_time'] : '--:--'; ?>
-                        <?php if (!empty($sl['lat_ci']) && !empty($sl['lon_ci'])): ?>
-                          <a href="https://www.google.com/maps?q=<?= $sl['lat_ci']; ?>,<?= $sl['lon_ci']; ?>" target="_blank" class="clock-map-link" title="Buka Lokasi Clock In di Maps">📍</a>
-                        <?php endif; ?>
-                      </span>
-                      
-                      <!-- Clock Out Badge -->
-                      <span class="clock-badge <?= !empty($sl['co_time']) ? 'clock-out-active' : 'clock-empty'; ?>" title="Jam Clock Out">
-                        📤 OUT: <?= !empty($sl['co_time']) ? $sl['co_time'] : '--:--'; ?>
-                        <?php if (!empty($sl['lat_co']) && !empty($sl['lon_co'])): ?>
-                          <a href="https://www.google.com/maps?q=<?= $sl['lat_co']; ?>,<?= $sl['lon_co']; ?>" target="_blank" class="clock-map-link" title="Buka Lokasi Clock Out di Maps">📍</a>
-                        <?php endif; ?>
-                      </span>
-
-                      <!-- Invoice Tag -->
-                      <?php if (!empty($sl['no_invoice'])): ?>
-                        <span class="invoice-badge-pill" title="Nomor Invoice Penjualan">
-                          <i class="fa-solid fa-file-invoice-dollar me-1"></i> <?= htmlspecialchars($sl['no_invoice']); ?>
-                        </span>
-                      <?php endif; ?>
-                    </div>
-                  </div>
-                </div>
-                <?php endforeach; ?>
-              <?php else: ?>
-                <span class="text-muted" style="font-size:12px">Belum ada tim sales</span>
-              <?php endif; ?>
-            </div>
-
-            <!-- 4. Alamat -->
-            <div class="keg-cell">
-              <span class="cell-label d-md-none">Alamat</span>
-              <div class="alamat-text">
-                <span class="material-symbols-outlined location-pin-icon">location_on</span>
-                <span><?php echo htmlspecialchars($row['alamat'] ?? '-'); ?></span>
-              </div>
-            </div>
-
-            <!-- 5. Aksi -->
-            <div class="keg-cell keg-actions">
-              <?php if ($kegStatus === 'waiting'): ?>
-              <button type="button" class="btn-action btn-approve" title="Setujui Reschedule"
-                      data-id="<?php echo $row['id']; ?>"
-                      data-customer="<?php echo htmlspecialchars($row['nama_customer'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                      onclick="confirmApprove(this)">
-                <span class="material-symbols-outlined">check_circle</span>
-              </button>
-              <?php endif; ?>
-              
-              <a href="detail_kegiatan.php?id=<?php echo $row['id']; ?>" class="btn-action btn-view" title="Lihat Detail Kunjungan">
-                <span class="material-symbols-outlined">visibility</span>
-              </a>
-
-              <?php if ($kegStatus !== 'selesai'): ?>
-              <button type="button" class="btn-action btn-resched" title="Jadwalkan Ulang"
-                      data-id="<?php echo $row['id']; ?>"
-                      data-customer="<?php echo htmlspecialchars($row['nama_customer'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                      data-jadwal="<?php echo date('Y-m-d\TH:i', strtotime($row['jadwal'])); ?>"
-                      onclick="openRescheduleModal(this)">
-                <span class="material-symbols-outlined">event_repeat</span>
-              </button>
-              <?php endif; ?>
-
-              <a href="edit_kegiatan.php?id=<?php echo $row['id']; ?>" class="btn-action btn-edit" title="Edit Jadwal">
-                <span class="material-symbols-outlined">edit</span>
-              </a>
-
-              <button type="button" class="btn-action btn-delete" title="Hapus Kegiatan"
-                      data-id="<?php echo $row['id']; ?>"
-                      data-customer="<?php echo htmlspecialchars($row['nama_customer'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                      onclick="confirmDelete(this)">
-                <span class="material-symbols-outlined">delete</span>
-              </button>
-            </div>
-
-          </div>
-          <?php endwhile; ?>
-
-        <?php else: ?>
-          <!-- Empty State Vibrant -->
-          <div class="empty-state-premium" style="--accent: <?php echo $borderColor; ?>;">
-            <div class="empty-icon-wrapper">
-              <span class="material-symbols-outlined empty-icon-pulsing"><?php echo $m['icon']; ?></span>
-            </div>
-            <h5 class="empty-title mt-3">Tidak Ada Kegiatan</h5>
-            <p class="empty-sub text-muted">Belum ada jadwal kunjungan untuk kategori <strong>"<?php echo $m['label']; ?>"</strong></p>
-          </div>
-        <?php endif; ?>
-      </div>
-
-    </div>
-    <?php $first = false; endforeach; ?>
-  </div>
-</div>
+                'no_invoice'   => $s['no_invoice'] ?? ''
+            ];
+        }
+    }
+}
+?>
 
 <!-- ── STYLES (Ultra Modern, Colorful & Responsive) ────────────────────────── -->
 <style>
@@ -1838,6 +1297,582 @@ textarea.resched-input { resize: vertical; min-height: 70px; }
 .resched-btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37,99,235,0.4); }
 </style>
 
+<!-- ── 1. HERO GREETING BANNER (Ultra Modern & Berwarna) ──────────────────────────── -->
+<div class="col-12 mb-4">
+  <div class="hero-welcome-card">
+    <div class="hero-welcome-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+      
+      <!-- Greeting & User Info -->
+      <div class="d-flex align-items-center gap-3">
+        <div class="hero-avatar-badge d-none d-sm-flex">
+          <span class="material-symbols-outlined" style="font-size: 28px;">account_circle</span>
+        </div>
+        <div>
+          <div class="hero-greeting-pill">
+            <span><?= $greeting; ?></span>
+          </div>
+          <h3 class="hero-user-name">
+            <?= htmlspecialchars($nmUser ?? 'Super Admin'); ?>
+          </h3>
+          <div class="d-flex align-items-center gap-2 flex-wrap text-secondary" style="font-size: 12.5px;">
+            <span class="hero-date-pill">
+              <i class="fa-regular fa-calendar text-primary me-1"></i>
+              <?= formatTanggal('EEEE, d MMMM yyyy', date('Y-m-d')); ?> • <span id="heroLiveClock" class="fw-bold text-dark font-monospace"><?= date('H:i:s'); ?></span>
+            </span>
+            <span class="hero-live-badge">
+              <span class="hero-live-dot"></span>
+              LIVE
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls: Progress & Action -->
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <!-- Progress Box -->
+        <div class="hero-progress-box">
+          <div class="hero-progress-info">
+            <div class="hero-progress-label">Progress Hari Ini •</div>
+            <div class="hero-progress-val">
+              <strong><?= $selesaiHariIni; ?></strong> / <?= $totalHariIni; ?> Selesai
+              <span class="hero-progress-percent">(<?= $progressPercent; ?>%)</span>
+            </div>
+          </div>
+          <div class="hero-progress-icon-wrapper">
+            <span class="material-symbols-outlined" style="font-size: 18px;">check</span>
+          </div>
+        </div>
+
+        <!-- Tombol Tambah Kegiatan -->
+        <a href="kegiatan-baru.php" class="hero-btn-add">
+          <span class="material-symbols-outlined" style="font-size: 18px;">add_circle</span>
+          <span>Tambah Kegiatan</span>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── 2. FILTER BAR (Vibrant Category Badges) ──────────────────────────────────── -->
+<div class="col-12 mb-4">
+  <div class="filter-card-modern">
+    <div class="card-body p-3 p-md-3.5">
+      <form method="GET" action="kegiatan.php" class="row g-2.5 align-items-end">
+        
+        <!-- Filter Wilayah -->
+        <div class="col-12 col-md-2">
+          <label class="filter-label">
+            <span class="filter-icon-pill" style="background:#e0f2fe; color:#0284c7;">
+              <i class="fa-solid fa-map-location-dot"></i>
+            </span>
+            Filter Wilayah
+          </label>
+          <select name="filter_wilayah" class="form-select filter-select">
+            <option value="all" <?= ($selectedWilayah === 'all') ? 'selected' : ''; ?>>Semua Wilayah</option>
+            <?php
+            $qWil = mysqli_query($conn, "SELECT * FROM wilayah WHERE deleted_at IS NULL ORDER BY nama ASC");
+            if ($qWil && mysqli_num_rows($qWil) > 0) {
+              while ($w = mysqli_fetch_assoc($qWil)) {
+                $sel = ($selectedWilayah == $w['id']) ? 'selected' : '';
+                echo "<option value='{$w['id']}' $sel>" . htmlspecialchars($w['nama']) . "</option>";
+              }
+            }
+            ?>
+          </select>
+        </div>
+
+        <!-- Filter Sales -->
+        <div class="col-12 col-md-2">
+          <label class="filter-label">
+            <span class="filter-icon-pill" style="background:#e0e7ff; color:#4f46e5;">
+              <i class="fa-solid fa-user-tie"></i>
+            </span>
+            Filter Sales
+          </label>
+          <select name="filter_sales" class="form-select filter-select">
+            <option value="all" <?= ($selectedSales === 'all') ? 'selected' : ''; ?>>Semua Sales</option>
+            <?php
+            $qSal = mysqli_query($conn, "SELECT id, nama_lengkap FROM sales WHERE deleted_at IS NULL ORDER BY nama_lengkap ASC");
+            if ($qSal && mysqli_num_rows($qSal) > 0) {
+              while ($s = mysqli_fetch_assoc($qSal)) {
+                $sel = ($selectedSales == $s['id']) ? 'selected' : '';
+                echo "<option value='{$s['id']}' $sel>" . htmlspecialchars($s['nama_lengkap']) . "</option>";
+              }
+            }
+            ?>
+          </select>
+        </div>
+
+        <!-- Filter Jumlah Visit / Toko -->
+        <div class="col-12 col-md-2">
+          <label class="filter-label">
+            <span class="filter-icon-pill" style="background:#f3e8ff; color:#7e22ce;">
+              <i class="fa-solid fa-repeat"></i>
+            </span>
+            Jml Visit / Toko
+          </label>
+          <select name="filter_visit_freq" class="form-select filter-select">
+            <option value="all" <?= ($selectedVisitFreq === 'all' || $selectedVisitFreq === '') ? 'selected' : ''; ?>>Semua Jml Visit</option>
+            <option value="1" <?= ($selectedVisitFreq === '1') ? 'selected' : ''; ?>>1× Visit (Baru)</option>
+            <option value="2" <?= ($selectedVisitFreq === '2') ? 'selected' : ''; ?>>2× Visit / Toko</option>
+            <option value="3" <?= ($selectedVisitFreq === '3') ? 'selected' : ''; ?>>3× Visit / Toko</option>
+            <option value="2plus" <?= ($selectedVisitFreq === '2plus') ? 'selected' : ''; ?>>≥ 2× Visit (Repeat)</option>
+            <option value="3plus" <?= ($selectedVisitFreq === '3plus') ? 'selected' : ''; ?>>≥ 3× Visit (Sering)</option>
+            <option value="5plus" <?= ($selectedVisitFreq === '5plus') ? 'selected' : ''; ?>>≥ 5× Visit (Prioritas)</option>
+          </select>
+        </div>
+
+        <!-- Nama Customer -->
+        <div class="col-12 col-md-4">
+          <label class="filter-label">
+            <span class="filter-icon-pill" style="background:#d1fae5; color:#059669;">
+              <i class="fa-solid fa-store"></i>
+            </span>
+            Nama Customer
+          </label>
+          <div class="input-group">
+            <input type="text" name="search_customer" class="form-control filter-input" placeholder="Ketik nama customer..." value="<?= htmlspecialchars($searchCustomer); ?>">
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="col-12 col-md-2 d-flex gap-2">
+          <button type="submit" class="btn-filter-search">
+            <i class="fa-solid fa-magnifying-glass"></i> Cari
+          </button>
+          <a href="kegiatan.php?reset_filter=1" class="btn-filter-reset" title="Reset Semua Filter">
+            <i class="fa-solid fa-rotate-right"></i> Reset
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ── 3. ANALYTICS CHARTS (Vibrant Gradient Area & Bars) ────────────────────────── -->
+<div class="col-12 mb-4">
+  <div class="row g-3">
+    <!-- Chart 1: Trend Kunjungan (7 Hari Terakhir) -->
+    <div class="col-12 col-lg-7">
+      <div class="chart-card-premium h-100">
+        <div class="chart-card-header d-flex align-items-center justify-content-between">
+          <div class="chart-title-badge trend-badge">
+            <span class="material-symbols-outlined">trending_up</span>
+            <span>Trend Kunjungan (7 Hari Terakhir)</span>
+          </div>
+          <span class="badge bg-light text-primary fw-bold" style="font-size: 11px; border: 1px solid #bfdbfe;">
+            7 Hari
+          </span>
+        </div>
+        <div class="card-body px-2 pb-2 pt-1">
+          <div id="trendKunjunganChart" style="min-height: 220px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 2: Performa Kunjungan Sales -->
+    <div class="col-12 col-lg-5">
+      <div class="chart-card-premium h-100">
+        <div class="chart-card-header d-flex align-items-center justify-content-between">
+          <div class="chart-title-badge performa-badge">
+            <span class="material-symbols-outlined">leaderboard</span>
+            <span>Performa Kunjungan Sales</span>
+          </div>
+          <span class="badge bg-light text-purple fw-bold" style="font-size: 11px; border: 1px solid #e9d5ff; color: #9333ea;">
+            Top Sales
+          </span>
+        </div>
+        <div class="card-body px-2 pb-2 pt-1">
+          <div id="performaSalesChart" style="min-height: 220px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 4. SUMMARY STAT CARDS (Ultra Colorful & Interactive) ──────────────────────── -->
+<div class="col-12 mb-4">
+  <div class="row g-3">
+    
+    <!-- Card 1: Hari Ini -->
+    <div class="col-6 col-md-3">
+      <div class="stat-card-vibrant stat-theme-blue" onclick="document.getElementById('tab-hari-ini').click()">
+        <div class="stat-card-top d-flex justify-content-between align-items-start">
+          <div>
+            <div class="stat-theme-label">Hari Ini</div>
+            <h3 class="stat-theme-count"><?php echo $counts['hari-ini']; ?></h3>
+          </div>
+          <div class="stat-theme-icon">
+            <span class="material-symbols-outlined">today</span>
+          </div>
+        </div>
+        <div class="stat-theme-footer">
+          <span class="stat-theme-dot"></span>
+          <span><?php echo formatTanggal('d MMMM yyyy', date('Y-m-d')); ?></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Akan Datang -->
+    <div class="col-6 col-md-3">
+      <div class="stat-card-vibrant stat-theme-cyan" onclick="document.getElementById('tab-akan-datang').click()">
+        <div class="stat-card-top d-flex justify-content-between align-items-start">
+          <div>
+            <div class="stat-theme-label">Akan Datang</div>
+            <h3 class="stat-theme-count"><?php echo $counts['akan-datang']; ?></h3>
+          </div>
+          <div class="stat-theme-icon">
+            <span class="material-symbols-outlined">event</span>
+          </div>
+        </div>
+        <div class="stat-theme-footer">
+          <span class="stat-theme-dot"></span>
+          <span>Jadwal Mendatang</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Terlewat -->
+    <div class="col-6 col-md-3">
+      <div class="stat-card-vibrant stat-theme-rose" onclick="document.getElementById('tab-terlewat').click()">
+        <div class="stat-card-top d-flex justify-content-between align-items-start">
+          <div>
+            <div class="stat-theme-label">Terlewat</div>
+            <h3 class="stat-theme-count"><?php echo $counts['terlewat']; ?></h3>
+          </div>
+          <div class="stat-theme-icon">
+            <span class="material-symbols-outlined">warning_amber</span>
+          </div>
+        </div>
+        <div class="stat-theme-footer">
+          <span class="stat-theme-dot"></span>
+          <span>Perlu Tindak Lanjut</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: Selesai -->
+    <div class="col-6 col-md-3">
+      <div class="stat-card-vibrant stat-theme-emerald" onclick="document.getElementById('tab-selesai').click()">
+        <div class="stat-card-top d-flex justify-content-between align-items-start">
+          <div>
+            <div class="stat-theme-label">Selesai</div>
+            <h3 class="stat-theme-count"><?php echo $counts['selesai']; ?></h3>
+          </div>
+          <div class="stat-theme-icon">
+            <span class="material-symbols-outlined">task_alt</span>
+          </div>
+        </div>
+        <div class="stat-theme-footer">
+          <span class="stat-theme-dot"></span>
+          <span>Kunjungan Selesai</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── 5. TAB NAVIGATION (Vibrant Segments) ─────────────────────────────────────── -->
+<div class="col-12 mb-0">
+  <div class="tab-pills-wrapper">
+    <ul class="nav tab-pills" id="kegiatanTab" role="tablist">
+      <?php $first = true; foreach ($tab_meta as $k => $m): ?>
+      <li class="nav-item" role="presentation">
+        <button class="tab-pill tab-pill-<?= $k; ?> <?php echo $first ? 'active' : ''; ?>"
+                id="tab-<?php echo $k; ?>"
+                data-bs-toggle="tab"
+                data-bs-target="#pane-<?php echo $k; ?>"
+                type="button" role="tab"
+                style="--accent:<?php echo $m['color']; ?>; --soft:<?php echo $m['bg_soft']; ?>; --badge-bg:<?php echo $m['badge_bg']; ?>; --badge-txt:<?php echo $m['badge_text']; ?>;">
+          <span class="material-symbols-outlined tab-icon"><?php echo $m['icon']; ?></span>
+          <span class="tab-label"><?php echo $m['label']; ?></span>
+          <span class="tab-badge" style="background:<?php echo $m['color']; ?>; color:#fff;"><?php echo $counts[$k]; ?></span>
+        </button>
+      </li>
+      <?php $first = false; endforeach; ?>
+    </ul>
+  </div>
+</div>
+
+<!-- ── 6. TAB CONTENT (List Kunjungan) ─────────────────────────────────────────── -->
+<div class="col-12">
+  <div class="tab-content" id="kegiatanTabContent">
+    <?php $first = true; foreach ($tab_meta as $k => $m):
+      $rowsForTab  = $tabRows[$k] ?? [];
+      $borderColor = $m['color'];
+    ?>
+    <div class="tab-pane fade <?php echo $first ? 'show active' : ''; ?>"
+         id="pane-<?php echo $k; ?>" role="tabpanel">
+
+      <!-- Section Header (Rich Dark Slate Banner with Gradient Glow) -->
+      <div class="section-header-modern">
+        <div class="d-flex align-items-center gap-2">
+          <span class="section-header-icon-pill" style="background: <?php echo $m['color']; ?>22; color: <?php echo $m['color']; ?>;">
+            <span class="material-symbols-outlined" style="font-size: 18px;"><?php echo $m['icon']; ?></span>
+          </span>
+          <h6>Kegiatan <?php echo $m['label']; ?></h6>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <?php if ($k === 'selesai'): ?>
+          <span class="badge rounded-pill px-2 py-1 fw-bold" style="background: rgba(16,185,129,0.2); color: #6ee7b7; font-size: 11px; border: 1px solid rgba(16,185,129,0.4);">
+            <i class="fa-solid fa-arrow-down-wide-short me-1"></i> Terbaru → Terlama
+          </span>
+          <?php endif; ?>
+          <span class="badge rounded-pill px-3 py-1 font-monospace fw-bold" style="background: #334155; color: #f8fafc; font-size: 11.5px; border: 1px solid #475569;">
+            <?php echo $counts[$k]; ?> Kunjungan
+          </span>
+        </div>
+      </div>
+
+      <!-- Inline Filter Bar (Customer + Tanggal) -->
+      <div class="inline-search-bar">
+        <div class="inline-filter-row">
+          <!-- Search Customer -->
+          <div class="inline-search-wrapper">
+            <span class="material-symbols-outlined inline-search-icon">search</span>
+            <input type="text" class="inline-search-input" placeholder="Cari customer di tab ini..." data-tab="<?php echo $k; ?>" oninput="applyInlineFilters('<?php echo $k; ?>')">
+            <button type="button" class="inline-search-clear" data-clear="name" data-tab="<?php echo $k; ?>" onclick="clearField(this, 'name')" style="display:none;">
+              <span class="material-symbols-outlined" style="font-size:16px;">close</span>
+            </button>
+          </div>
+          <!-- Filter Tanggal (tidak untuk tab Hari Ini) -->
+          <?php if ($k !== 'hari-ini'): ?>
+          <div class="inline-date-wrapper">
+            <span class="material-symbols-outlined inline-date-icon">calendar_month</span>
+            <input type="date" class="inline-date-input" data-tab="<?php echo $k; ?>" onchange="applyInlineFilters('<?php echo $k; ?>')">
+            <button type="button" class="inline-search-clear" data-clear="date" data-tab="<?php echo $k; ?>" onclick="clearField(this, 'date')" style="display:none;">
+              <span class="material-symbols-outlined" style="font-size:16px;">close</span>
+            </button>
+          </div>
+          <?php endif; ?>
+          <!-- Filter Jumlah Visit per 1 Toko -->
+          <div class="inline-visit-wrapper">
+            <span class="material-symbols-outlined inline-date-icon">repeat</span>
+            <select class="inline-visit-select" data-tab="<?php echo $k; ?>" onchange="applyInlineFilters('<?php echo $k; ?>')" title="Filter berdasarkan jumlah visit pada 1 toko">
+              <option value="">Semua Jml Visit</option>
+              <option value="1">1× Visit (Baru)</option>
+              <option value="2">2× Visit / Toko</option>
+              <option value="3">3× Visit / Toko</option>
+              <option value="2plus">≥ 2× Visit (Repeat)</option>
+              <option value="3plus">≥ 3× Visit (Sering)</option>
+              <option value="5plus">≥ 5× Visit (Prioritas)</option>
+            </select>
+          </div>
+          <!-- Result Count Badge -->
+          <span class="inline-search-count" data-tab-count="<?php echo $k; ?>"></span>
+        </div>
+      </div>
+
+      <!-- Container List Rows -->
+      <div class="keg-list-container">
+        <?php if (!empty($rowsForTab)): ?>
+
+          <!-- Desktop Table Header -->
+          <div class="keg-header d-none d-md-grid">
+            <div><i class="fa-regular fa-clock me-1 text-primary"></i> Jadwal</div>
+            <div><i class="fa-solid fa-store me-1 text-success"></i> Customer</div>
+            <div><i class="fa-solid fa-user-check me-1 text-purple" style="color:#8b5cf6;"></i> Sales &amp; Status</div>
+            <div><i class="fa-solid fa-location-dot me-1 text-danger"></i> Alamat</div>
+            <div class="text-center"><i class="fa-solid fa-sliders me-1 text-secondary"></i> Aksi</div>
+          </div>
+
+          <?php foreach ($rowsForTab as $row):
+            $kegiatanId = (int)$row['id'];
+            $jadwal     = date("d M Y H:i", strtotime($row['jadwal']));
+            $telp       = $row['cust_nomor'] ?? '';
+            if ($telp && substr($telp, 0, 1) === '0') $telp = '62' . substr($telp, 1);
+
+            $salesList  = $salesByKegiatan[$kegiatanId] ?? [];
+            $kegStatus  = strtolower($row['status'] ?? 'dijadwalkan');
+            $rowAccent  = ($kegStatus === 'dibatalkan') ? '#ef4444' : $borderColor;
+            $custIdInt  = (int)($row['customer_id'] ?? $row['id_customer'] ?? 0);
+            $custTotalVisit   = max(1, $custVisitMap[$custIdInt]['all'] ?? 1);
+            $custTotalSelesai = $custVisitMap[$custIdInt]['selesai'] ?? 0;
+            $visitPillCls     = ($custTotalVisit >= 3) ? 'keg-visit-3plus' : (($custTotalVisit === 2) ? 'keg-visit-2' : 'keg-visit-1');
+            $visitPillTitle   = "Total {$custTotalVisit}× visit pada toko ini ({$custTotalSelesai} selesai) • Klik untuk filter toko ini di tab ini";
+          ?>
+
+          <div class="keg-row" style="--row-accent:<?php echo $rowAccent; ?>" data-customer="<?php echo strtolower(htmlspecialchars($row['nama_customer'] ?? '')); ?>" data-date="<?php echo date('Y-m-d', strtotime($row['jadwal'])); ?>" data-visit-count="<?php echo $custTotalVisit; ?>">
+            
+            <!-- 1. Jadwal -->
+            <div class="keg-cell">
+              <span class="cell-label d-md-none">Jadwal</span>
+              <div class="jadwal-badge">
+                <span class="material-symbols-outlined" style="font-size:16px;color:<?php echo $borderColor;?>">schedule</span>
+                <span><?php echo $jadwal; ?> WIB</span>
+              </div>
+            </div>
+
+            <!-- 2. Customer -->
+            <div class="keg-cell">
+              <span class="cell-label d-md-none">Customer</span>
+              <div class="customer-name d-flex align-items-center flex-wrap gap-1">
+                <a href="customer-detail.php?id_cust=<?php echo $row['customer_id']; ?>" class="cust-link">
+                  <?php echo htmlspecialchars($row['nama_customer'] ?? '-'); ?>
+                </a>
+                <button type="button" class="keg-visit-count-pill <?php echo $visitPillCls; ?>" title="<?php echo htmlspecialchars($visitPillTitle); ?>" onclick="filterByCustomerInTab('<?php echo $k; ?>', <?php echo htmlspecialchars(json_encode($row['nama_customer'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>)">
+                  <i class="fa-solid <?php echo ($custTotalVisit >= 2) ? 'fa-repeat' : 'fa-location-dot'; ?>" style="font-size: 9.5px;"></i>
+                  <?php echo $custTotalVisit; ?>× Visit
+                </button>
+              </div>
+              <?php if ($telp): ?>
+              <a href="https://api.whatsapp.com/send?phone=<?php echo $telp;?>" target="_blank" class="wa-badge-pill">
+                <i class="fab fa-whatsapp" style="font-size: 13px;"></i>
+                <span><?php echo $row['cust_nomor']; ?></span>
+              </a>
+              <?php endif; ?>
+              <?php if ($kegStatus === 'dibatalkan' && !empty($row['reschedule_reason'])): ?>
+                <div class="reschedule-callout">
+                  🔁 Dijadwalkan Ulang: "<?php echo htmlspecialchars($row['reschedule_reason']); ?>"
+                </div>
+              <?php endif; ?>
+            </div>
+
+            <!-- 3. Sales & Status -->
+            <div class="keg-cell">
+              <span class="cell-label d-md-none">Sales &amp; Status</span>
+              <?php if (count($salesList) > 0): ?>
+                <?php foreach ($salesList as $sl): ?>
+                <div class="sales-item d-flex align-items-center gap-2 mb-2">
+                  <?php if (!empty($sl['foto'])): ?>
+                    <img src="https://api-teknisi.id-giti.com/storage/profile/<?php echo htmlspecialchars($sl['foto']); ?>" width="36" height="36" loading="lazy" alt="Sales" class="sales-avatar-img" style="border: 2px solid <?php echo $borderColor; ?>;">
+                  <?php else: ?>
+                    <div class="avatar-initials-gradient" style="background: <?php echo getSalesGradient($sl['nama']); ?>;">
+                      <?php 
+                        $words = explode(' ', trim($sl['nama'] ?? 'Sales'));
+                        echo strtoupper(substr($words[0], 0, 1) . (isset($words[1]) ? substr($words[1], 0, 1) : ''));
+                      ?>
+                    </div>
+                  <?php endif; ?>
+                  
+                  <div class="d-flex flex-column" style="min-width: 0;">
+                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                      <span class="sales-name-text">
+                        <?php echo htmlspecialchars($sl['nama'] ?? 'Sales'); ?>
+                      </span>
+                      
+                      <!-- Prospek Pill -->
+                      <?php if (!empty($sl['tipe_prospek']) && $sl['tipe_prospek'] !== 'Biasa'): 
+                        $pColor = match($sl['tipe_prospek']) { 'Peluang'=>'#059669', 'Menengah'=>'#d97706', 'Rumit'=>'#dc2626', default=>'#475569' };
+                        $pBg = match($sl['tipe_prospek']) { 'Peluang'=>'#d1fae5', 'Menengah'=>'#fef3c7', 'Rumit'=>'#fee2e2', default=>'#f1f5f9' };
+                      ?>
+                        <span class="prospek-badge" style="color:<?php echo $pColor; ?>; background:<?php echo $pBg; ?>; border: 1px solid <?php echo $pColor; ?>33;">
+                          <i class="fa-solid fa-sparkles me-0.5"></i> <?php echo $sl['tipe_prospek']; ?>
+                        </span>
+                      <?php endif; ?>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-1.5 flex-wrap mt-1">
+                      <!-- Status Pill -->
+                      <span class="sales-status-badge <?php echo $sl['cls']; ?>">
+                        <?php if ($sl['cls'] === 'status-running'): ?>
+                          <span class="pulse-dot-running"></span>
+                        <?php elseif ($sl['cls'] === 'status-done'): ?>
+                          <i class="fa-solid fa-check me-0.5"></i>
+                        <?php endif; ?>
+                        <?php echo $sl['lbl']; ?>
+                      </span>
+                      
+                      <!-- Clock In Badge -->
+                      <span class="clock-badge <?= !empty($sl['ci_time']) ? 'clock-in-active' : 'clock-empty'; ?>" title="Jam Clock In">
+                        📥 IN: <?= !empty($sl['ci_time']) ? $sl['ci_time'] : '--:--'; ?>
+                        <?php if (!empty($sl['lat_ci']) && !empty($sl['lon_ci'])): ?>
+                          <a href="https://www.google.com/maps?q=<?= $sl['lat_ci']; ?>,<?= $sl['lon_ci']; ?>" target="_blank" class="clock-map-link" title="Buka Lokasi Clock In di Maps">📍</a>
+                        <?php endif; ?>
+                      </span>
+                      
+                      <!-- Clock Out Badge -->
+                      <span class="clock-badge <?= !empty($sl['co_time']) ? 'clock-out-active' : 'clock-empty'; ?>" title="Jam Clock Out">
+                        📤 OUT: <?= !empty($sl['co_time']) ? $sl['co_time'] : '--:--'; ?>
+                        <?php if (!empty($sl['lat_co']) && !empty($sl['lon_co'])): ?>
+                          <a href="https://www.google.com/maps?q=<?= $sl['lat_co']; ?>,<?= $sl['lon_co']; ?>" target="_blank" class="clock-map-link" title="Buka Lokasi Clock Out di Maps">📍</a>
+                        <?php endif; ?>
+                      </span>
+
+                      <!-- Invoice Tag -->
+                      <?php if (!empty($sl['no_invoice'])): ?>
+                        <span class="invoice-badge-pill" title="Nomor Invoice Penjualan">
+                          <i class="fa-solid fa-file-invoice-dollar me-1"></i> <?= htmlspecialchars($sl['no_invoice']); ?>
+                        </span>
+                      <?php endif; ?>
+                    </div>
+                  </div>
+                </div>
+                <?php endforeach; ?>
+              <?php else: ?>
+                <span class="text-muted" style="font-size:12px">Belum ada tim sales</span>
+              <?php endif; ?>
+            </div>
+
+            <!-- 4. Alamat -->
+            <div class="keg-cell">
+              <span class="cell-label d-md-none">Alamat</span>
+              <div class="alamat-text">
+                <span class="material-symbols-outlined location-pin-icon">location_on</span>
+                <span><?php echo htmlspecialchars($row['alamat'] ?? '-'); ?></span>
+              </div>
+            </div>
+
+            <!-- 5. Aksi -->
+            <div class="keg-cell keg-actions">
+              <?php if ($kegStatus === 'waiting'): ?>
+              <button type="button" class="btn-action btn-approve" title="Setujui Reschedule"
+                      data-id="<?php echo $row['id']; ?>"
+                      data-customer="<?php echo htmlspecialchars($row['nama_customer'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                      onclick="confirmApprove(this)">
+                <span class="material-symbols-outlined">check_circle</span>
+              </button>
+              <?php endif; ?>
+              
+              <a href="detail_kegiatan.php?id=<?php echo $row['id']; ?>" class="btn-action btn-view" title="Lihat Detail Kunjungan">
+                <span class="material-symbols-outlined">visibility</span>
+              </a>
+
+              <?php if ($kegStatus !== 'selesai'): ?>
+              <button type="button" class="btn-action btn-resched" title="Jadwalkan Ulang"
+                      data-id="<?php echo $row['id']; ?>"
+                      data-customer="<?php echo htmlspecialchars($row['nama_customer'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                      data-jadwal="<?php echo date('Y-m-d\TH:i', strtotime($row['jadwal'])); ?>"
+                      onclick="openRescheduleModal(this)">
+                <span class="material-symbols-outlined">event_repeat</span>
+              </button>
+              <?php endif; ?>
+
+              <a href="edit_kegiatan.php?id=<?php echo $row['id']; ?>" class="btn-action btn-edit" title="Edit Jadwal">
+                <span class="material-symbols-outlined">edit</span>
+              </a>
+
+              <button type="button" class="btn-action btn-delete" title="Hapus Kegiatan"
+                      data-id="<?php echo $row['id']; ?>"
+                      data-customer="<?php echo htmlspecialchars($row['nama_customer'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                      onclick="confirmDelete(this)">
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </div>
+
+          </div>
+          <?php endforeach; ?>
+
+        <?php else: ?>
+          <!-- Empty State Vibrant -->
+          <div class="empty-state-premium" style="--accent: <?php echo $borderColor; ?>;">
+            <div class="empty-icon-wrapper">
+              <span class="material-symbols-outlined empty-icon-pulsing"><?php echo $m['icon']; ?></span>
+            </div>
+            <h5 class="empty-title mt-3">Tidak Ada Kegiatan</h5>
+            <p class="empty-sub text-muted">Belum ada jadwal kunjungan untuk kategori <strong>"<?php echo $m['label']; ?>"</strong></p>
+          </div>
+        <?php endif; ?>
+      </div>
+
+    </div>
+    <?php $first = false; endforeach; ?>
+  </div>
+</div>
+
+
 <!-- ═══ Approve Confirmation Modal ═══ -->
 <div class="modal-overlay-custom" id="approveModal">
   <div class="modal-card-custom">
@@ -1939,25 +1974,36 @@ document.getElementById('deleteModal').addEventListener('click', function(e) {
   if (e.target === this) closeDeleteModal();
 });
 
+function getActiveKegiatanTabKey() {
+  const activeBtn = document.querySelector('#kegiatanTab .tab-pill.active');
+  if (activeBtn && activeBtn.id && activeBtn.id.startsWith('tab-')) {
+    return activeBtn.id.replace('tab-', '');
+  }
+  return 'hari-ini';
+}
+
 function executeDelete() {
   if (!deleteId) return;
   
   const btn = document.getElementById('btnConfirmDelete');
+  const activeTabKey = getActiveKegiatanTabKey();
   btn.disabled = true;
   btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:16px;vertical-align:middle;margin-right:4px;animation:spin 1s linear infinite;">progress_activity</span> Menghapus...';
 
   fetch('hapus_kegiatan_sales.php', {
     method: 'POST',
+    credentials: 'same-origin',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: 'id=' + deleteId
+    body: 'id=' + encodeURIComponent(deleteId)
   })
   .then(res => res.text())
   .then(result => {
     if (result.trim() === 'success') {
+      try { sessionStorage.setItem('kegiatan_restore_tab', activeTabKey); } catch (e) {}
       closeDeleteModal();
       window.location.reload();
     } else {
-      alert('Gagal menghapus kegiatan. Silakan coba lagi.');
+      alert('Gagal menghapus kegiatan (' + result.trim().slice(0, 120) + '). Silakan refresh halaman dan coba lagi.');
       btn.disabled = false;
       btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:16px;vertical-align:middle;margin-right:4px;">delete</span> Ya, Hapus';
     }
@@ -2058,6 +2104,7 @@ function executeReschedule() {
   .then(res => res.json())
   .then(data => {
     if (data.status === 'success') {
+      try { sessionStorage.setItem('kegiatan_restore_tab', getActiveKegiatanTabKey()); } catch (e) {}
       closeReschedModal();
       window.location.reload();
     } else {
@@ -2165,8 +2212,28 @@ function clearField(btn, fieldType) {
   applyInlineFilters(tabKey);
 }
 
-// ── ApexCharts Initialization ──
+// ── ApexCharts Initialization + Modal Portal & Tab Restore ──
 document.addEventListener('DOMContentLoaded', function() {
+  // Pindahkan modal custom ke body agar tidak terpotong stacking context parent
+  ['approveModal', 'deleteModal', 'reschedModal'].forEach(mid => {
+    const el = document.getElementById(mid);
+    if (el && el.parentElement !== document.body) {
+      document.body.appendChild(el);
+    }
+  });
+
+  // Kembalikan tab terakhir (mis. Terlewat) setelah hapus/reschedule
+  try {
+    const restoreTab = sessionStorage.getItem('kegiatan_restore_tab');
+    if (restoreTab) {
+      sessionStorage.removeItem('kegiatan_restore_tab');
+      const targetTabBtn = document.getElementById('tab-' + restoreTab);
+      if (targetTabBtn) {
+        targetTabBtn.click();
+      }
+    }
+  } catch (e) {}
+
   // 1. Trend Kunjungan (7 Hari Terakhir)
   const trendOptions = {
     series: [{
