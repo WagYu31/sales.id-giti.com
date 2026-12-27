@@ -504,6 +504,7 @@ $todayStr = date("Y-m-d");
         z-index: 1;
     }
     #salesTrackingMap.hide-map-labels .lt-pin-label,
+    #salesTrackingMap.hide-map-labels .lt-moto-tag,
     #salesTrackingMap.hide-map-labels .lt-cust-pin-label {
         display: none !important;
     }
@@ -670,91 +671,255 @@ $todayStr = date("Y-m-d");
     }
     .lt-trail-bar.show { display: flex; }
 
-    /* Custom Sales Marker */
-    .lt-pin-wrap {
+    /* Next-Gen 3D Sales Motorcycle Marker (Better than Gojek) */
+    @keyframes ltSonarRing {
+        0%   { transform: translate(-50%, -50%) scale(0.52); opacity: 0.78; }
+        75%  { transform: translate(-50%, -50%) scale(1.42); opacity: 0; }
+        100% { transform: translate(-50%, -50%) scale(1.42); opacity: 0; }
+    }
+    @keyframes ltMotoRide {
+        0%, 100% { transform: translateY(0px) scale(1); }
+        50%      { transform: translateY(-1px) scale(1.015); }
+    }
+    .lt-moto-wrap {
         position: relative;
-        width: 38px;
-        height: 38px;
+        width: 68px;
+        height: 68px;
         display: flex;
         align-items: center;
+        justify-content: center;
+        pointer-events: auto;
+    }
+    .lt-moto-sonar {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        border: 2.5px solid var(--moto-accent, #10B981);
+        background: radial-gradient(circle, var(--moto-glow, rgba(16, 185, 129, 0.24)) 0%, transparent 70%);
+        pointer-events: none;
+        animation: ltSonarRing 2.1s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+    }
+    .lt-moto-sonar.sonar-2 {
+        animation-delay: 0.95s;
+    }
+    .lt-moto-wrap.state-offline .lt-moto-sonar,
+    .lt-moto-wrap.state-idle .lt-moto-sonar.sonar-2 {
+        display: none;
+    }
+    .lt-moto-wrap.state-alert .lt-moto-sonar {
+        animation-duration: 1.15s;
+    }
+    .lt-moto-base-glow {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--moto-glow, rgba(16, 185, 129, 0.32)) 0%, transparent 72%);
+        pointer-events: none;
+    }
+    .lt-moto-rotator {
+        position: relative;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        will-change: transform;
+        transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Realistic LED Headlight Cone projecting forward (North = top) */
+    .lt-moto-beam {
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 44px;
+        height: 34px;
+        pointer-events: none;
+        background: conic-gradient(
+            from 154deg at 50% 100%,
+            rgba(255, 251, 235, 0) 0deg,
+            rgba(254, 249, 195, 0.42) 14deg,
+            rgba(255, 255, 255, 0.62) 26deg,
+            rgba(186, 230, 253, 0.42) 38deg,
+            rgba(255, 251, 235, 0) 52deg
+        );
+        filter: blur(2.5px);
+        opacity: 0.92;
+        transition: opacity 0.25s ease;
+    }
+    .lt-moto-wrap.state-offline .lt-moto-beam,
+    .lt-moto-wrap.state-alert .lt-moto-beam {
+        opacity: 0;
+    }
+    .lt-moto-sprite {
+        width: 58px;
+        height: 58px;
+        object-fit: contain;
+        user-select: none;
+        -webkit-user-drag: none;
+        filter:
+            drop-shadow(0 7px 6px rgba(15, 23, 42, 0.44))
+            drop-shadow(0 2px 2px rgba(15, 23, 42, 0.28));
+        transition: filter 0.25s ease, opacity 0.25s ease, transform 0.2s ease;
+    }
+    .lt-moto-wrap:hover .lt-moto-sprite {
+        transform: scale(1.08);
+    }
+    .lt-moto-wrap.state-moving .lt-moto-sprite {
+        animation: ltMotoRide 0.65s ease-in-out infinite;
+    }
+    .lt-moto-wrap.state-offline .lt-moto-sprite {
+        filter: grayscale(0.78) brightness(0.94) drop-shadow(0 4px 4px rgba(15, 23, 42, 0.30));
+        opacity: 0.80;
+    }
+    .lt-moto-alert-ico {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #DC2626;
+        color: #FFFFFF;
+        border: 2px solid #FFFFFF;
+        font-size: 10px;
+        font-weight: 900;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(220, 38, 38, 0.55);
+        z-index: 4;
+    }
+    .lt-moto-wrap.state-alert .lt-moto-alert-ico {
+        display: flex;
+    }
+    /* Horizontal Frosted Glass Telemetry Tag (never rotates) */
+    .lt-moto-tag {
+        position: absolute;
+        top: 61px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(15, 23, 42, 0.90);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        color: #FFFFFF;
+        border: 1px solid rgba(255, 255, 255, 0.20);
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 2.5px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.34);
+        pointer-events: auto;
+    }
+    .lt-moto-tag-dot {
+        width: 6.5px;
+        height: 6.5px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+    }
+    .lt-moto-tag-meta {
+        font-size: 9.5px;
+        font-weight: 800;
+        padding: 0.5px 5px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #E2E8F0;
+    }
+    .lt-moto-tag-meta.speed {
+        background: rgba(37, 99, 235, 0.85);
+        color: #FFFFFF;
+    }
+    .lt-moto-tag-meta.alert {
+        background: rgba(220, 38, 38, 0.90);
+        color: #FFFFFF;
+    }
+    .lt-moto-tag-meta.lowbat {
+        background: rgba(239, 68, 68, 0.85);
+        color: #FFFFFF;
+    }
+
+    /* Custom 3D Glossy Customer Store Pin */
+    .lt-cust-pin-wrap {
+        position: relative;
+        width: 36px;
+        height: 40px;
+        display: flex;
+        align-items: flex-start;
         justify-content: center;
     }
     .lt-pin-halo {
         position: absolute;
-        inset: 0;
-        border-radius: 50%;
+        top: -3px;
+        left: 0;
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
         border: 3px solid currentColor;
         animation: ltHalo 1.9s infinite;
-    }
-    .lt-pin-core {
-        position: relative;
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        border: 2.5px solid #FFFFFF;
-        color: #FFFFFF;
-        font-size: 11px;
-        font-weight: 800;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.38);
-    }
-    .lt-pin-label {
-        position: absolute;
-        top: 35px;
-        left: 50%;
-        transform: translateX(-50%);
-        background: #0F172A;
-        color: #FFFFFF;
-        font-size: 10px;
-        font-weight: 700;
-        padding: 1.5px 6px;
-        border-radius: 3px;
-        white-space: nowrap;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-    }
-
-    /* Custom Customer Pin */
-    .lt-cust-pin-wrap {
-        position: relative;
-        width: 34px;
-        height: 34px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        pointer-events: none;
     }
     .lt-cust-pin-core {
         position: relative;
-        width: 28px;
-        height: 28px;
-        border-radius: 7px;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
         border: 2px solid #FFFFFF;
         color: #FFFFFF;
         font-size: 13px;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 3px 9px rgba(15, 23, 42, 0.35);
+        background-image: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 52%, rgba(0,0,0,0.16) 100%);
+        box-shadow: 0 5px 11px rgba(15, 23, 42, 0.36), inset 0 1px 0 rgba(255,255,255,0.45);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .lt-cust-pin-core::after {
+        content: '';
+        position: absolute;
+        bottom: -7px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-top: 7px solid #FFFFFF;
+        filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.28));
     }
     .lt-cust-pin-core.selected-ring {
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.45), 0 4px 12px rgba(15, 23, 42, 0.4);
-        transform: scale(1.12);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.38), 0 6px 14px rgba(15, 23, 42, 0.42);
+        transform: scale(1.14) translateY(-2px);
     }
     .lt-cust-pin-label {
         position: absolute;
-        top: 31px;
+        top: 38px;
         left: 50%;
         transform: translateX(-50%);
-        background: #FFFFFF;
+        background: rgba(255, 255, 255, 0.96);
         color: #0F172A;
         border: 1px solid #CBD5E1;
         font-size: 10px;
         font-weight: 700;
-        padding: 1px 6px;
-        border-radius: 3px;
+        padding: 1.5px 7px;
+        border-radius: 4px;
         white-space: nowrap;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .lt-moto-sonar, .lt-moto-wrap.state-moving .lt-moto-sprite { animation: none !important; }
+        .lt-moto-rotator { transition: none !important; }
     }
 
     @media (max-width: 991.98px) {
@@ -917,8 +1082,12 @@ $todayStr = date("Y-m-d");
 
           <!-- LEGEND -->
           <div class="lt-legend" id="ltLegendCard">
-            <span class="lt-legend-item"><span class="lt-legend-dot" style="background:#10B981;"></span> Sales Online</span>
-            <span class="lt-legend-item"><span class="lt-legend-dot" style="background:#64748B;"></span> Sales Offline</span>
+            <span class="lt-legend-item">
+              <img src="sales-motor-3d.png?v=2" alt="Motor Sales" style="width:16px; height:16px; object-fit:contain;">
+              Motor Sales 3D
+            </span>
+            <span class="lt-legend-item"><span class="lt-legend-dot" style="background:#10B981;"></span> Online</span>
+            <span class="lt-legend-item"><span class="lt-legend-dot" style="background:#2563EB;"></span> Bergerak</span>
             <span class="lt-legend-item"><span class="lt-legend-sq" style="background:#DC2626;"></span> Toko Hari Ini</span>
             <span class="lt-legend-item"><span class="lt-legend-sq" style="background:#D97706;"></span> Sedang Visit</span>
             <span class="lt-legend-item"><span class="lt-legend-sq" style="background:#059669;"></span> Selesai</span>
@@ -1006,7 +1175,154 @@ $todayStr = date("Y-m-d");
     let geofenceCircle = null;
     const osrmCache = {};
     const osrmAbortMap = {};
+    const salesHeadingState = {}; // { [salesId]: { cumDeg, lastLat, lastLon, routeDeg } }
+    const prefersReducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const MOTO_SPRITE_URL = 'sales-motor-3d.png?v=2';
     let trailLayerGroup = L.layerGroup().addTo(map);
+
+    function calcBearingDeg(lat1, lon1, lat2, lon2) {
+        const toRad = d => d * Math.PI / 180;
+        const toDeg = r => r * 180 / Math.PI;
+        const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
+        const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2))
+                - Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
+        return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    }
+
+    function applyShortestRotation(salesId, targetDeg) {
+        const st = salesHeadingState[salesId] || { cumDeg: targetDeg, lastLat: null, lastLon: null, routeDeg: null };
+        const normTarget = ((targetDeg % 360) + 360) % 360;
+        const curNorm = ((st.cumDeg % 360) + 360) % 360;
+        const delta = ((normTarget - curNorm + 540) % 360) - 180;
+        st.cumDeg = st.cumDeg + delta;
+        salesHeadingState[salesId] = st;
+        return st.cumDeg;
+    }
+
+    function resolveSalesHeading(s) {
+        const st = salesHeadingState[s.id] || { cumDeg: 28, lastLat: null, lastLon: null, routeDeg: null };
+        let targetDeg = null;
+
+        // 1. Jika sales benar-benar berpindah >= 6 meter dari koordinat sebelumnya, hitung arah gerak asli
+        if (st.lastLat !== null && st.lastLon !== null && s.lat !== null && s.lon !== null) {
+            const movedM = map.distance([st.lastLat, st.lastLon], [s.lat, s.lon]);
+            if (movedM >= 6 && movedM <= 5000) {
+                targetDeg = calcBearingDeg(st.lastLat, st.lastLon, s.lat, s.lon);
+            }
+        }
+        // 2. Jika ada heading GPS real saat melaju
+        if (targetDeg === null && s.heading && Number(s.heading) > 0 && Number(s.speed || 0) >= 2) {
+            targetDeg = Number(s.heading);
+        }
+        // 3. Jika sedang fokus/punya arah segmen jalan OSRM aktif
+        if (targetDeg === null && st.routeDeg !== null && st.routeDeg !== undefined) {
+            targetDeg = st.routeDeg;
+        }
+        // 4. Jika punya jadwal toko hari ini belum selesai, arahkan hidung motor menghadap ke toko tujuan
+        if (targetDeg === null && (s.scheduled_stores || []).length > 0) {
+            const nextStore = s.scheduled_stores.find(x => x.status !== 'selesai') || s.scheduled_stores[0];
+            if (nextStore) {
+                const kegObj = allKegiatan.find(k => k.track_key === nextStore.track_key && k.has_coord);
+                if (kegObj && map.distance([s.lat, s.lon], [kegObj.lat, kegObj.lon]) >= 15) {
+                    targetDeg = calcBearingDeg(s.lat, s.lon, kegObj.lat, kegObj.lon);
+                }
+            }
+        }
+
+        if (s.lat !== null && s.lon !== null) {
+            st.lastLat = s.lat;
+            st.lastLon = s.lon;
+            salesHeadingState[s.id] = st;
+        }
+
+        if (targetDeg !== null) {
+            return applyShortestRotation(s.id, targetDeg);
+        }
+        salesHeadingState[s.id] = st;
+        return st.cumDeg;
+    }
+
+    function nudgeMotorHeadingFromRoute(salesId, fromLat, fromLon, coords) {
+        if (!coords || coords.length === 0) return;
+        // Ambil titik jalan pertama yang berjarak minimal 12m dari posisi motor agar arah jalan presisi
+        let aimPt = coords[0];
+        for (let i = 0; i < Math.min(coords.length, 15); i++) {
+            if (map.distance([fromLat, fromLon], coords[i]) >= 12) {
+                aimPt = coords[i];
+                break;
+            }
+        }
+        const bearing = calcBearingDeg(fromLat, fromLon, aimPt[0], aimPt[1]);
+        const st = salesHeadingState[salesId] || { cumDeg: bearing, lastLat: fromLat, lastLon: fromLon, routeDeg: bearing };
+        st.routeDeg = bearing;
+        salesHeadingState[salesId] = st;
+        const cumDeg = applyShortestRotation(salesId, bearing);
+
+        const sm = salesMarkers[salesId];
+        if (sm) {
+            const el = sm.getElement();
+            const rot = el ? el.querySelector('.lt-moto-rotator') : null;
+            if (rot) rot.style.transform = `rotate(${cumDeg.toFixed(1)}deg)`;
+        }
+    }
+
+    function animateSalesMarkerTo(marker, toLat, toLon, durationMs = 1050) {
+        if (!marker) return;
+        const target = [toLat, toLon];
+        const cur = marker.getLatLng();
+        const distM = map.distance([cur.lat, cur.lng], target);
+        if (distM < 3) return;
+
+        if (marker._glideRaf) {
+            cancelAnimationFrame(marker._glideRaf);
+            marker._glideRaf = null;
+        }
+        if (prefersReducedMotion || distM > 2500) {
+            marker.setLatLng(target);
+            return;
+        }
+        const startLat = cur.lat;
+        const startLon = cur.lng;
+        const t0 = performance.now();
+        const step = (now) => {
+            const p = Math.min(1, (now - t0) / durationMs);
+            const eased = 1 - Math.pow(1 - p, 3);
+            marker.setLatLng([
+                startLat + (toLat - startLat) * eased,
+                startLon + (toLon - startLon) * eased
+            ]);
+            if (p < 1) {
+                marker._glideRaf = requestAnimationFrame(step);
+            } else {
+                marker._glideRaf = null;
+            }
+        };
+        marker._glideRaf = requestAnimationFrame(step);
+    }
+
+    function motorStateTheme(state) {
+        switch (state) {
+            case 'moving':  return { cls: 'state-moving',  accent: '#2563EB', glow: 'rgba(37, 99, 235, 0.34)' };
+            case 'online':  return { cls: 'state-online',  accent: '#10B981', glow: 'rgba(16, 185, 129, 0.32)' };
+            case 'idle':    return { cls: 'state-idle',    accent: '#D97706', glow: 'rgba(217, 119, 6, 0.28)' };
+            case 'gps_off':
+            case 'mock':    return { cls: 'state-alert',   accent: '#DC2626', glow: 'rgba(220, 38, 38, 0.36)' };
+            default:        return { cls: 'state-offline', accent: '#64748B', glow: 'rgba(100, 116, 139, 0.20)' };
+        }
+    }
+
+    function buildMotorTagInnerHtml(s, accent) {
+        const firstName = escapeHtml(shortLabel(s.nama.split(' ')[0], 13));
+        let metaHtml = '';
+        if (s.state === 'gps_off' || s.state === 'mock') {
+            metaHtml = `<span class="lt-moto-tag-meta alert">${s.state === 'mock' ? 'FAKE GPS' : 'GPS MATI'}</span>`;
+        } else if (s.state === 'moving' && Number(s.speed || 0) >= 3) {
+            metaHtml = `<span class="lt-moto-tag-meta speed">${s.speed} km/j</span>`;
+        } else if (s.battery !== null) {
+            metaHtml = `<span class="lt-moto-tag-meta ${s.battery <= 20 ? 'lowbat' : ''}">${s.battery}%</span>`;
+        }
+        return `<span class="lt-moto-tag-dot" style="background:${accent};"></span><span>${firstName}</span>${metaHtml}`;
+    }
 
     function escapeHtml(s) {
         return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -1357,9 +1673,9 @@ $todayStr = date("Y-m-d");
                     </div>
                     <div class="lt-cust-pin-label">${escapeHtml(shortLabel(keg.nama_customer, 18))}</div>
                 </div>`,
-                iconSize: [34, 48],
-                iconAnchor: [17, 17],
-                popupAnchor: [0, -16]
+                iconSize: [36, 56],
+                iconAnchor: [18, 37],
+                popupAnchor: [0, -34]
             });
 
             const salesPopupLines = (keg.sales_list || []).length > 0
@@ -1453,6 +1769,7 @@ $todayStr = date("Y-m-d");
                             routeLines[rKey] = L.polyline(roadPts, { color: '#2563EB', weight: 4.5, opacity: 0.92 }).addTo(map);
                         }
                         updateFocusBanner(keg, `<span class="lt-eta-pill"><i class="bi bi-signpost-split-fill"></i> ${escapeHtml(sl.nama.split(' ')[0])}: ${cached.km} km (~${cached.etaMin} mnt)</span>`);
+                        nudgeMotorHeadingFromRoute(sl.sales_id, sLat, sLon, cached.coords);
                     } else {
                         if (!routeLines[rKey]) {
                             routeLines[rKey] = L.polyline([[sLat, sLon], [cLat, cLon]], {
@@ -1486,6 +1803,7 @@ $todayStr = date("Y-m-d");
                                                 .setStyle({ color: '#2563EB', weight: 4.5, dashArray: null, opacity: 0.92 });
                                             routeLines[rKey].bringToFront();
                                             updateFocusBanner(keg, `<span class="lt-eta-pill"><i class="bi bi-signpost-split-fill"></i> ${escapeHtml(sl.nama.split(' ')[0])}: ${km} km (~${etaMin} mnt)</span>`);
+                                            nudgeMotorHeadingFromRoute(sl.sales_id, sLat, sLon, coords);
                                         }
                                     }
                                 })
@@ -1528,26 +1846,16 @@ $todayStr = date("Y-m-d");
             }
         }
 
-        // 4. Render Sales Markers
+        // 4. Render 3D Rotating Sales Motorcycle Markers (Smooth Gliding + Dynamic Heading)
         const sFilter = document.getElementById('ltSalesFilter').value || 'all';
         allSales.forEach(s => {
             if (!s.has_coord) return;
             if (activeTab === 'customer' && sFilter !== 'all' && String(s.id) !== String(sFilter)) return;
 
             activeSalesIds.add(s.id);
-            const color = stateColor(s.state);
-            const isOnlineHalo = (s.state === 'online' || s.state === 'moving');
-            const icon = L.divIcon({
-                className: '',
-                html: `<div class="lt-pin-wrap">
-                    ${isOnlineHalo ? `<span class="lt-pin-halo" style="color:${color};"></span>` : ''}
-                    <div class="lt-pin-core" style="background:${color};">${escapeHtml(getInitials(s.nama))}</div>
-                    <div class="lt-pin-label">${escapeHtml(s.nama.split(' ')[0])}</div>
-                </div>`,
-                iconSize: [38, 52],
-                iconAnchor: [19, 19],
-                popupAnchor: [0, -18]
-            });
+            const theme = motorStateTheme(s.state);
+            const headingDeg = resolveSalesHeading(s);
+            const tagInnerHtml = buildMotorTagInnerHtml(s, theme.accent);
 
             const storesHtml = (s.scheduled_stores || []).length > 0
                 ? `<div style="margin-top:5px; padding-top:5px; border-top:1px solid #E2E8F0;">
@@ -1557,9 +1865,14 @@ $todayStr = date("Y-m-d");
                 : '';
 
             const popupHtml = `
-                <div style="min-width:215px; font-family:Inter,sans-serif;">
-                    <div style="font-weight:800; font-size:13.5px; color:#0F172A;">${escapeHtml(s.nama)}</div>
-                    <div style="font-size:11px; color:#64748B; margin-bottom:6px;">${escapeHtml(s.wilayah)} &bull; ${escapeHtml(s.state_label)}</div>
+                <div style="min-width:220px; font-family:Inter,sans-serif;">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                        <img src="${MOTO_SPRITE_URL}" alt="" style="width:28px; height:28px; object-fit:contain;">
+                        <div>
+                            <div style="font-weight:800; font-size:13.5px; color:#0F172A; line-height:1.2;">${escapeHtml(s.nama)}</div>
+                            <div style="font-size:11px; color:#64748B;">${escapeHtml(s.wilayah)} &bull; <b style="color:${theme.accent};">${escapeHtml(s.state_label)}</b></div>
+                        </div>
+                    </div>
                     <div style="font-size:11.5px; line-height:1.6;">
                         <div><b>Update:</b> ${escapeHtml(s.age_text)}</div>
                         <div><b>Kecepatan:</b> ${s.speed} km/jam ${s.accuracy ? '(±' + s.accuracy + 'm)' : ''}</div>
@@ -1574,24 +1887,50 @@ $todayStr = date("Y-m-d");
                     </div>
                 </div>`;
 
-            const sIconSig = `${s.nama}|${color}|${isOnlineHalo}`;
             if (salesMarkers[s.id]) {
                 const sm = salesMarkers[s.id];
-                const curLL = sm.getLatLng();
-                if (map.distance([curLL.lat, curLL.lng], [s.lat, s.lon]) >= 2) {
-                    sm.setLatLng([s.lat, s.lon]);
-                }
-                if (sm._iconSig !== sIconSig) {
-                    sm.setIcon(icon);
-                    sm._iconSig = sIconSig;
+                animateSalesMarkerTo(sm, s.lat, s.lon);
+                const el = sm.getElement();
+                if (el) {
+                    const wrap = el.querySelector('.lt-moto-wrap');
+                    const rot = el.querySelector('.lt-moto-rotator');
+                    const tag = el.querySelector('.lt-moto-tag');
+                    if (wrap) {
+                        wrap.className = `lt-moto-wrap ${theme.cls}`;
+                        wrap.style.setProperty('--moto-accent', theme.accent);
+                        wrap.style.setProperty('--moto-glow', theme.glow);
+                    }
+                    if (rot) {
+                        rot.style.transform = `rotate(${headingDeg.toFixed(1)}deg)`;
+                    }
+                    if (tag && tag._lastHtml !== tagInnerHtml) {
+                        tag.innerHTML = tagInnerHtml;
+                        tag._lastHtml = tagInnerHtml;
+                    }
                 }
                 if (sm._lastPopup !== popupHtml) {
                     sm.setPopupContent(popupHtml);
                     sm._lastPopup = popupHtml;
                 }
             } else {
-                const sm = L.marker([s.lat, s.lon], { icon, zIndexOffset: 500 }).addTo(map).bindPopup(popupHtml);
-                sm._iconSig = sIconSig;
+                const icon = L.divIcon({
+                    className: '',
+                    html: `<div class="lt-moto-wrap ${theme.cls}" style="--moto-accent:${theme.accent}; --moto-glow:${theme.glow};">
+                        <span class="lt-moto-sonar"></span>
+                        <span class="lt-moto-sonar sonar-2"></span>
+                        <span class="lt-moto-base-glow"></span>
+                        <span class="lt-moto-alert-ico">!</span>
+                        <div class="lt-moto-rotator" style="transform:rotate(${headingDeg.toFixed(1)}deg);">
+                            <div class="lt-moto-beam"></div>
+                            <img class="lt-moto-sprite" src="${MOTO_SPRITE_URL}" alt="${escapeHtml(s.nama)}" draggable="false">
+                        </div>
+                        <div class="lt-moto-tag">${tagInnerHtml}</div>
+                    </div>`,
+                    iconSize: [68, 86],
+                    iconAnchor: [34, 34],
+                    popupAnchor: [0, -30]
+                });
+                const sm = L.marker([s.lat, s.lon], { icon, zIndexOffset: 700 }).addTo(map).bindPopup(popupHtml);
                 sm._lastPopup = popupHtml;
                 salesMarkers[s.id] = sm;
             }
@@ -1606,6 +1945,9 @@ $todayStr = date("Y-m-d");
         });
         Object.keys(salesMarkers).forEach(idKey => {
             if (!activeSalesIds.has(Number(idKey))) {
+                if (salesMarkers[idKey]._glideRaf) {
+                    cancelAnimationFrame(salesMarkers[idKey]._glideRaf);
+                }
                 map.removeLayer(salesMarkers[idKey]);
                 delete salesMarkers[idKey];
             }
