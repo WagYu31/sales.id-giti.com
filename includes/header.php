@@ -852,6 +852,13 @@ table tr td { font-size: 0.85em; }
                     <span class="nav-link-text">Laporan Visit (GPS)</span>
                 </a>
 
+                <a href="modul-aplikasi-sales/live-tracking.php" class="sidebar-link <?php echo ($currentPage=='live-tracking.php')?'active':''; ?>" title="Live Tracking GPS Sales">
+                    <span class="nav-icon-badge" style="background: rgba(239, 68, 68, 0.16); color: #EF4444;">
+                        <i class="bi bi-broadcast-pin"></i>
+                    </span>
+                    <span class="nav-link-text">Live Tracking GPS</span>
+                </a>
+
                 <a href="modul-aplikasi-sales/tiptok.php" class="sidebar-link <?php echo $currentPage=='tiptok.php'?'active':''; ?>" title="TIP TOK (Konsinyasi)">
                     <span class="nav-icon-badge" style="background: rgba(245, 158, 11, 0.15); color: #F59E0B;">
                         <i class="bi bi-box-seam-fill"></i>
@@ -983,6 +990,13 @@ table tr td { font-size: 0.85em; }
                         <i class="bi bi-geo-alt-fill"></i>
                     </span>
                     <span class="nav-link-text">Laporan Visit (GPS)</span>
+                </a>
+
+                <a href="modul-aplikasi-sales/live-tracking.php" class="sidebar-link <?php echo ($currentPage=='live-tracking.php')?'active':''; ?>" title="Live Tracking GPS Sales">
+                    <span class="nav-icon-badge" style="background: rgba(239, 68, 68, 0.16); color: #EF4444;">
+                        <i class="bi bi-broadcast-pin"></i>
+                    </span>
+                    <span class="nav-link-text">Live Tracking GPS</span>
                 </a>
 
                 <a href="modul-aplikasi-sales/tiptok.php" class="sidebar-link <?php echo $currentPage=='tiptok.php'?'active':''; ?>" title="TIP TOK (Konsinyasi)">
