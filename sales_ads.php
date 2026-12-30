@@ -74,6 +74,266 @@ $sum_ads = (float)($conn->query("SELECT SUM(topup_amount) FROM ads_topups $where
     margin: 0;
     max-width: 600px;
 }
+
+/* ── Modern Draggable Upload Excel Modal ── */
+#modalUpload.modal {
+    pointer-events: auto;
+}
+#modalUpload .modal-dialog {
+    max-width: 500px;
+    transition: none;
+}
+#modalUpload .modal-content {
+    border-radius: 14px !important;
+    border: 1px solid #CBD5E1 !important;
+    box-shadow: 0 24px 54px -12px rgba(15, 23, 42, 0.34), 0 8px 20px -6px rgba(15, 23, 42, 0.16) !important;
+    overflow: hidden;
+    background: #FFFFFF;
+}
+#modalUpload .upload-drag-header {
+    background: linear-gradient(135deg, #0F172A 0%, #1B2738 100%);
+    color: #FFFFFF;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    border-bottom: 2px solid #C62828 !important;
+}
+#modalUpload .upload-drag-header.is-dragging {
+    cursor: grabbing;
+}
+.upload-drag-grip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.10);
+    color: #94A3B8;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+.upload-drag-header:hover .upload-drag-grip {
+    background: rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+}
+.upload-drag-hint {
+    font-size: 10px;
+    font-weight: 700;
+    color: #94A3B8;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+/* Dropzone */
+.excel-dropzone {
+    position: relative;
+    border: 2px dashed #CBD5E1;
+    border-radius: 12px;
+    background: #F8FAFC;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+.excel-dropzone:hover {
+    border-color: #3B82F6;
+    background: #EFF6FF;
+}
+.excel-dropzone.is-dragover {
+    border-color: #059669;
+    background: #ECFDF5;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+    transform: scale(1.01);
+}
+.excel-dropzone.is-invalid {
+    border-color: #DC2626;
+    background: #FEF2F2;
+}
+.excel-dz-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 12px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+    border: 1px solid #A7F3D0;
+    color: #059669;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    transition: transform 0.2s ease;
+}
+.excel-dropzone:hover .excel-dz-icon,
+.excel-dropzone.is-dragover .excel-dz-icon {
+    transform: translateY(-3px) scale(1.05);
+}
+.excel-dz-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: 4px;
+}
+.excel-dz-sub {
+    font-size: 12px;
+    color: #64748B;
+    margin-bottom: 12px;
+}
+.excel-dz-sub span {
+    color: #2563EB;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.excel-ext-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.excel-ext-chip {
+    font-size: 10px;
+    font-weight: 800;
+    color: #475569;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+}
+
+/* Selected File Card */
+.excel-file-preview {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    background: #ECFDF5;
+    border: 1.5px solid #6EE7B7;
+    border-radius: 10px;
+    text-align: left;
+}
+.excel-file-preview.show {
+    display: flex;
+}
+.excel-file-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #059669;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+.excel-file-meta {
+    flex: 1;
+    min-width: 0;
+}
+.excel-file-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0F172A;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.excel-file-size {
+    font-size: 11px;
+    font-weight: 600;
+    color: #047857;
+    margin-top: 1px;
+}
+.excel-file-remove {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid #A7F3D0;
+    background: #FFFFFF;
+    color: #DC2626;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+.excel-file-remove:hover {
+    background: #DC2626;
+    border-color: #DC2626;
+    color: #FFFFFF;
+}
+
+/* Format Guide & Template Bar */
+.excel-cols-hint {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-top: 12px;
+    text-align: left;
+}
+.excel-cols-title {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.excel-cols-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.excel-col-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #334155;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    padding: 1.5px 7px;
+    border-radius: 4px;
+}
+.excel-col-pill b {
+    color: #1D4ED8;
+}
+.excel-err-msg {
+    display: none;
+    margin-top: 8px;
+    padding: 7px 11px;
+    border-radius: 6px;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #B91C1C;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+}
+.excel-err-msg.show {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.modal-backdrop.upload-soft-backdrop {
+    opacity: 0.24 !important;
+}
 </style>
 
 <!-- Hero Header -->
@@ -279,20 +539,97 @@ $sum_ads = (float)($conn->query("SELECT SUM(topup_amount) FROM ads_topups $where
     </div>
 </div>
 
-<div class="modal fade" id="modalUpload" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <form action="process_ads.php?action=upload" method="POST" enctype="multipart/form-data" class="modal-content" style="border-radius:20px; border:none; overflow:hidden;">
-            <div class="modal-header" style="background:#0F172A; color:#FFF;">
-                <h5 class="fw-bold mb-0"><i class="bi bi-file-earmark-excel-fill text-primary me-2"></i>Upload Excel</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+<div class="modal fade" id="modalUpload" tabindex="-1" aria-labelledby="modalUploadTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" id="modalUploadDialog">
+        <form action="process_ads.php?action=upload" method="POST" enctype="multipart/form-data" class="modal-content" id="formUploadExcel">
+            <div class="modal-header upload-drag-header" id="modalUploadDragHandle" title="Tahan & geser untuk memindahkan kotak • Klik 2x untuk reset posisi">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <span class="upload-drag-grip" aria-hidden="true"><i class="bi bi-grip-vertical"></i></span>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-2" style="width:28px;height:28px;background:rgba(16,185,129,0.2);color:#34D399;">
+                            <i class="bi bi-file-earmark-excel-fill"></i>
+                        </span>
+                        <div>
+                            <h5 class="fw-bold mb-0 text-white" id="modalUploadTitle" style="font-size:15px; line-height:1.15;">Upload Laporan Excel</h5>
+                            <div style="font-size:10.5px; color:#94A3B8; font-weight:500;">Impor data penjualan ads otomatis</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="upload-drag-hint d-none d-sm-inline-flex align-items-center gap-1">
+                        <i class="bi bi-arrows-move"></i> Bisa digeser
+                    </span>
+                    <button type="button" class="btn-close btn-close-white m-0" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
             </div>
-            <div class="modal-body p-4 text-center">
-                <input type="file" name="file_excel" class="form-control mb-3" accept=".xlsx" required>
-                <a href="process_ads.php?action=template" class="btn btn-outline-primary btn-sm w-100 fw-bold"><i class="bi bi-download"></i> Download Template Excel</a>
+
+            <div class="modal-body p-4">
+                <!-- Real hidden file input synced via click or drag-and-drop -->
+                <input type="file" name="file_excel" id="excelFileInput" class="d-none" accept=".xlsx,.xls,.csv">
+
+                <!-- Drag & Drop Area -->
+                <div class="excel-dropzone" id="excelDropZone" role="button" tabindex="0" aria-label="Tarik dan lepas file Excel atau klik untuk memilih file">
+                    <div class="excel-dz-icon" id="excelDzIcon">
+                        <i class="bi bi-cloud-arrow-up-fill"></i>
+                    </div>
+                    <div class="excel-dz-title" id="excelDzTitle">Tarik &amp; lepas file Excel di sini</div>
+                    <div class="excel-dz-sub" id="excelDzSub">atau <span>pilih file dari komputer</span></div>
+                    <div class="excel-ext-row">
+                        <span class="excel-ext-chip">.XLSX</span>
+                        <span class="excel-ext-chip">.XLS</span>
+                        <span class="excel-ext-chip">.CSV</span>
+                    </div>
+                </div>
+
+                <!-- File Selected Preview -->
+                <div class="excel-file-preview" id="excelFilePreview">
+                    <div class="excel-file-badge">
+                        <i class="bi bi-file-earmark-spreadsheet-fill"></i>
+                    </div>
+                    <div class="excel-file-meta">
+                        <div class="excel-file-name" id="excelFileName">-</div>
+                        <div class="excel-file-size" id="excelFileSize">-</div>
+                    </div>
+                    <button type="button" class="excel-file-remove" id="btnRemoveExcel" title="Ganti / hapus file">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Inline Validation Error -->
+                <div class="excel-err-msg" id="excelErrMsg">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span id="excelErrText">Format file harus .xlsx, .xls, atau .csv</span>
+                </div>
+
+                <!-- Column Format Hint + Template Download -->
+                <div class="excel-cols-hint">
+                    <div class="excel-cols-title">
+                        <span><i class="bi bi-table me-1 text-primary"></i>Urutan Kolom Excel</span>
+                        <a href="process_ads.php?action=template" class="text-primary text-decoration-none fw-bold" style="font-size:11px; text-transform:none;">
+                            <i class="bi bi-download me-1"></i>Download Template
+                        </a>
+                    </div>
+                    <div class="excel-cols-list">
+                        <span class="excel-col-pill"><b>A</b> Invoice</span>
+                        <span class="excel-col-pill"><b>B</b> Tanggal</span>
+                        <span class="excel-col-pill"><b>C</b> Platform</span>
+                        <span class="excel-col-pill"><b>D</b> Nominal</span>
+                        <span class="excel-col-pill"><b>E</b> Penjual</span>
+                        <span class="excel-col-pill"><b>F</b> No. PO</span>
+                    </div>
+                </div>
             </div>
-            <div class="modal-footer border-top-0 pt-0">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-primary py-2 fw-bold"><i class="bi bi-upload"></i> Upload Data</button>
+
+            <div class="modal-footer bg-light px-4 py-3 border-top d-flex align-items-center justify-content-between gap-2">
+                <a href="process_ads.php?action=template" class="btn btn-outline-secondary btn-sm fw-bold">
+                    <i class="bi bi-file-earmark-arrow-down me-1"></i>Template Excel
+                </a>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-light border fw-semibold" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary px-3 fw-bold" id="btnSubmitExcel" disabled>
+                        <i class="bi bi-upload me-1"></i>Upload Data
+                    </button>
+                </div>
             </div>
         </form>
     </div>
@@ -318,6 +655,226 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     dInp.addEventListener('change', fetchBudget);
     fetchBudget();
+
+    // ── 1. Drag & Drop Excel Upload UX ──────────────────────────
+    const modalUpload = document.getElementById('modalUpload');
+    const modalDialog = document.getElementById('modalUploadDialog');
+    const dragHandle  = document.getElementById('modalUploadDragHandle');
+    const formUpload  = document.getElementById('formUploadExcel');
+    const fileInput   = document.getElementById('excelFileInput');
+    const dropZone    = document.getElementById('excelDropZone');
+    const dzTitle     = document.getElementById('excelDzTitle');
+    const filePreview = document.getElementById('excelFilePreview');
+    const fileNameEl  = document.getElementById('excelFileName');
+    const fileSizeEl  = document.getElementById('excelFileSize');
+    const btnRemove   = document.getElementById('btnRemoveExcel');
+    const btnSubmit   = document.getElementById('btnSubmitExcel');
+    const errBox      = document.getElementById('excelErrMsg');
+    const errText     = document.getElementById('excelErrText');
+
+    function formatFileSize(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function showExcelError(msg) {
+        errText.textContent = msg;
+        errBox.classList.add('show');
+        dropZone.classList.add('is-invalid');
+    }
+
+    function clearExcelError() {
+        errBox.classList.remove('show');
+        dropZone.classList.remove('is-invalid');
+    }
+
+    function resetExcelSelection() {
+        fileInput.value = '';
+        filePreview.classList.remove('show');
+        dropZone.style.display = '';
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = '<i class="bi bi-upload me-1"></i>Upload Data';
+        clearExcelError();
+    }
+
+    function applySelectedFile(file) {
+        clearExcelError();
+        if (!file) return;
+        const nameLower = (file.name || '').toLowerCase();
+        const validExt = nameLower.endsWith('.xlsx') || nameLower.endsWith('.xls') || nameLower.endsWith('.csv');
+        if (!validExt) {
+            resetExcelSelection();
+            showExcelError('File "' + file.name + '" tidak didukung. Pilih file .xlsx, .xls, atau .csv.');
+            return;
+        }
+        // Sync dropped file into the real <input type="file">
+        try {
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            fileInput.files = dt.files;
+        } catch (_) {}
+
+        fileNameEl.textContent = file.name;
+        fileSizeEl.textContent = formatFileSize(file.size) + ' • Siap diupload';
+        dropZone.style.display = 'none';
+        filePreview.classList.add('show');
+        btnSubmit.disabled = false;
+    }
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileInput.click();
+        }
+    });
+
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files && fileInput.files.length > 0) {
+            applySelectedFile(fileInput.files[0]);
+        }
+    });
+
+    btnRemove.addEventListener('click', resetExcelSelection);
+
+    // Prevent default browser file-open when dropping anywhere inside the modal
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evName => {
+        modalUpload.addEventListener(evName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+        });
+    });
+
+    let dragCounter = 0;
+    dropZone.addEventListener('dragenter', () => {
+        dragCounter++;
+        dropZone.classList.add('is-dragover');
+        dzTitle.textContent = 'Lepaskan file Excel di sini!';
+    });
+    dropZone.addEventListener('dragover', () => {
+        dropZone.classList.add('is-dragover');
+    });
+    dropZone.addEventListener('dragleave', () => {
+        dragCounter = Math.max(0, dragCounter - 1);
+        if (dragCounter === 0) {
+            dropZone.classList.remove('is-dragover');
+            dzTitle.textContent = 'Tarik & lepas file Excel di sini';
+        }
+    });
+    dropZone.addEventListener('drop', (e) => {
+        dragCounter = 0;
+        dropZone.classList.remove('is-dragover');
+        dzTitle.textContent = 'Tarik & lepas file Excel di sini';
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) {
+            applySelectedFile(files[0]);
+        }
+    });
+    // Also allow dropping directly on modal body when replacing a selected file
+    modalUpload.addEventListener('drop', (e) => {
+        if (e.target !== dropZone && !dropZone.contains(e.target)) {
+            const files = e.dataTransfer && e.dataTransfer.files;
+            if (files && files.length > 0) {
+                applySelectedFile(files[0]);
+            }
+        }
+    });
+
+    formUpload.addEventListener('submit', (e) => {
+        if (!fileInput.files || fileInput.files.length === 0) {
+            e.preventDefault();
+            showExcelError('Silakan pilih atau tarik file Excel terlebih dahulu.');
+            return;
+        }
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Mengupload...';
+    });
+
+    // ── 2. Draggable Modal Box (Geser Bebas + Clamp Viewport) ───
+    let isDraggingModal = false;
+    let startPointerX = 0;
+    let startPointerY = 0;
+    let offsetX = 0;
+    let offsetY = 0;
+    let baseRect = null;
+
+    function applyModalPosition(x, y) {
+        offsetX = x;
+        offsetY = y;
+        modalDialog.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0)`;
+    }
+
+    function resetModalPosition() {
+        offsetX = 0;
+        offsetY = 0;
+        modalDialog.style.transform = '';
+    }
+
+    dragHandle.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, a, .btn-close')) return;
+        isDraggingModal = true;
+        startPointerX = e.clientX - offsetX;
+        startPointerY = e.clientY - offsetY;
+        // Measure un-translated rect once per drag for viewport clamping
+        const curRect = modalDialog.getBoundingClientRect();
+        baseRect = {
+            left: curRect.left - offsetX,
+            top: curRect.top - offsetY,
+            width: curRect.width,
+            height: curRect.height
+        };
+        dragHandle.classList.add('is-dragging');
+        if (dragHandle.setPointerCapture) {
+            try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+    });
+
+    dragHandle.addEventListener('pointermove', (e) => {
+        if (!isDraggingModal || !baseRect) return;
+        let nextX = e.clientX - startPointerX;
+        let nextY = e.clientY - startPointerY;
+
+        // Keep at least 80px of the modal horizontally & header vertically inside viewport
+        const minX = -(baseRect.left + baseRect.width - 100);
+        const maxX = window.innerWidth - baseRect.left - 100;
+        const minY = -baseRect.top + 8;
+        const maxY = window.innerHeight - baseRect.top - 64;
+
+        nextX = Math.max(minX, Math.min(maxX, nextX));
+        nextY = Math.max(minY, Math.min(maxY, nextY));
+        applyModalPosition(nextX, nextY);
+    });
+
+    function endModalDrag(e) {
+        if (!isDraggingModal) return;
+        isDraggingModal = false;
+        dragHandle.classList.remove('is-dragging');
+        if (dragHandle.releasePointerCapture && e && e.pointerId !== undefined) {
+            try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+    }
+
+    dragHandle.addEventListener('pointerup', endModalDrag);
+    dragHandle.addEventListener('pointercancel', endModalDrag);
+
+    // Double-click header to snap modal cleanly back to center
+    dragHandle.addEventListener('dblclick', (e) => {
+        if (e.target.closest('button, a, .btn-close')) return;
+        resetModalPosition();
+    });
+
+    // Soften backdrop so table underneath stays readable while dragging modal
+    modalUpload.addEventListener('shown.bs.modal', () => {
+        const backdrops = document.querySelectorAll('.modal-backdrop');
+        const lastBp = backdrops[backdrops.length - 1];
+        if (lastBp) lastBp.classList.add('upload-soft-backdrop');
+    });
+
+    modalUpload.addEventListener('hidden.bs.modal', () => {
+        resetModalPosition();
+        resetExcelSelection();
+    });
 });
 </script>
 
