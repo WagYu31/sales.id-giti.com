@@ -37,6 +37,12 @@ $where_ads = "WHERE 1=1";
 if ($platform) $where_ads .= " AND platform = '$platform'";
 if ($start_date && $end_date) $where_ads .= " AND DATE(tanggal_topup) BETWEEN '$start_date' AND '$end_date'";
 $sum_ads = (float)($conn->query("SELECT SUM(topup_amount) FROM ads_topups $where_ads")->fetch_row()[0] ?? 0);
+
+$upload_flash = null;
+if (!empty($_SESSION['ads_upload_flash'])) {
+    $upload_flash = $_SESSION['ads_upload_flash'];
+    unset($_SESSION['ads_upload_flash']);
+}
 ?>
 
 <style>
@@ -351,6 +357,29 @@ $sum_ads = (float)($conn->query("SELECT SUM(topup_amount) FROM ads_topups $where
     </div>
 </div>
 
+<?php if ($upload_flash): ?>
+<div class="alert alert-<?php echo htmlspecialchars($upload_flash['type'] ?? 'info'); ?> alert-dismissible fade show d-flex align-items-center gap-3 shadow-sm mb-4" role="alert" style="border-radius:10px;">
+    <i class="bi <?php echo ($upload_flash['type'] ?? '') === 'success' ? 'bi-check-circle-fill' : (($upload_flash['type'] ?? '') === 'danger' ? 'bi-exclamation-octagon-fill' : 'bi-info-circle-fill'); ?> fs-4"></i>
+    <div class="flex-grow-1">
+        <?php if (!empty($upload_flash['message'])): ?>
+            <div class="fw-bold"><?php echo htmlspecialchars($upload_flash['message']); ?></div>
+        <?php else: ?>
+            <div class="fw-bold">
+                Impor selesai — Terdeteksi: <span class="badge bg-dark"><?php echo htmlspecialchars($upload_flash['format'] ?? 'Excel'); ?></span>
+            </div>
+            <div class="small mt-1">
+                <b><?php echo (int)($upload_flash['inserted'] ?? 0); ?></b> transaksi baru masuk
+                (<b>Rp <?php echo number_format((float)($upload_flash['total_rp'] ?? 0), 0, ',', '.'); ?></b>)
+                <?php if (!empty($upload_flash['duplicate'])): ?>
+                    &bull; <span class="text-muted"><b><?php echo (int)$upload_flash['duplicate']; ?></b> data duplikat dilewati otomatis</span>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+</div>
+<?php endif; ?>
+
 <!-- Stat Cards -->
 <div class="row g-4 mb-4">
     <div class="col-lg-8">
@@ -575,6 +604,7 @@ $sum_ads = (float)($conn->query("SELECT SUM(topup_amount) FROM ads_topups $where
                     <div class="excel-dz-title" id="excelDzTitle">Tarik &amp; lepas file Excel di sini</div>
                     <div class="excel-dz-sub" id="excelDzSub">atau <span>pilih file dari komputer</span></div>
                     <div class="excel-ext-row">
+                        <span class="excel-ext-chip" style="background:#ECFDF5;border-color:#6EE7B7;color:#047857;">✓ Auto-Detect Accurate</span>
                         <span class="excel-ext-chip">.XLSX</span>
                         <span class="excel-ext-chip">.XLS</span>
                         <span class="excel-ext-chip">.CSV</span>
@@ -604,18 +634,21 @@ $sum_ads = (float)($conn->query("SELECT SUM(topup_amount) FROM ads_topups $where
                 <!-- Column Format Hint + Template Download -->
                 <div class="excel-cols-hint">
                     <div class="excel-cols-title">
-                        <span><i class="bi bi-table me-1 text-primary"></i>Urutan Kolom Excel</span>
+                        <span><i class="bi bi-magic me-1 text-success"></i>Auto-Cocokkan Kolom Accurate &amp; Template</span>
                         <a href="process_ads.php?action=template" class="text-primary text-decoration-none fw-bold" style="font-size:11px; text-transform:none;">
-                            <i class="bi bi-download me-1"></i>Download Template
+                            <i class="bi bi-download me-1"></i>Template Web
                         </a>
                     </div>
+                    <div style="font-size:11px; color:#475569; margin-bottom:6px; line-height:1.4;">
+                        Langsung upload file mentah dari <b>Accurate Online</b> (header halaman, grup &amp; total dilewati otomatis) atau pakai Template Web:
+                    </div>
                     <div class="excel-cols-list">
-                        <span class="excel-col-pill"><b>A</b> Invoice</span>
-                        <span class="excel-col-pill"><b>B</b> Tanggal</span>
-                        <span class="excel-col-pill"><b>C</b> Platform</span>
-                        <span class="excel-col-pill"><b>D</b> Nominal</span>
-                        <span class="excel-col-pill"><b>E</b> Penjual</span>
-                        <span class="excel-col-pill"><b>F</b> No. PO</span>
+                        <span class="excel-col-pill"><b>Nomor #</b> / Invoice</span>
+                        <span class="excel-col-pill"><b>Tanggal</b></span>
+                        <span class="excel-col-pill"><b>Pelanggan</b> / Platform</span>
+                        <span class="excel-col-pill"><b>Total</b> / Nominal</span>
+                        <span class="excel-col-pill"><b>Penjual</b></span>
+                        <span class="excel-col-pill"><b>No. PO</b></span>
                     </div>
                 </div>
             </div>
